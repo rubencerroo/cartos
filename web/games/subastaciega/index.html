@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5D4037">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>Subasta ciega</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--gold:#B8860B}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:600;color:var(--fg);text-align:left;width:100%}
+.pl small{margin-left:auto;color:var(--muted);font-weight:600}
+.pl.win{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold) inset}
+.pl.off{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.off .dot{background:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:2px 6px;background:var(--line);margin-left:6px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px;font-weight:700;color:var(--muted)}
+.coins{color:var(--gold);font-weight:900}
+.lot{text-align:center;padding:18px 14px;background:linear-gradient(160deg,rgba(184,134,11,.16),transparent 70%),var(--card)}
+.lot .e{font-size:84px;line-height:1.1}
+.lot .n{font-size:20px;font-weight:800;margin-top:8px;line-height:1.25}
+.lot .k{font-size:13px;font-weight:800;color:var(--gold);letter-spacing:2px;text-transform:uppercase}
+.bid{display:flex;align-items:center;gap:10px;margin:14px 0 8px}
+.bid button{width:54px;height:54px;border-radius:50%;border:0;background:var(--line);color:var(--fg);font-size:28px;font-weight:800}
+.bid input{flex:1;height:64px;text-align:center;font-size:34px;font-weight:900;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg);min-width:0}
+.hints .card{margin-bottom:8px;font-size:15px}
+.cat{font-size:14px;color:var(--muted);line-height:1.6}
+.cat b{color:var(--fg)}
+.mine{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:5;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:6px 10px;font-weight:700;font-size:14px}
+.big{font-size:min(7vw,30px);font-weight:900;line-height:1.15;margin:8px 0;text-align:center}
+.emo{font-size:64px;text-align:center;margin:8px 0}
+.rv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:8px}
+.rv .e{font-size:34px}
+.rv .t{flex:1;min-width:0;font-size:14px;line-height:1.3}
+.rv .t small{display:block;color:var(--muted)}
+.rv .v{font-size:22px;font-weight:900;color:var(--gold);min-width:48px;text-align:right}
+.rv.x2 .v::after{content:' ×2';font-size:13px}
+.pop{animation:pop .5s ease-out}
+@keyframes pop{0%{transform:scale(.6) rotateX(80deg);opacity:0}70%{transform:scale(1.05)}100%{transform:none;opacity:1}}
+.sc .pl>div{flex:1;min-width:0}
+.sc .pts{font-size:20px;font-weight:900}
+.sc small{display:block;margin:0;font-size:12px}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🏺 Subasta ciega</h1>
+  <p class="sub">De 3 a 8 jugadores, cada uno con su móvil. Empezáis con 100 monedas y pujáis a ciegas por objetos absurdos que valen… quién sabe cuánto.</p>
+  <div class="card"><b>Cómo se juega</b><p class="sub" style="margin:6px 0 0">Cada ronda sale un objeto y todos pujan en secreto. Gana la puja más alta y paga lo que pujó; si hay empate, nadie se lo lleva. Algunos recibís pistas secretas sobre el valor o la colección de ciertos objetos: ¡a farolear! Al final se revela todo: cuenta el valor de tus objetos, las monedas que te sobran y cada colección de 3 o más objetos vale el doble.</p></div>
+  <div class="lbl">Tu nombre</div>
+  <input class="field" id="myName" maxlength="16" placeholder="Tu nombre">
+  <div class="lbl">Unirme a una sala</div>
+  <div class="row"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Así te verán los demás.</p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre">
+  <div class="dock">
+    <button class="btn" id="nameOk">Entrar</button>
+    <button class="btn sec" id="nameCancel">Cancelar</button>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <p class="sub" style="text-align:center;margin-bottom:0">Código de la sala</p>
+  <div class="code" id="code">····</div>
+  <p class="sub" style="text-align:center">Entrad desde Cartos → «Unirme a una sala» <span id="status"></span></p>
+  <div class="lbl">Jugadores (<span id="lCount">0</span>)</div>
+  <div class="list" id="lPlayers"></div>
+  <div id="lRounds"></div>
+  <div class="dock" id="lDock"></div>
+</section>
+
+<section class="screen" id="play">
+  <button class="mine" id="mineBtn">🔍 Mis pistas</button>
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="pBody" style="display:flex;flex-direction:column;flex:1"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const START = 100, MIN = 3, MAX = 8;
+const VALS = [3, 5, 8, 10, 12, 15, 20, 25, 30, 35, 40, 50, 60, 75];
+let room = null, S = null, ME = {}, secret = null, showHints = false, DATA = null, bidVal = 0, revStep = 0, revTimer = null;
+const dataP = C.json('objetos.json').then(d => DATA = d);
+const nameOf = id => (S && S.names && S.names[id]) || (room && room.players.find(p => p.id === id) || {}).name || '¿?';
+const colOf = id => DATA && DATA.colecciones.find(c => c.id === id) || { nombre: id, emoji: '❔' };
+const coins = n => `<span class="coins">${n} 🪙</span>`;
+
+// ---------- Sala ----------
+C.$('#myName').value = C.myName();
+function askName(then) {
+  C.$('#nameIn').value = C.myName();
+  C.$('#nameOk').onclick = () => {
+    const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+    C.setMyName(n); then(n);
+  };
+  C.show('name'); setTimeout(() => C.$('#nameIn').focus(), 50);
+}
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+C.$('#nameCancel').onclick = () => { history.replaceState(null, '', location.pathname); C.show('menu'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+function enter(code) {
+  const typed = C.$('#myName').value.trim(); if (typed) C.setMyName(typed);
+  const go = n => {
+    secret = C.get('subastaciega.secret.' + code, null);
+    room = Room.join(code, n, {
+      onPlayers() { if (room.isHost) hostSync(); render(); },
+      onState(s) {
+        if (s && s.game && s.game !== 'subastaciega') { location.href = `../${s.game}/?sala=${room.code}`; return; }
+        S = s; if (room.isHost) hostSync(); render();
+      },
+      onMsg(d, from) { if (d.t === 'priv') { ME = d; render(); } else if (room.isHost) hostMsg(d, from); },
+      onStatus(s) { C.$('#status').textContent = s === 'open' ? '' : '· Reconectando…'; if (s === 'open') room.send({ t: 'hi' }); },
+    });
+    history.replaceState(null, '', `?sala=${code}`);
+    C.$('#code').textContent = code; S = null; ME = {}; render();
+  };
+  C.myName() ? go(C.myName()) : askName(go);
+}
+C.$('#hostBtn').onclick = () => enter(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('El código tiene 4 letras'); enter(c); };
+C.$$('[data-quit]').forEach(b => b.onclick = e => {
+  e.preventDefault(); if (!confirm('¿Salir de la sala?')) return;
+  C.clearGame(); room && room.leave(); room = null; clearTimeout(revTimer);
+  history.replaceState(null, '', location.pathname); C.show('menu');
+});
+C.$('#mineBtn').onclick = () => { showHints = !showHints; render(); };
+
+// ---------- Host: el state es público; valores, colecciones, pujas y pistas viven en `secret` ----------
+function pub(patch) { S = { ...S, ...patch }; room.setState(S); render(); }
+function keep() { C.set('subastaciega.secret.' + room.code, secret); }
+function hostSync() {
+  if (!S) return pub({ game: 'subastaciega', phase: 'lobby', names: {}, order: [], rounds: 8 }), hostSync();
+  if (S.phase !== 'lobby' && !secret) return;
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  if (JSON.stringify(names) !== JSON.stringify(S.names)) pub({ names });
+  if (secret) room.players.filter(p => p.online).forEach(p => sendPriv(p.id));
+}
+function sendPriv(id) {
+  if (!S.order.includes(id)) return;
+  const p = { t: 'priv', hints: secret.hints[id] || [] };
+  if (id === room.me) { ME = p; render(); } else room.send(p, id);
+}
+function act(d) { room.isHost ? hostMsg(d, room.me) : room.send(d); }
+
+const range = v => v <= 10 ? 'muy poco (10 o menos)' : v <= 25 ? 'poco (25 o menos)' : v >= 50 ? 'muchísimo (50 o más)' : 'un valor medio (entre 30 y 40)';
+function makeHints(ids, items, hidden) {
+  const per = ids.length <= 4 ? 3 : 2, hints = {};
+  ids.forEach(id => {
+    const idx = C.shuffle(items.map((_, i) => i)).slice(0, per);
+    hints[id] = idx.map(i => {
+      const h = hidden[i], name = `Objeto ${i + 1} (${items[i].e})`;
+      return Math.random() < .7 ? `${name} vale ${range(h.v)}.` : `${name} es de la colección ${colOf(h.c).emoji} ${colOf(h.c).nombre}.`;
+    });
+  });
+  return hints;
+}
+async function start() {
+  await dataP;
+  const ids = room.players.filter(p => p.online).map(p => p.id).slice(0, MAX);
+  if (ids.length < MIN) return C.toast(`Hacen falta ${MIN} jugadores`);
+  const n = S.rounds, cols = C.shuffle(DATA.colecciones).slice(0, 3);
+  const counts = n >= 10 ? [4, 3, 3] : [3, 3, 2];
+  const pool = C.shuffle(cols.flatMap((c, k) => C.shuffle(c.objetos).slice(0, counts[k]).map(o => ({ e: o[0], n: o[1], c: c.id, v: C.pick(VALS) }))));
+  const items = pool.map(o => ({ e: o.e, n: o.n })), hidden = pool.map(o => ({ v: o.v, c: o.c }));
+  secret = { hidden, bids: {}, hints: makeHints(ids, items, hidden) };
+  keep();
+  pub({
+    phase: 'bid', order: ids, round: 0, items, cols: C.shuffle(cols.map(c => c.id)), done: [], last: null, values: null, final: null,
+    money: Object.fromEntries(ids.map(id => [id, START])), owned: {},
+  });
+  ids.forEach(sendPriv);
+}
+function newGame() { secret = null; keep(); ME = {}; pub({ phase: 'lobby', order: [], values: null, final: null }); room.players.forEach(p => p.id !== room.me && room.send({ t: 'priv' }, p.id)); }
+
+function score() {
+  const sc = {};
+  S.order.forEach(id => {
+    const mine = Object.keys(S.owned).filter(i => S.owned[i] === id).map(Number);
+    const by = {}; mine.forEach(i => (by[secret.hidden[i].c] ||= []).push(i));
+    const x2 = Object.values(by).filter(a => a.length >= 3).flat();
+    const objs = mine.reduce((s, i) => s + secret.hidden[i].v, 0), bonus = x2.reduce((s, i) => s + secret.hidden[i].v, 0);
+    sc[id] = { money: S.money[id], objs, bonus, total: S.money[id] + objs + bonus, x2 };
+  });
+  return sc;
+}
+function hostMsg(d, from) {
+  if (d.t === 'hi') return sendPriv(from);
+  if (d.t === 'new') return newGame();
+  if (d.t === 'rounds' && S.phase === 'lobby' && from === room.me) return pub({ rounds: d.n });
+  if (!secret || !S) return;
+  if (d.t === 'bid' && S.phase === 'bid' && S.order.includes(from) && !(from in secret.bids)) {
+    const n = Math.max(0, Math.min(S.money[from], Math.floor(+d.n || 0)));
+    secret.bids[from] = n; keep();
+    const done = [...S.done, from];
+    if (done.length < S.order.length) return pub({ done });
+    const bids = secret.bids, top = Math.max(...Object.values(bids));
+    const tops = Object.keys(bids).filter(id => bids[id] === top);
+    const win = top > 0 && tops.length === 1 ? tops[0] : null;
+    secret.bids = {}; keep();
+    const patch = { done, phase: 'result', last: { bids, win, price: top, tie: top > 0 && tops.length > 1 } };
+    if (win) Object.assign(patch, { money: { ...S.money, [win]: S.money[win] - top }, owned: { ...S.owned, [S.round]: win } });
+    return pub(patch);
+  }
+  if (d.t === 'next' && S.phase === 'result' && from === room.me) {
+    if (S.round + 1 < S.items.length) return pub({ phase: 'bid', round: S.round + 1, done: [], last: null });
+    return pub({ phase: 'reveal', values: secret.hidden, final: score() });
+  }
+}
+
+// ---------- Pantallas ----------
+function hintsCard() {
+  const cat = S.items.map((o, i) => `<b>${i + 1}.</b> ${o.e} ${C.esc(o.n)}`).join('<br>');
+  const hs = (ME.hints || []).map(h => `<div class="card">🔍 ${C.esc(h)}</div>`).join('') || '<p class="sub">No tienes pistas: te toca farolear a ciegas.</p>';
+  return `<div class="lbl">Tus pistas secretas</div><div class="hints">${hs}</div><div class="lbl">Colecciones en juego</div><p class="cat">${S.cols.map(c => `${colOf(c).emoji} ${colOf(c).nombre}`).join(' · ')}</p><div class="lbl">Catálogo</div><p class="cat">${cat}</p><div class="dock"><button class="btn sec" id="hideHints">Volver</button></div>`;
+}
+const topBar = () => `<div class="top"><span>Objeto ${S.round + 1}/${S.items.length}</span>${coins(S.money[room.me] ?? 0)}</div>`;
+const lot = (o, i) => `<div class="card lot"><div class="k">Lote ${i + 1}</div><div class="e">${o.e}</div><div class="n">${C.esc(o.n)}</div></div>`;
+const plist = (ids, extra) => `<div class="list">${ids.map(id => { const x = extra(id); return `<div class="pl ${x.cls || ''}">${C.avatar(nameOf(id), 26)} ${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''}<small>${x.txt}</small></div>`; }).join('')}</div>`;
+
+function revealView() {
+  const n = S.items.length, fin = S.final;
+  let h = `<div class="big">🔨 Se abren los lotes</div>`;
+  for (let i = 0; i < Math.min(revStep, n); i++) {
+    const o = S.items[i], v = S.values[i], who = S.owned[i], c = colOf(v.c);
+    const x2 = who && fin[who].x2.includes(i);
+    h += `<div class="rv ${x2 ? 'x2' : ''} ${i === revStep - 1 && revStep <= n ? 'pop' : ''}"><div class="e">${o.e}</div><div class="t">${C.esc(o.n)}<small>${c.emoji} ${c.nombre} · ${who ? C.esc(nameOf(who)) : 'sin dueño'}</small></div><div class="v">${v.v}</div></div>`;
+  }
+  if (revStep <= n) return h + `<p class="sub" style="text-align:center">Revelando…</p><div class="dock"><button class="btn sec" id="skipRev">Saltar</button></div>`;
+  const rank = S.order.slice().sort((a, b) => fin[b].total - fin[a].total);
+  const best = fin[rank[0]].total;
+  h = `<div class="emo">🏆</div><div class="big">${rank.filter(id => fin[id].total === best).map(id => C.esc(nameOf(id))).join(' y ')} gana${rank.filter(id => fin[id].total === best).length > 1 ? 'n' : ''}</div>` +
+    `<div class="list sc">${rank.map(id => { const f = fin[id]; return `<div class="pl ${f.total === best ? 'win' : ''} pop">${C.avatar(nameOf(id), 26)}<div>${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''}<small class="sub">🪙 ${f.money} + objetos ${f.objs}${f.bonus ? ` + colección ${f.bonus}` : ''}</small></div><small class="pts">${f.total}</small></div>`; }).join('')}</div>` + h.slice(h.indexOf('</div>') + 6);
+  endStats(rank, best);
+  return h + `<div class="dock" id="endDock">${room.isHost ? '<button class="btn" data-new>Nueva partida</button>' : ''}</div>`;
+}
+function runReveal() {
+  if (revTimer || revStep > S.items.length) return;
+  const tick = () => { revStep++; C.beep && C.beep(revStep > S.items.length ? 880 : 520, .08); render(); if (revStep <= S.items.length) revTimer = setTimeout(tick, 1100); else revTimer = null; };
+  revTimer = setTimeout(tick, C.setting && C.setting('reduceMotion') ? 50 : 700);
+}
+
+let statsDone = null;
+function endStats(rank, best) {
+  const key = room.code + S.items.map(o => o.e).join('');
+  if (statsDone === key) return; statsDone = key;
+  C.stat('subastaciega', 'partidas'); C.stat('subastaciega', 'rondas', S.items.length);
+  if (S.final[room.me] && S.final[room.me].total === best) C.statPlayer('subastaciega', C.myName(), 'gana');
+  if (S.final[room.me]) C.statMax('subastaciega', 'puntos', S.final[room.me].total);
+  C.clearGame();
+}
+
+function render() {
+  if (!room) return;
+  if (!S || S.phase === 'lobby' || !S.order.includes(room.me)) { revStep = 0; clearTimeout(revTimer); revTimer = null; return lobby(); }
+  if (!DATA) return dataP.then(render);
+  C.show('play');
+  if (S.phase !== 'reveal') { C.saveGame({ sala: room.code }); revStep = 0; }
+  const me = room.me, host = room.isHost;
+  C.$('#mineBtn').hidden = S.phase === 'reveal';
+  let h = '';
+  if (host && !secret) h = `<div class="emo">🕯️</div><div class="big">El anfitrión se ha ido</div><p class="sub">Los valores estaban en su móvil. Empezad otra partida.</p><div class="dock"><button class="btn" data-new>Nueva partida</button></div>`;
+  else if (showHints && S.phase !== 'reveal') h = hintsCard();
+  else if (S.phase === 'bid') {
+    h = topBar() + lot(S.items[S.round], S.round);
+    if (S.done.includes(me)) h += `<div class="emo">🤫</div><p class="sub" style="text-align:center">Puja enviada. Esperando al resto (${S.done.length}/${S.order.length})…</p>`;
+    else {
+      bidVal = Math.min(bidVal, S.money[me]);
+      h += `<div class="bid"><button data-d="-5">−</button><input id="bidIn" type="number" inputmode="numeric" min="0" max="${S.money[me]}" value="${bidVal}"><button data-d="5">+</button></div>
+        <div class="chips" style="justify-content:center">${[0, 10, 25].filter(v => v <= S.money[me]).map(v => `<button class="chip" data-v="${v}">${v}</button>`).join('')}<button class="chip" data-v="${S.money[me]}">Todo (${S.money[me]})</button></div>
+        <div class="dock"><button class="btn" id="bidBtn">🔨 Pujar en secreto</button></div>`;
+    }
+  } else if (S.phase === 'result') {
+    const L = S.last, o = S.items[S.round];
+    h = topBar() + `<div class="card lot"><div class="e">${o.e}</div><div class="big">${L.win ? `¡Para ${C.esc(nameOf(L.win))}!` : L.tie ? '¡Empate! Nadie se lo lleva' : 'Nadie ha pujado'}</div><p class="sub" style="margin:0">${L.win ? `Paga ${L.price} monedas` : L.tie ? `Empate a ${L.price}: el objeto se pierde` : 'El objeto se queda en el almacén'}</p></div>`;
+    h += `<div class="lbl">Pujas</div>` + plist(S.order.slice().sort((a, b) => L.bids[b] - L.bids[a]), id => ({ txt: `${L.bids[id]} 🪙`, cls: id === L.win ? 'win' : '' }));
+    h += host ? `<div class="dock"><button class="btn" data-next>${S.round + 1 < S.items.length ? 'Siguiente objeto' : '🔨 Revelar valores'}</button></div>` : `<p class="sub" style="text-align:center">El anfitrión sacará el siguiente lote.</p>`;
+  } else if (S.phase === 'reveal') { runReveal(); h = revealView(); }
+  C.$('#pBody').innerHTML = h;
+  if (C.$('#endDock')) C.shareButton?.('#endDock', () => ({ game: 'subastaciega', rows: S.order.slice().sort((a, b) => S.final[b].total - S.final[a].total).map(id => ({ name: nameOf(id), value: S.final[id].total, label: 'pts' })) }));
+  const inp = C.$('#bidIn');
+  if (inp) {
+    const setB = v => { bidVal = Math.max(0, Math.min(S.money[me], Math.floor(+v || 0))); inp.value = bidVal; };
+    inp.oninput = () => { bidVal = +inp.value || 0; };
+    inp.onkeydown = e => { if (e.key === 'Enter') C.$('#bidBtn').click(); };
+    C.$$('#pBody [data-d]').forEach(b => b.onclick = () => setB(bidVal + +b.dataset.d));
+    C.$$('#pBody [data-v]').forEach(b => b.onclick = () => setB(b.dataset.v));
+    C.$('#bidBtn').onclick = () => { setB(inp.value); C.vibrate(30); act({ t: 'bid', n: bidVal }); bidVal = 0; };
+  }
+  const hh = C.$('#hideHints'); if (hh) hh.onclick = () => { showHints = false; render(); };
+  const sk = C.$('#skipRev'); if (sk) sk.onclick = () => { clearTimeout(revTimer); revTimer = null; revStep = S.items.length + 1; render(); };
+  C.$$('#pBody [data-next]').forEach(b => b.onclick = () => act({ t: 'next' }));
+  C.$$('#pBody [data-new]').forEach(b => b.onclick = () => act({ t: 'new' }));
+}
+
+function lobby() {
+  C.show('lobby');
+  const ps = room.players, on = ps.filter(p => p.online);
+  C.$('#lCount').textContent = on.length;
+  C.$('#lPlayers').innerHTML = ps.map(p => `<div class="pl ${p.online ? '' : 'off'}"><span class="dot"></span>${C.avatar(p.name, 26)} ${C.esc(p.name)}${p.id === room.me ? ' (tú)' : ''}${p.id === room.host ? '<span class="tag">anfitrión</span>' : ''}</div>`).join('');
+  const late = S && S.phase !== 'lobby' ? '<p class="sub" style="text-align:center">Hay una partida en curso; entrarás en la siguiente.</p>' : '';
+  const canStart = room.isHost && (!S || S.phase === 'lobby');
+  C.$('#lRounds').innerHTML = canStart && S ? `<div class="lbl">Objetos a subasta</div><div class="chips" id="rounds">${[8, 10].map(n => `<button class="chip ${S.rounds === n ? 'sel' : ''}" data-r="${n}">${n}</button>`).join('')}</div>` : '';
+  C.$$('#rounds [data-r]').forEach(b => b.onclick = () => act({ t: 'rounds', n: +b.dataset.r }));
+  C.$('#lDock').innerHTML = canStart
+    ? `<p class="sub" style="text-align:center">${on.length < MIN ? `Mínimo ${MIN} jugadores` : on.length > MAX ? `Jugarán los ${MAX} primeros` : `${on.length} jugadores · ${START} monedas cada uno`}</p><button class="btn" id="startBtn" ${on.length < MIN ? 'disabled' : ''}>🔨 Empezar subasta</button>`
+    : late || '<p class="sub" style="text-align:center">Esperando a que el anfitrión empiece…</p>';
+  const sb = C.$('#startBtn'); if (sb) sb.onclick = start;
+}
+
+const q = new URLSearchParams(location.search).get('sala');
+if (q) enter(q);
+else C.ready.then(() => C.resumePrompt({ onResume: s => s.sala && enter(s.sala), onNew: () => {} }));
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#C62828">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>Cadena de chupitos</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+#aviso{align-items:center;justify-content:center;text-align:center}
+#aviso .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:600;color:var(--fg);text-align:left;width:100%}
+.pl small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap}
+.pl.off{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.off .dot{background:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.mis{background:#C62828;color:#fff;border-radius:18px;padding:18px;margin:8px 0;cursor:pointer}
+.mis small{opacity:.8;font-weight:700;letter-spacing:.5px}
+.mis .txt{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px}
+.hide{filter:blur(12px);user-select:none}
+.pend{border:2px solid #C62828;border-radius:14px;padding:12px;margin:8px 0;background:var(--card)}
+.pend p{margin:0 0 10px;font-size:16px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns .btn{flex:1;min-width:120px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:6px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:16px}
+.hist{font-size:14px;color:var(--muted);line-height:1.5;margin:0;padding-left:18px}
+.emo{font-size:64px;text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Se puede jugar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section class="screen" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>⛓️ Cadena de chupitos</h1>
+  <p class="sub">De 3 jugadores en adelante, cada uno con su móvil. Dura toda la noche, mientras hacéis otra cosa.</p>
+  <div class="card"><b>Cómo se juega</b><p class="sub" style="margin:6px 0 0">Cada uno recibe una misión secreta («consigue que Ana diga <i>vale</i>»). Si la cumples, márcala: la víctima lo confirma, bebe y tú recibes otra. Si pillas a alguien intentando la suya, acúsale: si aciertas su misión, se anula y bebe él.</p></div>
+  <div class="lbl">Unirme a una sala</div>
+  <div class="row"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Así te verán los demás.</p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre">
+  <div class="dock">
+    <button class="btn" id="nameOk">Entrar</button>
+    <button class="btn sec" id="nameCancel">Cancelar</button>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <p class="sub" style="text-align:center;margin-bottom:0">Código de la sala</p>
+  <div class="code" id="code">····</div>
+  <p class="sub" style="text-align:center">Entrad desde Cartos → «Unirme a una sala» <span class="st"></span></p>
+  <div class="lbl">Jugadores (<span id="lCount">0</span>)</div>
+  <div class="list" id="lPlayers"></div>
+  <div id="lOpts"></div>
+  <div class="dock" id="lDock"></div>
+</section>
+
+<section class="screen" id="play">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="pBody"></div>
+</section>
+
+<section class="screen" id="end">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="eBody"></div>
+  <div class="dock" id="eDock"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const ID = 'cadena';
+const LV = { suave: '🙂 Suaves', picante: '🌶️ Picantes', adulto: '🔥 +18' };
+let room = null, S = null, ME = null, secret = null, ui = null, DATA = null, showMis = false;
+const data = C.json('misiones.json').then(d => DATA = d);
+const nameOf = id => (S && S.names && S.names[id]) || (room && room.players.find(p => p.id === id) || {}).name || '¿?';
+const online = id => !!(room && room.players.find(p => p.id === id && p.online));
+const pts = () => S.mode === 'pts';
+const drinkTxt = n => pts() ? `pierde ${n} punto${n > 1 ? 's' : ''}` : `bebe${n > 1 ? ' ' + n : ''}`;
+const score = id => (S.done[id] || 0) - (pts() ? S.drinks[id] || 0 : 0);
+const levels = () => Object.keys(LV).filter(k => k !== 'adulto' || C.setting('adult'));
+
+// ---------- Sala ----------
+function askName(then) {
+  C.$('#nameIn').value = C.myName();
+  C.$('#nameOk').onclick = () => {
+    const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+    C.setMyName(n); then(n);
+  };
+  C.show('name'); setTimeout(() => C.$('#nameIn').focus(), 50);
+}
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+C.$('#nameCancel').onclick = () => { history.replaceState(null, '', location.pathname); C.show('menu'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+function enter(code) {
+  const go = n => {
+    secret = C.get('cadena.secret.' + code, null);
+    ME = C.get('cadena.mine.' + code, null);
+    room = Room.join(code, n, {
+      onPlayers() { if (room.isHost) hostSync(); render(); },
+      onState(s) {
+        if (s && s.game && s.game !== ID) { location.href = `../${s.game}/?sala=${room.code}`; return; }
+        S = s; if (room.isHost) hostSync(); render();
+      },
+      onMsg(d, from) {
+        if (d.t === 'priv') { mine(d.m || null); render(); }
+        else if (d.t === 'opts') { ui = { k: 'opts', who: d.who, opts: d.opts }; render(); }
+        else if (d.t === 'who') hi();
+        else if (room.isHost) hostMsg(d, from);
+      },
+      onStatus(s) { C.$$('.st').forEach(e => e.textContent = s === 'open' ? '' : '· Reconectando…'); if (s === 'open') hi(); },
+    });
+    history.replaceState(null, '', `?sala=${code}`);
+    C.$('#code').textContent = code; S = null; ui = null; render();
+    C.ready.then(() => C.saveGame({ sala: code }));
+  };
+  C.myName() ? go(C.myName()) : askName(go);
+}
+function mine(m) { ME = m; C.set('cadena.mine.' + room.code, m); }
+function hi() { if (room && !room.isHost) room.send({ t: 'hi', mine: ME }); }
+C.$('#hostBtn').onclick = () => enter(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('El código tiene 4 letras'); enter(c); };
+C.$$('[data-quit]').forEach(b => b.onclick = e => {
+  e.preventDefault(); if (!confirm('¿Salir de la sala?')) return;
+  C.clearGame(); room && room.leave(); room = null;
+  history.replaceState(null, '', location.pathname); C.show('menu');
+});
+// Pantalla bloqueada o app en segundo plano: al volver, pedir de nuevo la misión
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && room) { room.isHost ? hostSync() : hi(); render(); } });
+
+// ---------- Host: el state es público; las misiones viven en `secret` (y cada una en el móvil de su dueño) ----------
+function pub(patch) { S = { ...S, ...patch }; room.setState(S); render(); }
+function keep() { C.set('cadena.secret.' + room.code, secret); }
+function hostSync() {
+  if (!S) return pub({ game: ID, phase: 'lobby', mode: 'alc', lv: ['suave', 'picante'], names: {}, order: [], done: {}, drinks: {}, pend: [], log: [] }), hostSync();
+  if (!secret) {
+    // Anfitrión nuevo: recupera las misiones que guarda cada móvil
+    secret = { m: {}, used: [], block: {} };
+    if (ME && S.order.includes(room.me)) secret.m[room.me] = ME;
+    keep(); room.send({ t: 'who' });
+    setTimeout(() => { if (room && room.isHost && S.phase === 'play') room.players.filter(p => p.online).forEach(p => secret.m[p.id] || deal(p.id)); }, 4000);
+  }
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  if (JSON.stringify(names) !== JSON.stringify(S.names)) pub({ names });
+  if (S.phase !== 'play') return;
+  const fresh = room.players.filter(p => p.online && !S.order.includes(p.id)).map(p => p.id);
+  if (fresh.length) { pub({ order: [...S.order, ...fresh] }); fresh.forEach(deal); }
+  if (ME && !secret.m[room.me]) secret.m[room.me] = ME;
+  if (!secret.m[room.me]) deal(room.me);
+}
+function sendPriv(id) {
+  const m = secret.m[id] || null;
+  if (id === room.me) { mine(m); render(); } else room.send({ t: 'priv', m }, id);
+}
+function act(d) { room.isHost ? hostMsg(d, room.me) : room.send(d); }
+
+function pool() { return S.lv.filter(k => DATA[k] && (k !== 'adulto' || C.setting('adult'))).flatMap(k => DATA[k]); }
+function deal(id) {
+  if (!DATA) return data.then(() => deal(id));
+  const all = pool(); let free = all.filter(t => !secret.used.includes(t));
+  if (!free.length) { secret.used = []; free = all; }
+  const tpl = C.pick(free); secret.used.push(tpl);
+  const others = S.order.filter(x => x !== id), on = others.filter(online);
+  const target = /\{X\}/.test(tpl) ? C.pick(on.length ? on : others) : null;
+  secret.m[id] = { text: tpl.replace('{X}', target ? nameOf(target) : 'alguien'), target };
+  Object.keys(secret.block).forEach(k => k.endsWith('>' + id) && delete secret.block[k]);
+  keep(); sendPriv(id);
+}
+function logged(txt) { return [...S.log, txt].slice(-60); }
+function add(o, id, n = 1) { return { ...o, [id]: (o[id] || 0) + n }; }
+
+function start() {
+  const ids = room.players.filter(p => p.online).map(p => p.id);
+  if (ids.length < 3) return C.toast('Hacen falta 3 jugadores');
+  if (!S.lv.length) return C.toast('Elige al menos una intensidad');
+  secret = { m: {}, used: [], block: {} };
+  pub({ phase: 'play', order: ids, done: {}, drinks: {}, pend: [], log: ['⛓️ Empieza la cadena'] });
+  data.then(() => ids.forEach(deal));
+}
+function hostMsg(d, from) {
+  if (!S) return;
+  if (d.t === 'hi') {
+    if (d.mine && S.phase === 'play' && S.order.includes(from)) { secret.m[from] = d.mine; keep(); }
+    if (S.phase === 'play' && S.order.includes(from) && !secret.m[from]) return deal(from);
+    return sendPriv(from);
+  }
+  if (S.phase !== 'play' || !S.order.includes(from)) return;
+  const m = secret.m[from];
+  if (d.t === 'claim') {
+    if (!m || S.pend.some(p => p.by === from)) return;
+    const target = m.target || d.target;
+    if (!target || target === from || !S.order.includes(target)) return;
+    pub({ pend: [...S.pend, { k: Date.now().toString(36) + from, by: from, target, text: m.text }] });
+  }
+  if (d.t === 'confirm') {
+    const p = S.pend.find(x => x.k === d.k); if (!p || p.by === from) return;
+    const pend = S.pend.filter(x => x !== p);
+    if (!d.ok) return pub({ pend, log: logged(`❌ No cuela: ${nameOf(p.by)} — «${p.text}»`) });
+    C.stat(ID, 'misiones'); C.statPlayer(ID, nameOf(p.target), 'bebe');
+    deal(p.by);
+    pub({ pend, done: add(S.done, p.by), drinks: add(S.drinks, p.target), log: logged(`✅ ${nameOf(p.by)} cumplió «${p.text}» → ${nameOf(p.target)} ${drinkTxt(1)}`) });
+  }
+  if (d.t === 'skip') {
+    if (S.pend.some(p => p.by === from)) return;
+    pub({ drinks: add(S.drinks, from), log: logged(`🔄 ${nameOf(from)} cambia de misión y ${drinkTxt(1)}`) });
+    deal(from);
+  }
+  if (d.t === 'accuse') {
+    const t = secret.m[d.who];
+    if (!t || d.who === from) return;
+    if (secret.block[from + '>' + d.who]) return room.isHost && from === room.me ? C.toast('Ya fallaste con esta misión') : room.send({ t: 'opts', who: d.who, opts: [] }, from);
+    const decoys = C.shuffle(pool().filter(x => x !== t.text)).slice(0, 3).map(x => x.replace('{X}', nameOf(C.pick(S.order.filter(y => y !== d.who)))));
+    const opts = C.shuffle([t.text, ...decoys]);
+    if (from === room.me) { ui = { k: 'opts', who: d.who, opts }; render(); } else room.send({ t: 'opts', who: d.who, opts }, from);
+  }
+  if (d.t === 'guess') {
+    const t = secret.m[d.who]; if (!t || d.who === from) return;
+    if (t.text === d.text) {
+      deal(d.who);
+      pub({ drinks: add(S.drinks, d.who), pend: S.pend.filter(p => p.by !== d.who), log: logged(`🕵️ ${nameOf(from)} pilló a ${nameOf(d.who)}: «${t.text}» → ${nameOf(d.who)} ${drinkTxt(1)}`) });
+    } else {
+      secret.block[from + '>' + d.who] = true; keep();
+      pub({ drinks: add(S.drinks, from), log: logged(`🙈 ${nameOf(from)} acusó a ${nameOf(d.who)} y falló → ${nameOf(from)} ${drinkTxt(1)}`) });
+    }
+  }
+}
+function finish() {
+  if (!confirm('¿Terminar la noche?')) return;
+  const best = S.order.slice().sort((a, b) => score(b) - score(a))[0];
+  C.stat(ID, 'partidas'); if (best && score(best) > 0) C.statPlayer(ID, nameOf(best), 'gana');
+  pub({ phase: 'end', pend: [] });
+}
+function again() { secret = null; keep(); pub({ phase: 'lobby', order: [], done: {}, drinks: {}, pend: [], log: [] }); room.send({ t: 'priv' }); mine(null); }
+
+// ---------- Pintar ----------
+function board(ids) {
+  const sorted = ids.slice().sort((a, b) => score(b) - score(a) || (S.drinks[a] || 0) - (S.drinks[b] || 0));
+  return sorted.map(id => `<div class="pl${online(id) ? '' : ' off'}"><span class="dot"></span>${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''}<small>✅ ${S.done[id] || 0} · ${pts() ? '➖' : '🍺'} ${S.drinks[id] || 0}</small></div>`).join('');
+}
+function render() {
+  if (!room) return;
+  if (!S || S.phase === 'lobby') return renderLobby();
+  if (!S.order.includes(room.me) && S.phase === 'play') return renderLobby();
+  if (S.phase === 'end') return renderEnd();
+  renderPlay();
+}
+function renderLobby() {
+  C.show('lobby');
+  const ps = room.players;
+  C.$('#lCount').textContent = ps.filter(p => p.online).length;
+  C.$('#lPlayers').innerHTML = ps.map(p => `<div class="pl${p.online ? '' : ' off'}"><span class="dot"></span>${C.esc(p.name)}${p.id === room.host ? ' 👑' : ''}${p.id === room.me ? ' (tú)' : ''}</div>`).join('');
+  if (!S) { C.$('#lOpts').innerHTML = ''; C.$('#lDock').innerHTML = ''; return; }
+  if (S.phase === 'play') { C.$('#lOpts').innerHTML = '<p class="sub">Entrando en la partida…</p>'; C.$('#lDock').innerHTML = ''; return; }
+  if (!room.isHost) {
+    C.$('#lOpts').innerHTML = `<p class="sub">Modo: ${pts() ? 'sin alcohol (puntos)' : 'con tragos'} · ${S.lv.map(k => LV[k]).join(', ')}</p>`;
+    C.$('#lDock').innerHTML = '<p class="sub" style="text-align:center">Esperando a que el anfitrión empiece…</p>'; return;
+  }
+  C.$('#lOpts').innerHTML = `<div class="lbl">Modo</div><div class="chips">
+    <button class="chip${pts() ? '' : ' sel'}" data-mode="alc">🍺 Con tragos</button><button class="chip${pts() ? ' sel' : ''}" data-mode="pts">🧃 Sin alcohol (puntos)</button></div>
+    <div class="lbl">Intensidad</div><div class="chips">${levels().map(k => `<button class="chip${S.lv.includes(k) ? ' sel' : ''}" data-lv="${k}">${LV[k]}</button>`).join('')}</div>`;
+  C.$$('[data-mode]').forEach(b => b.onclick = () => pub({ mode: b.dataset.mode }));
+  C.$$('[data-lv]').forEach(b => b.onclick = () => { const k = b.dataset.lv; pub({ lv: S.lv.includes(k) ? S.lv.filter(x => x !== k) : [...S.lv, k] }); });
+  C.$('#lDock').innerHTML = '<button class="btn" id="startBtn">⛓️ Empezar la cadena</button>';
+  C.$('#startBtn').onclick = start;
+}
+function renderPlay() {
+  C.show('play');
+  const me = room.me, others = S.order.filter(x => x !== me);
+  const myPend = S.pend.find(p => p.by === me);
+  let h = '';
+  const pick = (title, cls) => `<div class="pend"><p><b>${title}</b></p><div class="list" id="pick">${others.map(id => `<button class="pl ${cls}" data-id="${id}">${C.esc(nameOf(id))}</button>`).join('')}</div><button class="btn sec" id="cancelUi" style="margin-top:8px">Cancelar</button></div>`;
+  S.pend.filter(p => p.by !== me).forEach(p => {
+    const you = p.target === me;
+    h += `<div class="pend"><p>${you ? '🫵 ' : ''}<b>${C.esc(nameOf(p.by))}</b> dice que ha cumplido su misión ${you ? 'contigo' : 'con <b>' + C.esc(nameOf(p.target)) + '</b>'}:<br>«${C.esc(p.text)}»<br>${you ? '¿Es verdad?' : online(p.target) ? 'Si lo habéis visto, confirmadlo.' : C.esc(nameOf(p.target)) + ' no está conectado: confirma el grupo.'}</p>
+      <div class="btns"><button class="btn cfOk" data-k="${p.k}">✅ Sí${you ? ', ' + (pts() ? 'pierdo un punto' : 'bebo') : ''}</button><button class="btn sec cfNo" data-k="${p.k}">❌ No</button></div></div>`;
+  });
+  if (ui && ui.k === 'opts') {
+    h += `<div class="pend"><p><b>¿Cuál es la misión de ${C.esc(nameOf(ui.who))}?</b>${ui.opts.length ? ' Si fallas, bebes tú.' : '<br>Ya fallaste con su misión actual: espera a que cambie.'}</p><div id="opts">${ui.opts.map((o, i) => `<button class="opt" data-i="${i}">${C.esc(o)}</button>`).join('')}</div><button class="btn sec" id="cancelUi">Cancelar</button></div>`;
+  } else if (ui && ui.k === 'acc') h += pick('🕵️ ¿A quién acusas?', 'accWho');
+  else if (ui && ui.k === 'claim') h += pick('¿Con quién la has cumplido?', 'claimWho');
+  h += `<div class="mis" id="misCard"><small>TU MISIÓN SECRETA · toca para ${showMis ? 'ocultar' : 'ver'}</small><div class="txt${showMis ? '' : ' hide'}" id="mText">${ME ? C.esc(ME.text) : 'Esperando misión…'}</div></div>`;
+  if (myPend) h += `<p class="sub" id="waitCf">⏳ Esperando a que ${C.esc(nameOf(myPend.target))} (o el grupo) lo confirme…</p>`;
+  else if (ME && !ui) h += `<div class="btns"><button class="btn" id="doneBtn">✅ ¡Cumplida!</button><button class="btn sec" id="skipBtn">🔄 Cambiar (${pts() ? '−1' : 'bebes'})</button></div>`;
+  if (!ui) h += `<button class="btn sec" id="accBtn" style="width:100%;margin-top:10px">🕵️ Acusar a alguien</button>`;
+  h += `<div class="lbl">Marcador <span class="st" style="font-weight:400;color:var(--muted)"></span></div><div class="list" id="board">${board(S.order)}</div>`;
+  h += `<div class="lbl">Historial</div><ul class="hist" id="hist">${S.log.slice(-8).reverse().map(l => `<li>${C.esc(l)}</li>`).join('')}</ul>`;
+  if (room.isHost) h += `<button class="btn sec" id="endBtn" style="width:100%;margin:16px 0">🏁 Terminar la noche</button>`;
+  C.$('#pBody').innerHTML = h;
+  const on = (sel, fn) => C.$$(sel).forEach(b => b.onclick = () => fn(b));
+  C.$('#misCard').onclick = () => { showMis = !showMis; render(); };
+  on('.cfOk', b => act({ t: 'confirm', k: b.dataset.k, ok: true }));
+  on('.cfNo', b => act({ t: 'confirm', k: b.dataset.k, ok: false }));
+  on('#doneBtn', () => { if (ME.target) act({ t: 'claim' }); else { ui = { k: 'claim' }; render(); } });
+  on('#skipBtn', () => { if (confirm(pts() ? '¿Cambiar de misión? Pierdes un punto.' : '¿Cambiar de misión? Bebes un trago.')) act({ t: 'skip' }); });
+  on('#accBtn', () => { ui = { k: 'acc' }; render(); });
+  on('#cancelUi', () => { ui = null; render(); });
+  on('.claimWho', b => { ui = null; act({ t: 'claim', target: b.dataset.id }); });
+  on('.accWho', b => { ui = null; act({ t: 'accuse', who: b.dataset.id }); });
+  on('.opt', b => { const { who, opts } = ui; ui = null; act({ t: 'guess', who, text: opts[+b.dataset.i] }); });
+  on('#endBtn', finish);
+}
+function renderEnd() {
+  C.show('end');
+  const ids = S.order.slice().sort((a, b) => score(b) - score(a));
+  const most = S.order.slice().sort((a, b) => (S.drinks[b] || 0) - (S.drinks[a] || 0))[0];
+  C.$('#eBody').innerHTML = `<div class="emo">🏆</div><h1 style="text-align:center" id="winner">${ids[0] && score(ids[0]) > 0 ? C.esc(nameOf(ids[0])) + ' gana' : 'Empate'}</h1>
+    <p class="sub" style="text-align:center">${S.order.reduce((n, id) => n + (S.done[id] || 0), 0)} misiones cumplidas${most && S.drinks[most] ? ` · ${pts() ? 'más puntos perdidos' : 'el más bebido'}: ${C.esc(nameOf(most))}` : ''}</p>
+    <div class="list" id="board">${board(S.order)}</div>
+    <div class="lbl">Historial</div><ul class="hist">${S.log.slice().reverse().map(l => `<li>${C.esc(l)}</li>`).join('')}</ul>`;
+  C.$('#eDock').innerHTML = room.isHost ? '<button class="btn" id="againBtn">🔁 Otra cadena</button>' : '<p class="sub" style="text-align:center">El anfitrión puede empezar otra.</p>';
+  if (room.isHost) C.$('#againBtn').onclick = again;
+  C.shareButton?.('#eDock', () => ({ game: ID, rows: ids.map(id => ({ name: nameOf(id), value: score(id) })) }));
+  C.ready.then(() => C.clearGame());
+}
+
+// ---------- Arranque ----------
+const q = new URLSearchParams(location.search).get('sala');
+C.$('#ageOk').onclick = () => {
+  if (q) return enter(q.toUpperCase());
+  C.show('menu');
+  C.ready.then(() => C.resumePrompt({ onResume: s => s.sala && enter(s.sala), onNew: () => {} }));
+};
+</script>
+</body>
+</html>

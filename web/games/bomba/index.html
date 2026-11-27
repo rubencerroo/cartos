@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#D84315">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Bomba de categorías</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#D84315}
+@media (prefers-color-scheme:dark){:root{--primary:#FF8A65}}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:8px}
+.prow span{flex:1;font-size:17px}
+.prow button,.x{border:0;background:none;color:var(--muted);font-size:20px;padding:4px 8px}
+.add{display:flex;gap:8px}.add .btn{width:auto;height:50px}
+.prompt{text-align:center;margin:auto 0}
+.prompt .cat{font-size:min(9vw,40px);font-weight:900;line-height:1.1}
+.prompt .let{font-size:min(30vw,140px);font-weight:900;color:var(--primary);line-height:1}
+.prompt .con{color:var(--muted);font-size:18px;margin-top:6px}
+#play{align-items:center;justify-content:center;text-align:center}
+#play .cat{font-size:min(7vw,30px);font-weight:900}
+#play .let{font-size:72px;font-weight:900;color:var(--primary);line-height:1}
+.bomb{font-size:150px;line-height:1;margin:20px 0;animation:shake .5s infinite}
+@keyframes shake{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.06)}}
+#holder{font-size:24px;font-weight:800;min-height:30px}
+.tap{color:var(--muted);font-size:14px;margin-top:8px}
+#boom{align-items:center;text-align:center}
+#boom.flash{animation:flash .8s}
+@keyframes flash{0%,30%{background:#fff}15%,45%{background:#ff3d00}100%{background:var(--bg)}}
+.big{font-size:120px;line-height:1;margin-top:10px}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow.sel{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 18%,var(--card))}
+.srow.out{opacity:.45;text-decoration:line-through}
+.srow span{flex:1}.srow b{letter-spacing:2px}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>💣 Bomba</h1>
+  <p class="sub">Pasaos el móvil en corro diciendo respuestas. A quien le explote, pierde una vida.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">Tiempo de la bomba</div>
+  <div class="chips" id="times"></div>
+  <div class="lbl">Temas</div>
+  <div class="chips" id="temas"></div>
+  <div class="lbl">Dificultad</div>
+  <div class="chips" id="difs"></div>
+  <div class="lbl">Extra</div>
+  <div class="chips" id="extra"></div>
+  <div class="lbl">Vidas</div>
+  <div class="chips" id="lives"></div>
+  <div class="dock"><button class="btn" id="go">Empezar partida</button></div>
+</section>
+
+<section id="round" class="screen">
+  <a class="home" href="#" id="toSetup">‹ Ajustes</a>
+  <div class="prompt" id="rprompt"></div>
+  <div class="dock">
+    <button class="btn" id="arm">💣 Encender la mecha</button>
+    <button class="btn sec" id="skip">Otra categoría</button>
+  </div>
+</section>
+
+<section id="play" class="screen">
+  <div id="pprompt"></div>
+  <div class="bomb" id="bomb">💣</div>
+  <div id="holder"></div>
+  <form id="ansf" class="add" style="width:100%;margin-top:14px"><input class="field" id="ans" placeholder="Apunta la respuesta (opcional)" autocomplete="off"><button class="btn">✓</button></form>
+  <button class="btn sec" id="doubt" style="width:auto;margin-top:12px">🤔 ¿Vale?</button>
+  <div class="tap">Di una respuesta, toca la pantalla y pasa el móvil</div>
+</section>
+
+<section id="vote" class="screen" style="align-items:center;justify-content:center;text-align:center">
+  <h1>🤔 ¿Vale?</h1>
+  <p class="sub" id="votesub"></p>
+  <p class="sub">La bomba está en pausa. Que vote el resto:</p>
+  <div class="add" style="width:100%"><button class="btn" id="vyes" style="background:var(--ok)">✓ Vale <b>0</b></button><button class="btn" id="vno" style="background:var(--bad)">✗ No vale <b>0</b></button></div>
+  <div class="dock" style="width:100%"><button class="btn sec" id="vdone">Decidir</button></div>
+</section>
+
+<section id="boom" class="screen">
+  <div class="big">💥</div>
+  <h1>¡BOOM!</h1>
+  <p class="sub" id="boomsub">¿A quién le ha explotado?</p>
+  <div class="score" id="score"></div>
+  <div class="dock"><button class="btn" id="next">Siguiente ronda</button></div>
+</section>
+
+<section id="win" class="screen" style="align-items:center;text-align:center">
+  <div class="big">🏆</div>
+  <h1 id="winner"></h1>
+  <p class="sub">¡Ha sobrevivido a todas las bombas!</p>
+  <div id="wtragos" hidden style="width:100%"><div class="lbl">🍻 Ranking de tragos</div><div class="score" id="wlist"></div><p class="sub">Bebed con moderación: el agua también cuenta.</p></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const LETRAS = 'ABCDEFGHIJLMNOPRSTV';
+const MODES = { clasica: 'Categoría + letra', cat: 'Solo categoría', letra: 'Solo letra' };
+const TIMES = { corta: [10, 25], normal: [15, 45], larga: [30, 70] };
+const TLBL = { corta: '10-25 s', normal: '15-45 s', larga: '30-70 s' };
+const TEMAS = { comida: '🍕 Comida', pop: '🎬 Cultura pop', espana: '🇪🇸 España', deporte: '⚽ Deporte', casa: '🏠 Casa', lugares: '📍 Lugares', mundo: '🌍 Mundo', variadas: '🎲 Variadas', frases: '💬 Frases', absurdas: '🤪 Absurdas', adultos: '🔥 +18 suave' };
+const DIFS = { 1: 'Fácil', 2: 'Normal', 3: 'Difícil' };
+const FACIL = 'ABCMPST', RARAS = 'DEFGHIJLNORV';
+let cfg = Object.assign({ mode: 'clasica', time: 'normal', lives: 3, temas: Object.keys(TEMAS).filter(t => t !== 'adultos'), dif: 2, norep: false }, C.get('bomba.cfg', {}));
+let beber = false, players = C.players().slice(), picker = null, F = null, cats = [], deck = [], cur = null, game = null, holder = 0, sel = -1;
+
+function chips(el, opts, key, fmt) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${fmt(k)}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = key === 'lives' || key === 'dif' ? +b.dataset.k : b.dataset.k; C.set('bomba.cfg', cfg); setup(); };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  chips(C.$('#modes'), MODES, 'mode', k => MODES[k]);
+  chips(C.$('#times'), TIMES, 'time', k => TLBL[k]);
+  C.$('#temas').innerHTML = Object.keys(TEMAS).filter(k => k !== 'adultos' || C.setting('adult')).map(k => `<button class="chip${cfg.temas.includes(k) ? ' sel' : ''}" data-k="${k}">${TEMAS[k]}</button>`).join('');
+  C.$('#temas').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const k = b.dataset.k; cfg.temas = cfg.temas.includes(k) ? cfg.temas.filter(t => t !== k) : [...cfg.temas, k]; C.set('bomba.cfg', cfg); setup(); };
+  chips(C.$('#difs'), DIFS, 'dif', k => DIFS[k]);
+  C.$('#extra').innerHTML = `<button class="chip${cfg.norep ? ' sel' : ''}" data-k="norep">🚫 No repetir respuestas</button>` +
+    (C.setting('adult') ? `<button class="chip${beber ? ' sel' : ''}" data-k="beber">🍻 Modo beber</button>` : '');
+  C.$('#extra').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    if (b.dataset.k === 'norep') { cfg.norep = !cfg.norep; C.set('bomba.cfg', cfg); return setup(); }
+    // Modo beber (solo con +18): a quien le explota bebe 1 por ronda
+    if (!beber && !C.get('beber.aviso') && !confirm('🔞 Modo beber: solo para mayores de 18. Bebed con moderación; nadie tiene que beber y vale con agua o refresco.')) return;
+    C.set('beber.aviso', 1); beber = !beber; setup();
+  };
+  chips(C.$('#lives'), { 1: 1, 2: 2, 3: 3, 5: 5 }, 'lives', k => '❤️'.repeat(k > 3 ? 1 : k) + (k > 3 ? ' ×' + k : ''));
+}
+
+C.$('#go').onclick = () => {
+  if (players.length === 1) return C.toast('Hacen falta al menos 2 jugadores');
+  game = players.length ? players.map(n => ({ n, lives: cfg.lives })) : null;
+  if (cfg.mode !== 'letra' && !pool().length) return C.toast('No hay categorías con esos temas');
+  holder = 0; deck = []; newRound();
+};
+C.$('#toSetup').onclick = e => { e.preventDefault(); C.clearGame(); setup(); C.show('setup'); };
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+function pool() {
+  return cats.filter(c => cfg.temas.includes(c.t) && (c.t !== 'adultos' || C.setting('adult')) && (cfg.mode !== 'clasica' || c.l) && (cfg.dif === 2 || (cfg.dif === 1 ? c.d < 3 : c.d > 1)));
+}
+function letra(ls) {
+  const f = cfg.dif === 1 ? FACIL : cfg.dif === 3 ? RARAS : '';
+  const ok = f ? [...ls].filter(x => f.includes(x)) : [];
+  return C.pick(ok.length ? ok : [...ls]);
+}
+function draw() {
+  if (cfg.mode === 'letra') return { l: letra(LETRAS) };
+  if (!deck.length) { deck = C.shuffle(pool()); if (cur && cur.c) C.toast('Se acabaron las categorías: barajando otra vez'); }
+  const c = deck.pop();
+  return { c: c.c, l: cfg.mode === 'clasica' ? letra(c.l) : '' };
+}
+function promptHtml(p) {
+  if (!p.c) return `<div class="con">Palabras que empiecen por</div><div class="let">${p.l}</div>`;
+  return `<div class="cat">${C.esc(p.c)}</div>` + (p.l ? `<div class="con">que empiecen por</div><div class="let">${p.l}</div>` : '');
+}
+function alive() { return game ? game.filter(p => p.lives > 0) : []; }
+function newRound() {
+  cur = draw();
+  C.$('#rprompt').innerHTML = promptHtml(cur);
+  C.$('#rprompt').classList.remove('pop'); void C.$('#rprompt').offsetWidth; C.$('#rprompt').classList.add('pop');
+  C.$('#skip').style.display = cfg.mode === 'letra' ? 'none' : '';
+  C.saveGame({ game, holder, deck, beber });
+  C.show('round');
+}
+C.$('#skip').onclick = newRound;
+
+// --- Audio ---
+let ac;
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+function audio() { if (!C.setting('sound')) return ac; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (!document.hidden) ac.resume(); } catch {} return ac; }
+function tick(hi) {
+  if (!ac) return;
+  const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
+  o.type = 'square'; o.frequency.value = hi ? 1400 : 1000;
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .05);
+  o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .06);
+}
+function explosion() {
+  if (!ac) return;
+  const t = ac.currentTime, len = ac.sampleRate * 1.6, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+  const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+  s.buffer = buf; f.type = 'lowpass'; f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(120, t + 1.4);
+  g.gain.value = .9; s.connect(f).connect(g).connect(ac.destination); s.start(t);
+  const o = ac.createOscillator(), og = ac.createGain();
+  o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(30, t + .8);
+  og.gain.setValueAtTime(.8, t); og.gain.exponentialRampToValueAtTime(.001, t + .9);
+  o.connect(og).connect(ac.destination); o.start(t); o.stop(t + 1);
+}
+
+// --- Partida ---
+let t0, fuse, timer, ticks = 0;
+function showHolder() { const a = alive(); C.$('#holder').textContent = a.length ? '🔥 ' + a[holder % a.length].n : ''; }
+C.$('#arm').onclick = () => {
+  audio();
+  const [a, b] = TIMES[cfg.time];
+  fuse = (a + Math.random() * (b - a)) * 1000; t0 = Date.now(); ticks = 0;
+  C.$('#pprompt').innerHTML = cur.c ? `<div class="cat">${C.esc(cur.c)}</div>` + (cur.l ? `<div class="let">${cur.l}</div>` : '') : `<div class="let">${cur.l}…</div>`;
+  said = []; C.$('#ansf').style.display = cfg.norep ? '' : 'none'; C.$('#ans').value = '';
+  showHolder(); C.show('play'); loop();
+};
+function loop() {
+  const el = Date.now() - t0;
+  if (el >= fuse) return boom();
+  tick(ticks++ % 2);
+  const k = Math.min(1, el / 45000);
+  const iv = 620 - 470 * k;
+  C.$('#bomb').style.animationDuration = (iv * 2 / 1000) + 's';
+  timer = setTimeout(loop, iv);
+}
+let said = [];
+const norm = s => s.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/s$/, '');
+C.$('#ansf').onclick = e => e.stopPropagation();
+C.$('#ansf').onsubmit = e => {
+  e.preventDefault();
+  const v = C.$('#ans').value, k = norm(v);
+  if (!k) return;
+  C.$('#ans').value = '';
+  if (said.includes(k)) { C.$('#boomsub').dataset.rep = `«${v}» ya se había dicho: ¡repetida!`; return boom(); }
+  said.push(k); C.$('#play').click();
+};
+let votes, left;
+C.$('#doubt').onclick = e => {
+  e.stopPropagation(); clearTimeout(timer); left = fuse - (Date.now() - t0); votes = [0, 0];
+  const a = alive(); C.$('#votesub').textContent = a.length ? `Respuesta de ${a[holder % a.length].n}` : '';
+  showVotes(); C.show('vote');
+};
+function showVotes() { C.$('#vyes b').textContent = votes[0]; C.$('#vno b').textContent = votes[1]; }
+C.$('#vyes').onclick = () => { votes[0]++; showVotes(); C.vibrate(10); };
+C.$('#vno').onclick = () => { votes[1]++; showVotes(); C.vibrate(10); };
+C.$('#vdone').onclick = () => {
+  if (votes[1] > votes[0]) { C.$('#boomsub').dataset.rep = `No vale (${votes[1]} contra ${votes[0]}): ¡pierde la ronda!`; return boom(); }
+  C.toast('¡Vale! Sigue la bomba'); t0 = Date.now() - (fuse - left); C.show('play'); loop();
+};
+C.$('#play').onclick = () => { holder++; showHolder(); C.vibrate(15); C.$('#holder').classList.remove('pop'); void C.$('#holder').offsetWidth; C.$('#holder').classList.add('pop'); };
+
+function boom() {
+  clearTimeout(timer); explosion(); C.vibrate([400, 100, 400, 100, 600]);
+  const b = C.$('#boom'); b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash');
+  const a = alive();
+  sel = a.length ? game.indexOf(a[holder % a.length]) : -1;
+  const rep = C.$('#boomsub').dataset.rep; delete C.$('#boomsub').dataset.rep;
+  C.$('#boomsub').textContent = rep ? rep : beber ? (game ? '¡Quien tiene la bomba bebe 1! 🍻 Toca para corregir.' : '¡Quien tenga el móvil, bebe 1! 🍻')
+    : game ? '¿A quién le ha explotado? Toca para corregir.' : 'Quien tenga el móvil, pierde.';
+  renderScore(); C.show('boom');
+}
+function renderScore() {
+  C.$('#score').innerHTML = (game || []).map((p, i) => `<div class="srow${i === sel ? ' sel' : ''}${p.lives <= 0 ? ' out' : ''}" data-i="${i}"><span>${i === sel ? '💥 ' : ''}${C.avatar(p.n, 28)} ${C.esc(p.n)}</span><b>${'❤️'.repeat(Math.max(0, p.lives - (i === sel ? 1 : 0))) || '💀'}${beber ? ` · ${(p.t || 0) + (i === sel ? 1 : 0)} 🍻` : ''}</b></div>`).join('');
+}
+C.$('#score').onclick = e => { const r = e.target.closest('.srow'); if (!r || game[+r.dataset.i].lives <= 0) return; sel = +r.dataset.i; renderScore(); };
+C.$('#next').onclick = () => {
+  if (F) { C.clearGame(); return C.fiesta.roundDone(Object.fromEntries(game.filter((p, i) => i !== sel).map(p => [p.n, 1]))); }
+  if (game && sel >= 0) {
+    game[sel].lives--; if (beber) game[sel].t = (game[sel].t || 0) + 1; C.statPlayer('bomba', game[sel].n, 'explota');
+    const a = alive();
+    if (a.length <= 1) {
+      C.$('#winner').innerHTML = a[0] ? C.avatar(a[0].n, 48) + ' ' + C.esc(a[0].n) : '¡Nadie!';
+      C.clearGame(); C.stat('bomba', 'partidas');
+      if (a[0]) { C.statPlayer('bomba', a[0].n, 'gana'); }
+      C.$('#wtragos').hidden = !beber;
+      if (beber) C.$('#wlist').innerHTML = [...game].sort((x, y) => (y.t || 0) - (x.t || 0)).map(p => `<div class="srow"><span>${C.avatar(p.n, 28)} ${C.esc(p.n)}</span><b>${p.t || 0} 🍻</b></div>`).join('');
+      C.shareButton?.('#win .dock', () => ({ game: 'bomba', rows: [...game].sort((x, y) => y.lives - x.lives).map(p => ({ name: p.n, value: beber ? p.t || 0 : Math.max(0, p.lives), label: beber ? '🍻' : '❤️' })) }));
+      return C.show('win');
+    }
+    const nx = game.slice(sel).concat(game).find(p => p.lives > 0);
+    holder = a.indexOf(nx);
+  }
+  C.stat('bomba', 'rondas');
+  newRound();
+};
+
+const catsReady = C.json('categorias.json').then(d => { cats = d.categorias; });
+Promise.all([catsReady, C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config('bomba');
+  if (F) { beber = !!F.beber; game = F.players.map(n => ({ n, lives: 1 })); holder = 0; deck = []; return newRound(); }
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: g => { ({ game, holder, deck } = g); beber = !!g.beber; newRound(); }, onNew: () => {} });
+});
+</script>
+</body>
+</html>

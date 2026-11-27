@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#00838F">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Encuesta del grupo</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00838F}
+@media (prefers-color-scheme:dark){:root{--primary:#139FAE}}
+:root[data-theme=light]{--primary:#00838F}:root[data-theme=dark]{--primary:#139FAE}
+.scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.scroll>*{flex-shrink:0}
+.center{text-align:center}
+.q{font-size:24px;font-weight:900;text-align:center;line-height:1.2}
+.who{font-size:26px;font-weight:900;color:var(--primary)}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{min-height:84px;border-radius:20px;border:2px solid var(--line);background:var(--card);color:var(--fg);font-size:26px;font-weight:900}
+.yn button.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.pick{display:flex;align-items:center;justify-content:center;gap:16px}
+.pick button{width:64px;height:64px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:34px;font-weight:900}
+.pick button:disabled{opacity:.35}
+.pick .n{font-size:64px;font-weight:900;min-width:96px;text-align:center;font-variant-numeric:tabular-nums}
+.lbl{font-weight:800;text-align:center;opacity:.8}
+.gr{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line)}
+.gr:last-child{border:0}.gr .nm{flex:1;font-weight:700;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr button{width:44px;height:44px;border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:24px;font-weight:900}
+.gr b{min-width:36px;text-align:center;font-size:24px;font-variant-numeric:tabular-nums}
+.big{font-size:96px;font-weight:900;text-align:center;line-height:1;color:var(--primary);font-variant-numeric:tabular-nums}
+.big.pop{animation:pop .45s ease}
+@keyframes pop{50%{transform:scale(1.25)}}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dots i{width:18px;height:18px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--primary)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:17px}
+.row:last-child{border:0}.row b{font-size:19px}.row .plus{color:var(--ok);font-weight:800;margin-left:6px;font-size:14px}
+.row .g{opacity:.7;font-size:15px}
+.tog{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tog input{width:24px;height:24px;accent-color:var(--primary)}
+.medal{font-size:22px;width:30px;display:inline-block}
+</style>
+</head>
+<body>
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Encuesta del grupo 📊</h1>
+  <p class="sub">«¿Cuántos de nosotros…?» Cada uno contesta Sí o No en secreto y el grupo apuesta cuántos «sí» habrá.</p>
+  <div class="scroll">
+    <div class="card"><b>Puntos</b><br><span class="sub">Acertar el número exacto: 3 puntos. Fallar por uno: 2. Si nadie se acerca tanto, 1 punto a los más cercanos.</span></div>
+    <div class="card"><b>Preguntas por partida</b><div class="chips" id="lens" style="margin-top:8px"></div></div>
+    <div class="card"><b>Categorías</b><div class="chips" id="cats" style="margin-top:8px"></div></div>
+    <label class="card tog"><span><b>Anónimo total</b><br><span class="sub">Nunca se sabe quién dijo sí, solo el total.</span></span><input type="checkbox" id="anon"></label>
+    <input class="field" id="joinCode" placeholder="Código de sala" maxlength="4" autocapitalize="characters">
+    <button class="btn sec" id="joinBtn">Unirme a una sala</button>
+  </div>
+  <div class="dock">
+    <button class="btn" id="localBtn">📱 Un móvil</button>
+    <button class="btn sec" id="hostBtn">📡 Crear sala multi-móvil</button>
+  </div>
+</section>
+
+<section class="screen" id="players">
+  <a class="home" href="#" data-go="menu">‹ Atrás</a>
+  <h1>Jugadores</h1>
+  <p class="sub">Mínimo 3. El móvil va pasando para votar en secreto.</p>
+  <div id="pList" style="margin-top:12px"></div>
+  <div class="dock"><button class="btn" id="pGo">Empezar</button></div>
+</section>
+
+<section class="screen" id="pass">
+  <p class="sub center" id="passRound"></p>
+  <div class="scroll" style="justify-content:center">
+    <p class="center sub">Pásale el móvil a</p>
+    <div class="center who" id="passWho"></div>
+    <p class="center sub">Que nadie más mire 🙈</p>
+  </div>
+  <div class="dock"><button class="btn" id="passOk">Soy yo, ver pregunta</button></div>
+</section>
+
+<section class="screen" id="vote">
+  <p class="sub center" id="voteInfo"></p>
+  <div class="scroll" style="justify-content:center">
+    <div class="q" id="voteQ"></div>
+    <div class="yn" id="yn"><button data-v="1">Sí</button><button data-v="0">No</button></div>
+    <div id="betBox">
+      <p class="lbl">¿Cuántos «sí» habrá en total?</p>
+      <div class="pick"><button id="betMinus">−</button><span class="n" id="betN">0</span><button id="betPlus">+</button></div>
+    </div>
+  </div>
+  <div class="dock"><p class="sub center" id="voteStatus"></p><button class="btn" id="sendBtn">Enviar</button><button class="btn sec" id="revealBtn">Revelar ya</button></div>
+</section>
+
+<section class="screen" id="guess">
+  <p class="sub center" id="guessInfo"></p>
+  <div class="q" id="guessQ"></div>
+  <p class="sub center">Todos han votado. A la de tres, cada uno dice cuántos «sí» cree que hay y apuntad el número.</p>
+  <div class="card scroll" id="gList"></div>
+  <div class="dock"><button class="btn" id="guessOk">Revelar</button></div>
+</section>
+
+<section class="screen" id="name">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Para que te vean en la sala.</p>
+  <input class="field" id="myName" placeholder="Tu nombre" maxlength="16">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="sub center">Código de sala</p>
+  <div class="code" id="lobbyCode"></div>
+  <p class="sub center" id="lobbyMode"></p>
+  <div class="card scroll" id="lobbyList"></div>
+  <div class="dock"><button class="btn" id="lobbyGo">Empezar</button><p class="sub center" id="lobbyWait">Esperando al anfitrión…</p></div>
+</section>
+
+<section class="screen" id="reveal">
+  <p class="sub center" id="revInfo"></p>
+  <div class="q" id="revQ"></div>
+  <div class="big" id="revN">0</div>
+  <p class="center sub" id="revOf"></p>
+  <div class="dots" id="revDots"></div>
+  <div class="scroll" style="margin-top:8px">
+    <div class="card" id="revYes"></div>
+    <div class="card" id="revScores"></div>
+  </div>
+  <div class="dock"><button class="btn" id="nextBtn">Siguiente pregunta</button><p class="sub center" id="nextWait">Esperando al anfitrión…</p></div>
+</section>
+
+<section class="screen" id="end">
+  <h1 class="center">🏆 Ranking final</h1>
+  <p class="sub center" id="endWin"></p>
+  <div class="scroll">
+    <div class="card" id="endList"></div>
+    <div class="card" id="endFun"></div>
+  </div>
+  <div class="dock"><button class="btn" id="againBtn">Nueva partida</button><button class="btn sec" onclick="location.href='../../'">Volver a Cartos</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+let CATS = {}, bag = [];
+const LENS = [5, 10, 15];
+const len = () => C.get('encuesta.len', 10);
+const anon = () => C.get('encuesta.anon', false);
+const adultOk = k => C.setting('adult') || !k.includes('+18');
+const selCats = () => C.get('encuesta.cats', Object.keys(CATS).filter(k => !k.includes('+18'))).filter(adultOk);
+const ask = t => `¿Cuántos de nosotros ${t}?`;
+function newBag() {
+  const pool = selCats().flatMap(k => CATS[k] || []);
+  bag = C.shuffle(pool.length ? pool : CATS['😊 Suave']);
+}
+const nextQ = () => { if (!bag.length) { newBag(); C.toast('Se acabaron las preguntas: barajando de nuevo'); } return bag.pop(); };
+function drawMenu() {
+  const s = selCats();
+  C.$('#cats').innerHTML = Object.keys(CATS).filter(adultOk).map(k => `<button class="chip${s.includes(k) ? ' sel' : ''}">${C.esc(k)}</button>`).join('');
+  C.$$('#cats .chip').forEach(b => b.onclick = () => {
+    const k = b.textContent, cur = selCats();
+    C.set('encuesta.cats', cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]); drawMenu();
+  });
+  C.$('#lens').innerHTML = LENS.map(g => `<button class="chip${g === len() ? ' sel' : ''}" data-g="${g}">${g}</button>`).join('');
+  C.$$('#lens .chip').forEach(b => b.onclick = () => { C.set('encuesta.len', +b.dataset.g); drawMenu(); });
+  C.$('#anon').checked = anon();
+}
+C.$('#anon').onchange = e => C.set('encuesta.anon', e.target.checked);
+const loaded = Promise.all([C.json('preguntas.json'), C.ready]).then(([t]) => { CATS = t; drawMenu(); });
+document.addEventListener('cartos:settings', e => { if (e.detail.key === 'adult' && Object.keys(CATS).length) drawMenu(); });
+C.$$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); C.show(a.dataset.go); });
+
+// guesses: { key: número } → { key: puntos }
+function score(guesses, real) {
+  const d = Object.fromEntries(Object.entries(guesses).map(([k, g]) => [k, Math.abs(g - real)]));
+  const min = Math.min(...Object.values(d));
+  return Object.fromEntries(Object.entries(d).map(([k, x]) => [k, x === 0 ? 3 : x === 1 ? 2 : x === min ? 1 : 0]).filter(([, p]) => p));
+}
+function gameStats(guesses, gained, real, yesNames) {
+  C.stat('encuesta', 'rondas');
+  Object.entries(guesses).forEach(([n, g]) => { if (g === real) C.statPlayer('encuesta', n, 'clava'); if (gained[n]) C.statPlayer('encuesta', n, 'acierta'); });
+  yesNames.forEach(n => C.statPlayer('encuesta', n, 'si'));
+}
+function endStats(scores) {
+  const top = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  C.stat('encuesta', 'partidas');
+  if (top[0] && (!top[1] || top[1][1] < top[0][1])) C.statPlayer('encuesta', top[0][0], 'gana');
+}
+
+let anim = null;
+// r: { q, real, n, yes: [nombres] | null, guesses: {nombre: g}, gained, scores, round, total }
+function renderReveal(r, animate) {
+  C.$('#revInfo').textContent = `Pregunta ${r.round} de ${r.total}`;
+  C.$('#revQ').textContent = ask(r.q);
+  C.$('#revOf').textContent = `de ${r.n} dijeron que sí`;
+  const big = C.$('#revN'), dots = C.$('#revDots');
+  dots.innerHTML = '<i></i>'.repeat(r.n);
+  const set = k => { big.textContent = k; C.$$('#revDots i').forEach((d, i) => d.classList.toggle('on', i < k)); };
+  const rest = () => {
+    set(r.real); big.classList.remove('pop'); void big.offsetWidth; big.classList.add('pop');
+    C.$('#revYes').innerHTML = r.yes ? `<b>Dijeron que sí:</b> ${r.yes.map(C.esc).join(', ') || 'nadie'}` : '<b>🤫 Anónimo total</b><br><span class="sub">Nadie sabrá quién dijo sí.</span>';
+    C.$('#revScores').innerHTML = Object.entries(r.scores).sort((a, b) => b[1] - a[1]).map(([n, s]) =>
+      `<div class="row"><span>${C.avatar(n, 22)} ${C.esc(n)} <span class="g">dijo ${r.guesses[n] ?? '—'}</span>${r.gained[n] ? `<span class="plus">+${r.gained[n]}</span>` : ''}</span><b>${s}</b></div>`).join('');
+    C.$('#revYes').style.visibility = C.$('#revScores').style.visibility = '';
+    C.vibrate(80); C.beep(880, .25);
+  };
+  clearInterval(anim);
+  C.show('reveal');
+  if (!animate || C.setting('reduceMotion')) return rest();
+  C.$('#revYes').style.visibility = C.$('#revScores').style.visibility = 'hidden';
+  let k = 0; set(0);
+  anim = setInterval(() => {
+    if (k >= r.real) { clearInterval(anim); return rest(); }
+    set(++k); C.beep(330 + k * 40, .06); C.vibrate(10);
+  }, Math.max(120, 1200 / Math.max(r.real, 1)));
+}
+function renderEnd(scores) {
+  const top = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+  const medals = ['🥇', '🥈', '🥉'];
+  C.$('#endWin').textContent = top.length && (!top[1] || top[1][1] < top[0][1]) ? `¡Gana ${top[0][0]}!` : 'Empate en cabeza';
+  C.$('#endList').innerHTML = top.map(([n, s], i) => `<div class="row"><span><span class="medal">${medals[i] || ''}</span>${C.avatar(n, 22)} ${C.esc(n)}</span><b>${s}</b></div>`).join('');
+  const p = C.statsData().games.encuesta?.p || {};
+  const best = key => top.map(([n]) => [n, p[n]?.[key] || 0]).sort((a, b) => b[1] - a[1])[0];
+  const c = best('clava');
+  C.$('#endFun').innerHTML = c && c[1] ? `<b>🎯 Ojo de halcón:</b> ${C.esc(c[0])} lleva ${c[1]} número${c[1] > 1 ? 's' : ''} exacto${c[1] > 1 ? 's' : ''} en total` : '<span class="sub">Nadie ha clavado un número todavía. ¡Otra!</span>';
+  C.shareButton?.('#end .dock', () => ({ game: 'encuesta', rows: top.map(([name, value]) => ({ name, value, label: 'pts' })) }));
+  C.show('end'); C.beep(990, .3);
+}
+
+/* ---------- Un móvil ---------- */
+const L = { players: C.players(), scores: {}, round: 0 };
+let picker, F = null;
+C.$('#localBtn').onclick = () => { if (picker) { picker.refresh(); L.players = picker.names(); } C.show('players'); };
+function localStart() {
+  C.clearGame(); R = null;
+  L.scores = Object.fromEntries(L.players.map(p => [p, 0])); L.round = 0; L.total = F ? (F.preguntas || 3) : len(); L.anon = anon();
+  newBag(); localRound();
+}
+C.$('#pGo').onclick = async () => {
+  if (L.players.length < 3) return C.toast('Hacen falta 3 jugadores');
+  C.setPlayers(L.players); await loaded; localStart();
+};
+function localRound() {
+  L.round++; L.q = nextQ(); L.votes = {}; L.turn = 0;
+  C.saveGame({ L: { players: L.players, scores: L.scores, round: L.round - 1, total: L.total, anon: L.anon }, bag });
+  localPass();
+}
+function localPass() {
+  C.$('#passRound').textContent = `Pregunta ${L.round} de ${L.total}`;
+  C.$('#passWho').textContent = L.players[L.turn];
+  C.show('pass');
+}
+C.$('#passOk').onclick = () => {
+  if (R) return;
+  C.$('#voteInfo').textContent = `Vota ${L.players[L.turn]} · en secreto`;
+  C.$('#voteQ').textContent = ask(L.q);
+  C.$$('#yn button').forEach(b => { b.classList.remove('sel'); b.onclick = () => {
+    L.votes[L.players[L.turn]] = b.dataset.v === '1'; C.vibrate(15);
+    if (++L.turn < L.players.length) return localPass();
+    localGuess();
+  }; });
+  C.$('#betBox').style.display = 'none'; C.$('#sendBtn').style.display = 'none'; C.$('#revealBtn').style.display = 'none';
+  C.$('#voteStatus').textContent = 'Tu respuesta no la verá nadie';
+  C.show('vote');
+};
+function localGuess() {
+  const n = L.players.length;
+  L.guesses = Object.fromEntries(L.players.map(p => [p, Math.round(n / 2)]));
+  C.$('#guessInfo').textContent = `Pregunta ${L.round} de ${L.total}`;
+  C.$('#guessQ').textContent = ask(L.q);
+  C.$('#gList').innerHTML = L.players.map((p, i) => `<div class="gr" data-p="${i}">${C.avatar(p, 28)}<span class="nm">${C.esc(p)}</span><button data-d="-1">−</button><b>${L.guesses[p]}</b><button data-d="1">+</button></div>`).join('');
+  C.$$('#gList .gr button').forEach(b => b.onclick = () => {
+    const row = b.closest('.gr'), p = L.players[row.dataset.p];
+    L.guesses[p] = Math.max(0, Math.min(n, L.guesses[p] + +b.dataset.d));
+    row.querySelector('b').textContent = L.guesses[p]; C.vibrate(8);
+  });
+  C.show('guess');
+}
+C.$('#guessOk').onclick = () => {
+  const yes = L.players.filter(p => L.votes[p]), real = yes.length, gained = score(L.guesses, real);
+  Object.entries(gained).forEach(([p, s]) => L.scores[p] += s);
+  gameStats(L.guesses, gained, real, L.anon ? [] : yes);
+  L.last = L.round >= L.total;
+  if (L.last) { endStats(L.scores); C.clearGame(); }
+  else C.saveGame({ L: { players: L.players, scores: L.scores, round: L.round, total: L.total, anon: L.anon }, bag });
+  if (F && L.last) setTimeout(() => C.fiesta.roundDone(L.scores), 3500);
+  renderReveal({ q: L.q, real, n: L.players.length, yes: L.anon ? null : yes, guesses: L.guesses, gained, scores: L.scores, round: L.round, total: L.total }, true);
+  C.$('#nextBtn').textContent = L.last ? 'Ver ranking' : 'Siguiente pregunta';
+  C.$('#nextBtn').style.display = F && L.last ? 'none' : ''; C.$('#nextWait').style.display = 'none';
+};
+
+/* ---------- Sala ---------- */
+let R = null, room = null, S = {}, my = { round: -1, v: null, g: 0, sent: false };
+const nameOf = id => (room.players.find(p => p.id === id) || {}).name || S.names?.[id] || '¿?';
+const isHost = () => room && room.isHost;
+const online = () => room.players.filter(p => p.online !== false);
+
+C.$('#hostBtn').onclick = () => enterRoom(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); c.length === 4 ? enterRoom(c) : C.toast('Código de 4 letras'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+C.$('#nameOk').onclick = () => { const n = C.$('#myName').value.trim(); if (!n) return; C.setMyName(n); enterRoom(R.code); };
+C.$('#myName').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+async function enterRoom(code) {
+  R = { code };
+  if (!C.myName()) { C.$('#myName').value = ''; return C.show('name'); }
+  await loaded;
+  history.replaceState(null, '', `?sala=${code}`);
+  C.saveGame({ sala: code });
+  C.$('#lobbyCode').textContent = code;
+  room = Room.join(code, C.myName(), {
+    onPlayers() { if (isHost() && !S.phase) publish({ phase: 'lobby', round: 0, scores: {}, names: {}, anon: anon(), total: len() }); draw(); },
+    onState(s) { S = s || {}; draw(); },
+    onMsg(d, from) { if (isHost() && d.t === 'ans' && d.round === S.round) castAnswer(from, d.v, d.g); },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+  C.show('lobby');
+}
+function publish(patch) {
+  S = { ...S, ...patch, game: 'encuesta' };
+  S.names = { ...S.names, ...Object.fromEntries(room.players.map(p => [p.id, p.name])) };
+  room.setState(S); draw();
+}
+const answers = {};
+function castAnswer(id, v, g) {
+  if (S.phase !== 'vote') return;
+  answers[id] = { v: !!v, g: Math.max(0, Math.min(S.n, +g || 0)) };
+  publish({ voted: Object.keys(answers) });
+  if (online().every(p => p.id in answers)) doReveal();
+}
+function startRound() {
+  if (online().length < 2) return C.toast('Hacen falta 2 jugadores');
+  const fresh = !S.round || S.phase === 'end';
+  if (fresh) newBag();
+  Object.keys(answers).forEach(k => delete answers[k]);
+  publish({ phase: 'vote', round: (fresh ? 0 : S.round) + 1, scores: fresh ? {} : S.scores, q: nextQ(), n: online().length, voted: [], reveal: null,
+    ...(fresh ? { anon: anon(), total: len() } : {}) });
+}
+function doReveal() {
+  const ids = Object.keys(answers);
+  const yes = ids.filter(id => answers[id].v), real = yes.length;
+  const gained = score(Object.fromEntries(ids.map(id => [id, answers[id].g])), real), scores = { ...S.scores };
+  ids.forEach(id => scores[id] ||= 0);
+  Object.entries(gained).forEach(([id, s]) => scores[id] += s);
+  const nm = o => Object.fromEntries(Object.entries(o).map(([id, x]) => [nameOf(id), x]));
+  const guesses = Object.fromEntries(ids.map(id => [id, answers[id].g]));
+  gameStats(nm(guesses), nm(gained), real, S.anon ? [] : yes.map(nameOf));
+  const last = S.round >= S.total;
+  if (last) endStats(nm(scores));
+  publish({ phase: 'reveal', scores, reveal: { real, n: ids.length, guesses, gained, yes: S.anon ? null : yes } });
+}
+C.$('#lobbyGo').onclick = startRound;
+C.$('#revealBtn').onclick = () => (S.voted || []).length ? doReveal() : C.toast('Nadie ha respondido aún');
+C.$('#nextBtn').onclick = () => {
+  if (!R) return L.last ? renderEnd(L.scores) : localRound();
+  S.round >= S.total ? publish({ phase: 'end' }) : startRound();
+};
+C.$('#againBtn').onclick = () => R ? (isHost() ? startRound() : C.toast('Lo empieza el anfitrión')) : localStart();
+
+const drawBet = () => {
+  C.$('#betN').textContent = my.g;
+  C.$('#betMinus').disabled = my.g <= 0; C.$('#betPlus').disabled = my.g >= S.n;
+};
+C.$('#betMinus').onclick = () => { if (!R) return; my.g = Math.max(0, my.g - 1); my.sent = false; drawBet(); drawSend(); C.vibrate(8); };
+C.$('#betPlus').onclick = () => { if (!R) return; my.g = Math.min(S.n, my.g + 1); my.sent = false; drawBet(); drawSend(); C.vibrate(8); };
+const drawSend = () => { C.$('#sendBtn').textContent = my.sent ? '✓ Enviado (puedes cambiarlo)' : 'Enviar'; C.$('#sendBtn').classList.toggle('sec', my.sent); };
+C.$('#sendBtn').onclick = () => {
+  if (my.v === null) return C.toast('Elige Sí o No');
+  my.sent = true; drawSend(); C.vibrate(20);
+  if (isHost()) castAnswer(room.me, my.v, my.g); else room.send({ t: 'ans', v: my.v, g: my.g, round: S.round }, room.host);
+};
+
+let shownReveal = -1;
+function draw() {
+  if (!room) return;
+  const host = isHost();
+  if (!S.phase || S.phase === 'lobby') {
+    C.$('#lobbyMode').textContent = `${S.total || len()} preguntas${(S.anon ?? anon()) ? ' · 🤫 anónimo total' : ''}`;
+    C.$('#lobbyList').innerHTML = room.players.map(p => `<div class="row"><span>${C.avatar(p.name, 22)} ${C.esc(p.name)}${p.id === room.host ? ' 👑' : ''}</span><span>${p.online === false ? '💤' : '🟢'}</span></div>`).join('');
+    C.$('#lobbyGo').style.display = host ? '' : 'none'; C.$('#lobbyWait').style.display = host ? 'none' : '';
+    return C.show('lobby');
+  }
+  if (S.phase === 'vote') {
+    if (S.round !== my.round) my = { round: S.round, v: null, g: Math.round(S.n / 2), sent: false };
+    C.$('#voteInfo').textContent = `Pregunta ${S.round} de ${S.total}${S.anon ? ' · 🤫 anónimo' : ''}`;
+    C.$('#voteQ').textContent = ask(S.q);
+    C.$$('#yn button').forEach(b => {
+      b.classList.toggle('sel', my.v === (b.dataset.v === '1'));
+      b.onclick = () => { my.v = b.dataset.v === '1'; my.sent = false; C.$$('#yn button').forEach(x => x.classList.toggle('sel', x === b)); drawSend(); C.vibrate(15); };
+    });
+    C.$('#betBox').style.display = ''; C.$('#sendBtn').style.display = '';
+    drawBet(); drawSend();
+    C.$('#voteStatus').textContent = `Respuestas: ${(S.voted || []).length}/${S.n}` + ((S.voted || []).length ? ' · ' + S.voted.map(nameOf).join(', ') : '');
+    C.$('#revealBtn').style.display = host ? '' : 'none';
+    return C.show('vote');
+  }
+  if (S.phase === 'reveal' && S.reveal) {
+    const r = S.reveal, nm = o => Object.fromEntries(Object.entries(o).map(([id, x]) => [nameOf(id), x]));
+    const last = S.round >= S.total;
+    renderReveal({ q: S.q, real: r.real, n: r.n, yes: r.yes && r.yes.map(nameOf), guesses: nm(r.guesses), gained: nm(r.gained), scores: nm(S.scores), round: S.round, total: S.total }, shownReveal !== S.round);
+    shownReveal = S.round;
+    C.$('#nextBtn').textContent = last ? 'Ver ranking' : 'Siguiente pregunta';
+    C.$('#nextBtn').style.display = host ? '' : 'none'; C.$('#nextWait').style.display = host ? 'none' : '';
+    return;
+  }
+  if (S.phase === 'end') {
+    renderEnd(Object.fromEntries(Object.entries(S.scores).map(([id, s]) => [nameOf(id), s])));
+    C.$('#againBtn').style.display = host ? '' : 'none';
+  }
+}
+
+const sala = new URLSearchParams(location.search).get('sala');
+if (sala) enterRoom(sala.toUpperCase());
+C.ready.then(() => {
+  picker = C.playerPicker(C.$('#pList'), { min: 3, onChange: n => { L.players = n; } });
+  L.players = picker.names();
+  if (!sala && (F = C.fiesta?.active() && C.fiesta.config('encuesta'))) { L.players = F.players; return loaded.then(localStart); }
+  if (!sala) C.resumePrompt({
+    onResume: async s => {
+      if (s.sala) return enterRoom(s.sala);
+      await loaded; Object.assign(L, s.L); bag = s.bag; R = null; localRound();
+    },
+    onNew: () => {},
+  });
+});
+</script>
+</body>
+</html>

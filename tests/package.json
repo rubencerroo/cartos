@@ -1,0 +1,11 @@
+{
+  "name": "cartos-tests",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:prod": "playwright test --project=chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  }
+}

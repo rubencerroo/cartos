@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#4527A0">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Reglas de la casa</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#4527A0}
+@media (prefers-color-scheme:dark){:root{--primary:#9575CD}}
+:root[data-theme=light]{--primary:#4527A0}:root[data-theme=dark]{--primary:#9575CD}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+#aviso{align-items:center;justify-content:center;text-align:center}
+#aviso .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.top{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:4px 0 8px}
+.top .left{margin-left:auto;color:var(--muted);font-weight:600;font-size:15px}
+.rules{display:flex;flex-direction:column;gap:8px}
+.rule{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;font-size:22px;font-weight:700;line-height:1.25}
+.rule:first-child{border-color:var(--primary)}
+.rule small{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-top:6px}
+.empty{color:var(--muted);font-size:16px;text-align:center;padding:20px 0}
+.row2{display:flex;gap:8px;margin-top:12px}.row2 .btn{flex:1}
+#pill{margin-top:10px}
+.picks{display:flex;flex-wrap:wrap;gap:6px}
+.score{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow span{flex:1}.srow b{min-width:28px;text-align:center}
+.srow button{border:0;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--text);font-size:20px;font-weight:900}
+.erow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.erow span{flex:1}.erow .del{border:0;background:none;color:var(--muted);font-size:18px}
+.rl-new{display:flex;gap:8px;margin-top:10px}.rl-new .btn{width:auto;height:50px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+#pop{position:fixed;inset:0;z-index:50;background:var(--primary);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));animation:rgIn .35s ease-out}
+#pop[hidden]{display:none}
+#pop .big{font-size:72px;line-height:1}
+#pop h2{margin:10px 0 4px;font-size:18px;text-transform:uppercase;letter-spacing:.1em;opacity:.85}
+#pop p{font-size:clamp(28px,8.5vw,44px);font-weight:900;line-height:1.15;margin:12px 0 28px}
+#pop .tap{opacity:.8;font-size:14px}
+@keyframes rgIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+#fin{text-align:center}
+#fin .big{font-size:90px;line-height:1}
+#fin .score{text-align:left}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Se puede jugar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>📜 Reglas de la casa</h1>
+  <p class="sub">Deja el móvil en la mesa. Cada poco sale una regla nueva: quien la rompa, bebe.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Intensidad</div>
+  <div class="chips" id="lvls"></div>
+  <div class="lbl">Regla nueva cada…</div>
+  <div class="chips" id="everys"></div>
+  <div class="lbl">Reglas activas a la vez</div>
+  <div class="chips" id="maxs"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="dock"><button class="btn sec" id="miasBtn">✏️ Nuestras reglas</button><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section id="mias" class="screen">
+  <a class="home" href="#" id="miBack">‹ Volver</a>
+  <h1>✏️ Nuestras reglas</h1>
+  <p class="sub">Reglas de vuestro grupo. Se mezclan con las de serie y salen antes.</p>
+  <form class="rl-new" id="miAdd"><input class="field" id="miTxt" maxlength="90" placeholder="Prohibido decir…" autocomplete="off"><button class="btn">＋</button></form>
+  <div id="miList"></div>
+</section>
+
+<section id="play" class="screen">
+  <a class="home" href="#" id="quit">‹ Terminar</a>
+  <div class="top"><span id="nextTxt"></span><span class="left" id="count"></span></div>
+  <div class="rules" id="rules"></div>
+  <div class="row2"><button class="btn" id="pillBtn">🚨 ¡Pillado!</button><button class="btn sec" id="nowBtn">⏭ Regla ya</button></div>
+  <div id="pill" hidden><p class="hint">¿Quién ha roto una regla?</p><div class="picks" id="picks"></div></div>
+  <div class="lbl" id="scoreLbl"></div>
+  <div class="score" id="score"></div>
+  <div class="dock"><button class="btn sec" id="endBtn">Ver ranking y terminar</button></div>
+</section>
+
+<section id="fin" class="screen">
+  <div class="big">🏁</div>
+  <h1>Fin de la partida</h1>
+  <p class="sub" id="finSub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<div id="pop" hidden><div class="big">📜</div><h2>Regla nueva</h2><p id="popTxt"></p><div class="tap">Toca para seguir</div></div>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const ID = 'reglas';
+const LVLS = { suave: '🙂 Suave', fiesta: '🔥 Fiesta' };
+const EVERYS = { 2: '2 min', 3: '3 min', 5: '5 min', azar: '🎲 Al azar' };
+const MAXS = { 3: '3', 4: '4', 5: '5' };
+const MODES = { alc: '🍺 Con tragos', puntos: '⭐ Sin alcohol: puntos' };
+const AVISO = 8, MIN = 60000;
+let DATA = {}, F = null, picker = null, timer = 0, lock = null;
+let cfg = Object.assign({ lvl: 'suave', every: '3', max: '3', mode: 'alc' }, C.get(ID + '.cfg', {}));
+let players = C.players().slice();
+const S = { players: [], drinks: {}, mode: 'alc', every: '3', max: 3, active: [], deck: [], next: 0, shown: 0, pop: '', limit: 0 };
+
+const mias = () => C.get(ID + '.mias', []);
+const sober = () => S.mode !== 'alc';
+const unit = n => sober() ? (n === 1 ? 'punto' : 'puntos') : (n === 1 ? 'trago' : 'tragos');
+const tx = s => !sober() ? s : s
+  .replace(/\bbeben\b/gi, 'suman').replace(/\bbebes\b/gi, 'sumas').replace(/\bbeba\b/gi, 'sume').replace(/\bbebe\b/gi, 'suma').replace(/\bbeber\b/gi, 'sumar')
+  .replace(/\btragos\b/gi, 'puntos').replace(/\btrago\b/gi, 'punto');
+const iv = () => (S.every === 'azar' ? 2 + Math.random() * 4 : +S.every) * MIN;
+const life = () => S.max * (S.every === 'azar' ? 4 : +S.every) * MIN;
+const mmss = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+function save() { C.saveGame(S); }
+
+// --- Configuración ---
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${cfg[key] === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = b.dataset.k; C.set(ID + '.cfg', cfg); setup(); };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  chips(C.$('#lvls'), C.setting('adult') ? { ...LVLS, fiesta: '🔥 Fiesta (+18 incluido)' } : LVLS, 'lvl');
+  chips(C.$('#everys'), EVERYS, 'every');
+  chips(C.$('#maxs'), MAXS, 'max');
+  chips(C.$('#modes'), MODES, 'mode');
+}
+const resume = s => { Object.assign(S, s); C.show('play'); play(); };
+C.$('#ageOk').onclick = () => {
+  if (F) return start(F.players, { lvl: 'fiesta', every: '2', max: '3', mode: 'alc' }, 6);
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: resume, onNew: () => {} });
+};
+C.$('#go').onclick = () => {
+  if (players.length < 2) return C.toast('Hacen falta al menos 2 jugadores');
+  start(players, cfg, 0);
+};
+function deck(lvl) {
+  let pool = DATA.suave.slice();
+  if (lvl === 'fiesta') pool = pool.concat(DATA.fiesta, C.setting('adult') ? DATA.adulto : []);
+  return C.shuffle(pool).concat(C.shuffle(mias()));
+}
+function start(names, c, limit) {
+  Object.assign(S, { players: names.slice(), drinks: Object.fromEntries(names.map(n => [n, 0])), mode: c.mode, lvl: c.lvl, every: c.every, max: +c.max, active: [], deck: deck(c.lvl), next: 0, shown: 0, pop: '', limit });
+  C.show('play'); play();
+}
+
+const enterSubmit = el => { el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.form.requestSubmit(); } }; };
+
+// --- Nuestras reglas ---
+enterSubmit(C.$('#miTxt'));
+function miRender() {
+  const L = mias();
+  C.$('#miList').innerHTML = L.map((t, i) => `<div class="erow"><span>📜 ${C.esc(t)}</span><button class="del" data-i="${i}">✕</button></div>`).join('') || '<p class="hint">Aún no tenéis reglas propias.</p>';
+}
+C.$('#miasBtn').onclick = () => { miRender(); C.show('mias'); };
+C.$('#miBack').onclick = e => { e.preventDefault(); C.show('setup'); };
+C.$('#miAdd').onsubmit = e => {
+  e.preventDefault();
+  const v = C.$('#miTxt').value.trim(); if (!v) return;
+  if (/vaso entero|de un trago|hasta el fondo|bébete|bebete/i.test(v)) return C.toast('Mejor una regla sin vasos enteros 😉');
+  C.set(ID + '.mias', mias().concat(v)); C.$('#miTxt').value = ''; miRender();
+};
+C.$('#miList').onclick = e => { const b = e.target.closest('.del'); if (!b) return; const L = mias(); L.splice(+b.dataset.i, 1); C.set(ID + '.mias', L); miRender(); };
+
+// --- Partida ---
+async function wake() {
+  if (C.setting('keepAwake') || lock || document.hidden || !navigator.wakeLock) return;
+  try { lock = await navigator.wakeLock.request('screen'); lock.onrelease = () => { lock = null; }; } catch { lock = null; }
+}
+function play() {
+  clearInterval(timer); timer = setInterval(tick, 1000);
+  wake(); tick(); render();
+}
+function newRule() {
+  const now = Date.now();
+  if (!S.deck.length) S.deck = deck(S.lvl);
+  const t = S.deck.shift();
+  if (S.active.length >= S.max) S.active.shift();
+  S.active.push({ t, exp: now + life() });
+  S.shown++; S.next = now + iv(); S.pop = t;
+  C.stat(ID, 'reglas');
+  C.vibrate([200, 100, 200]); C.beep(660, .15, 'triangle'); setTimeout(() => C.beep(990, .25, 'triangle'), 180);
+  save(); render();
+}
+function tick() {
+  const now = Date.now(), n = S.active.length;
+  S.active = S.active.filter(r => r.exp > now);
+  if (S.limit && S.shown >= S.limit && now >= S.next) return finish();
+  if (now >= S.next) return newRule();
+  if (n !== S.active.length) save();
+  render();
+}
+function render() {
+  const now = Date.now();
+  C.$('#nextTxt').textContent = `⏱ Nueva regla en ${S.every === 'azar' ? '¿?' : mmss(S.next - now)}`;
+  C.$('#count').textContent = S.limit ? `Regla ${S.shown}/${S.limit}` : `${S.shown} reglas`;
+  C.$('#rules').innerHTML = S.active.slice().reverse().map(r => `<div class="rule">${C.esc(tx(r.t))}<small>Caduca en ${mmss(r.exp - now)}</small></div>`).join('') || '<p class="empty">Sin reglas activas. Ya caerá otra…</p>';
+  C.$('#scoreLbl').textContent = sober() ? '⭐ Puntos' : '🍺 Tragos';
+  const sc = S.players.map(p => `<div class="srow"><span>${C.avatar(p, 28)} ${C.esc(p)}</span><button data-d="-1" data-p="${C.esc(p)}">−</button><b>${S.drinks[p] || 0}</b><button data-d="1" data-p="${C.esc(p)}">＋</button></div>`).join('');
+  if (C.$('#score').innerHTML !== sc) C.$('#score').innerHTML = sc;
+  const pop = C.$('#pop'); pop.hidden = !S.pop; if (S.pop) C.$('#popTxt').textContent = tx(S.pop);
+}
+function add(name, n) {
+  const before = S.drinks[name] || 0;
+  S.drinks[name] = before + n;
+  C.statPlayer(ID, name, 'bebe', n);
+  if (!sober() && Math.floor(S.drinks[name] / AVISO) > Math.floor(before / AVISO)) C.toast(`💧 ${name} lleva ${S.drinks[name]} tragos: toca un vaso de agua y un descanso`);
+}
+C.$('#pop').onclick = () => { S.pop = ''; save(); render(); };
+C.$('#nowBtn').onclick = newRule;
+C.$('#pillBtn').onclick = () => {
+  const p = C.$('#pill'); p.hidden = !p.hidden;
+  C.$('#picks').innerHTML = S.players.map(n => `<button class="chip" data-p="${C.esc(n)}">${C.avatar(n, 22)} ${C.esc(n)}</button>`).join('');
+};
+C.$('#picks').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  add(b.dataset.p, 1); C.vibrate(60); C.toast(`🚨 ¡${b.dataset.p} pillado! +1 ${unit(1)}`);
+  C.$('#pill').hidden = true; save(); render();
+};
+C.$('#score').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = b.dataset.p;
+  if (+b.dataset.d < 0) S.drinks[p] = Math.max(0, (S.drinks[p] || 0) - 1); else add(p, 1);
+  save(); render();
+};
+C.$('#endBtn').onclick = finish;
+C.$('#quit').onclick = e => { e.preventDefault(); finish(); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden && C.$('#play').classList.contains('on')) { wake(); tick(); } });
+
+function finish() {
+  clearInterval(timer); timer = 0;
+  lock?.release().catch(() => {}); lock = null;
+  S.pop = ''; C.$('#pop').hidden = true;
+  C.clearGame();
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.players.map(p => [p, S.drinks[p] || 0])));
+  C.stat(ID, 'partidas');
+  const rank = S.players.map(p => [p, S.drinks[p] || 0]).sort((a, b) => b[1] - a[1]);
+  const tot = rank.reduce((a, r) => a + r[1], 0);
+  C.$('#finSub').textContent = `${S.shown} reglas · ${tot} ${unit(tot)} en total${sober() ? '' : ' · ¡Bebed agua!'}`;
+  C.$('#rank').innerHTML = rank.map((r, i) => `<div class="srow"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${C.avatar(r[0], 28)} ${C.esc(r[0])}</span><b>${r[1]}</b></div>`).join('');
+  C.shareButton?.('#fin .dock', () => ({ game: ID, subtitle: C.$('#finSub').textContent, rows: rank.map(r => ({ name: r[0], value: r[1], label: unit(r[1]) })) }));
+  C.show('fin');
+}
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+Promise.all([C.json('reglas.json').then(d => { DATA = d; }), C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config(ID);
+  C.show('aviso');
+});
+</script>
+</body>
+</html>

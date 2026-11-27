@@ -1,0 +1,144 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Emojis · Cartos</title>
+<link rel="stylesheet" href="../../shared/cartos.css"><script src="../../shared/cartos.js"></script><script src="../../shared/room.js"></script>
+<style>
+.emo{font-size:clamp(56px,18vw,96px);text-align:center;line-height:1.2;margin:18px 0;word-break:break-word}
+.cat{text-align:center;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--primary);transition:width .25s linear}
+.row{display:flex;gap:10px}.row .btn{flex:1}.ok{background:var(--ok)!important}.ko{background:var(--bad)!important}
+.sol{text-align:center;font-size:24px;font-weight:800;min-height:34px}.hint{text-align:center;color:var(--muted);min-height:22px}
+.score{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:18px}
+h3{margin:18px 0 8px}
+.pick{display:grid;grid-template-columns:repeat(8,1fr);gap:2px;max-height:30vh;overflow-y:auto;margin-top:8px}.pick button{font-size:28px;background:none;border:0;padding:4px 0;border-radius:10px}.pick button:active{background:var(--line)}
+.out{font-size:44px;min-height:60px;text-align:center;word-break:break-word;margin:8px 0}.mid{text-align:center}
+</style></head><body>
+<section class="screen on" id="setup"><a class="home" href="../../">‹ Cartos</a><h1>😀 Emojis</h1><p class="sub">Adivina la película, canción, refrán… a partir de emojis.</p>
+<h3>Modo</h3><div class="chips" id="modos"></div>
+<div id="local"><h3>Equipos</h3><div id="teams"></div><div class="row" style="margin-top:8px"><button class="btn sec" id="addT">+ Equipo</button><button class="btn sec" id="delT">− Equipo</button></div></div>
+<p class="sub" id="salaInfo">Cada ronda a uno le toca escribir con emojis una película, canción… y los demás lo adivinan en su móvil. El primero que acierta gana 2 puntos y quien lo escribió, 1.</p>
+<h3>Categorías</h3><div class="chips" id="cats"></div>
+<div id="opts"><h3>Segundos por acertijo</h3><div class="chips" id="secs"></div><h3>Acertijos por equipo</h3><div class="chips" id="rondas"></div></div>
+<div class="dock"><button class="btn" id="go">Empezar</button></div></section>
+<section class="screen" id="turno"><h1 id="tName"></h1><p class="sub" id="tInfo"></p><div class="dock"><button class="btn" id="tGo">¡Vamos!</button></div></section>
+<section class="screen" id="juego"><div class="row" style="justify-content:space-between"><b id="jTeam"></b><b id="jPts"></b></div>
+<div class="bar"><i id="bar"></i></div><p class="cat" id="jCat"></p><div class="emo" id="jEmo"></div><div class="hint" id="jHint"></div><div class="sol" id="jSol"></div>
+<div class="dock"><div class="row"><button class="btn sec" id="bHint">💡 Pista</button><button class="btn sec" id="bSol">👀 Solución</button><button class="btn sec" id="bPass">⏭️ Pasar</button></div>
+<div class="row" id="okko"><button class="btn ko" id="bKo">✗ Fallado</button><button class="btn ok" id="bOk">✓ Acertado</button></div></div></section>
+<section class="screen" id="fin"><h1 id="fWin"></h1><div id="fList"></div><div class="dock"><button class="btn" id="again">Otra partida</button><button class="btn sec" id="toSetup">Cambiar ajustes</button></div></section>
+<section class="screen" id="nombre"><a class="home" href="../../">‹ Cartos</a><h1>¿Cómo te llamas?</h1><input class="field" id="nm" maxlength="16" placeholder="Tu nombre"><div class="dock"><button class="btn" id="nmGo">Entrar</button></div></section>
+<section class="screen" id="sala"><a class="home" href="../../">‹ Cartos</a>
+<div id="sLobby"><p class="sub mid">Código de sala</p><div class="code mid" id="sCode"></div><p class="sub mid">Los demás entran desde «Unirme a una sala».</p></div>
+<div id="sCompose"><p class="cat" id="cCat"></p><h2 class="mid" id="cAns"></h2><div class="out" id="cOut"></div>
+<div class="row"><button class="btn sec" id="cDel">⌫</button><button class="btn sec" id="cOtra">🔄 Otra</button><button class="btn" id="cSend">Enviar</button></div>
+<div class="chips" id="pTabs" style="margin-top:10px"></div><div class="pick" id="pick"></div></div>
+<div id="sGuess"><p class="cat" id="gCat"></p><div class="emo" id="gEmo"></div><p class="hint" id="gWords"></p><div class="bar"><i id="gBar"></i></div>
+<div id="gForm" style="margin-top:12px"><input class="field" id="gIn" placeholder="Tu respuesta"><button class="btn" id="gSend" style="margin-top:8px">Responder</button></div></div>
+<h2 class="mid" id="sMsg"></h2><div id="sScores"></div>
+<div class="dock" id="sHost"><button class="btn" id="hNext">Empezar</button><button class="btn sec" id="hEnd">Terminar partida</button></div></section>
+<script>
+const CATS={cine:'🎬 Cine',series:'📺 Series y tele',canciones:'🎵 Canciones',refranes:'🗣️ Refranes y frases',famosos:'⭐ Famosos',lugares:'🌍 Países y ciudades',comida:'🍽️ Comida y bebida',personajes:'🧙 Personajes'};
+let DATA=null,cfg=C.get('emojis-cfg',{modo:'normal',teams:['Equipo 1','Equipo 2'],cats:Object.keys(CATS),secs:45,rondas:6});
+let g,timer,F=null;
+function chips(el,items,isSel,onClick){C.$(el).innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.className='chip'+(isSel(v)?' sel':'');b.textContent=l;b.onclick=()=>{onClick(v);render()};C.$(el).appendChild(b)})}
+function render(){
+  chips('#modos',[['normal','⏱️ Por turnos'],['crono','⚡ Contrarreloj 60 s'],['sala','📱 Sala: escríbelo tú']],v=>cfg.modo==v,v=>cfg.modo=v);
+  C.$('#local').style.display=cfg.modo=='sala'?'none':'';C.$('#salaInfo').style.display=cfg.modo=='sala'?'':'none';
+  C.$('#go').textContent=cfg.modo=='sala'?'Crear sala':'Empezar';
+  chips('#cats',Object.entries(CATS),v=>cfg.cats.includes(v),v=>{cfg.cats=cfg.cats.includes(v)?cfg.cats.filter(x=>x!=v):[...cfg.cats,v];if(!cfg.cats.length)cfg.cats=[v]});
+  chips('#secs',[[30,'30'],[45,'45'],[60,'60'],[90,'90']],v=>cfg.secs==v,v=>cfg.secs=v);
+  chips('#rondas',[[4,'4'],[6,'6'],[8,'8'],[10,'10']],v=>cfg.rondas==v,v=>cfg.rondas=v);
+  C.$('#opts').style.display=cfg.modo=='normal'?'':'none';
+  C.$('#teams').innerHTML=cfg.teams.map((t,i)=>`<input class="field" style="margin-bottom:8px" data-i="${i}" value="${C.esc(t)}">`).join('');
+  C.$$('#teams input').forEach(inp=>inp.oninput=()=>{cfg.teams[inp.dataset.i]=inp.value});
+}
+C.$('#addT').onclick=()=>{if(cfg.teams.length<6){cfg.teams.push('Equipo '+(cfg.teams.length+1));render()}};
+C.$('#delT').onclick=()=>{if(cfg.teams.length>1){cfg.teams.pop();render()}};
+function pool(){const p=[];cfg.cats.forEach(c=>DATA[c].forEach(([e,a])=>p.push({c,e,a})));return C.shuffle(p)}
+function start(){if(cfg.modo=='sala'){C.set('emojis-cfg',cfg);return askName(Room.newCode())}
+  cfg.teams=cfg.teams.map((t,i)=>t.trim()||'Equipo '+(i+1));C.set('emojis-cfg',cfg);
+  g={pool:pool(),pts:cfg.teams.map(()=>0),turn:0,done:0};C.clearGame();showTurn()}
+function showTurn(){if(g.done)C.saveGame({g,cfg});C.$('#tName').textContent='Turno de '+cfg.teams[g.turn];
+  C.$('#tInfo').textContent=cfg.modo=='crono'?'60 segundos: acierta todos los que puedas. Pista −1 punto.':`Acertijo ${Math.floor(g.done/cfg.teams.length)+1} de ${cfg.rondas}. Acierto 3 puntos, cada pista −1.`;C.show('turno')}
+function next(){if(!g.pool.length)g.pool=pool();g.cur=g.pool.pop();g.hints=0;g.solved=false;
+  C.$('#jCat').textContent=CATS[g.cur.c];C.$('#jEmo').textContent=g.cur.e;C.$('#jHint').textContent='';C.$('#jSol').textContent='';C.$('#bHint').disabled=false;C.$('#bOk').disabled=false;C.$('#okko').style.display='none';C.$('#bSol').disabled=false;upd()}
+function upd(){C.$('#jTeam').textContent=cfg.teams[g.turn];C.$('#jPts').textContent=g.pts[g.turn]+' pts'}
+function tick(){const left=g.end-Date.now(),tot=(cfg.modo=='crono'?60:cfg.secs)*1000;C.$('#bar').style.width=Math.max(0,left/tot*100)+'%';
+  if(left<=0){clearInterval(timer);C.beep&&C.beep();C.vibrate&&C.vibrate(300);if(cfg.modo=='crono')endTurn();else{reveal();C.$('#bOk').disabled=true;C.$('#bHint').disabled=true}}}
+function play(){g.hits=0;next();g.end=Date.now()+(cfg.modo=='crono'?60:cfg.secs)*1000;clearInterval(timer);timer=setInterval(tick,200);tick();C.show('juego')}
+function reveal(){C.$('#jSol').textContent=g.cur.a;C.$('#okko').style.display='';C.$('#bSol').disabled=true}
+C.$('#bHint').onclick=()=>{const a=g.cur.a,w=a.split(/\s+/).length;g.hints++;
+  C.$('#jHint').textContent=g.hints==1?`${w} palabra${w>1?'s':''}`:`${w} palabra${w>1?'s':''} · empieza por «${a[0].toUpperCase()}»`;if(g.hints>=2)C.$('#bHint').disabled=true};
+C.$('#bSol').onclick=reveal;
+function mark(ok){if(ok){g.hits++;C.stat('emojis','aciertos')}else C.stat('emojis','pases');if(ok)g.pts[g.turn]+=cfg.modo=='crono'?Math.max(0,2-g.hints):Math.max(1,3-g.hints);C.vibrate&&C.vibrate(ok?40:[30,40,30]);
+  if(cfg.modo=='crono'){upd();next()}else endTurn()}
+C.$('#bOk').onclick=()=>mark(true);C.$('#bPass').onclick=()=>mark(false);C.$('#bKo').onclick=()=>mark(false);
+function endTurn(){clearInterval(timer);C.statMax('emojis','aciertos',g.hits||0);g.done++;g.turn=(g.turn+1)%cfg.teams.length;
+  const total=cfg.modo=='crono'?cfg.teams.length:cfg.teams.length*cfg.rondas;g.done>=total?finish():showTurn()}
+function finish(){const r=cfg.teams.map((t,i)=>[t,g.pts[i]]).sort((a,b)=>b[1]-a[1]);C.clearGame();C.stat('emojis','partidas');
+  if(F){const pts={};F.players.forEach((n,i)=>pts[n]=g.pts[i%F.equipos]);return C.fiesta.roundDone(pts)}
+  C.$('#fWin').textContent=r.length>1&&r[0][1]==r[1][1]?'🤝 ¡Empate!':'🏆 Gana '+r[0][0];
+  C.$('#fList').innerHTML=r.map(([t,p])=>`<div class="score"><span>${C.esc(t)}</span><b>${p} pts</b></div>`).join('');
+  C.shareButton?.('#fin .dock',()=>({game:'emojis',rows:r.map(([name,value])=>({name,value,label:'pts'}))}));C.show('fin')}
+C.$('#go').onclick=start;C.$('#tGo').onclick=play;C.$('#again').onclick=start;C.$('#toSetup').onclick=()=>{render();C.show('setup')};
+// ---- Sala: uno escribe con emojis, los demás adivinan. El host guarda la respuesta y corrige.
+const PICK={'😀':'😀😂🤣😍😘😎🤓🤔🤫😱😡😭😴🤢🤮🥶🥵🤯😇🥳🤑🤠🤡👻💀👽🤖😈💩🙈🙉🙊','👨':'👶👧👦👩👨👴👵👱‍♀️👸🤴👰🤵👮👷💂🕵️👨‍⚕️👨‍🍳👨‍🎤👨‍🚀🧙🧚🧛🧜‍♀️🧟🧞🦸🦹🥷🤶🎅💃🕺👯🏃🚶🧍💪👀👂👃👄👅🦷✋👋👍👎👏🙏✌️🤘☝️','🐶':'🐶🐱🐭🐰🦊🐻🐼🐨🐯🦁🐮🐷🐸🐵🐔🐧🐦🐤🦆🦅🦉🦇🐺🐗🐴🦄🐝🐛🦋🐌🐞🐜🕷️🐢🐍🦎🦖🐙🦑🦐🦀🐟🐠🐬🐳🦈🐊🐘🦒🦓🐪🐑🐐🦌🐂🐄🐖🐕🐈🐀','🍎':'🍎🍐🍊🍋🍌🍉🍇🍓🍒🍑🍍🥥🥝🍅🍆🥑🥕🌽🌶️🥒🥔🧄🧅🥜🍞🥖🥐🧀🥚🍳🥓🥩🍗🍔🍟🍕🌭🥪🌮🌯🥗🍝🍜🍲🍣🍤🍙🍚🍦🍩🍪🎂🍰🍫🍬🍭🍯🥛☕🍵🍺🍷🥂🍸🍹','🌍':'☀️🌙⭐🌈☁️🌧️⛈️⚡❄️⛄🔥💧🌊🌪️🌋🏔️🏝️🏖️🏜️🌳🌲🌴🌵🌹🌻🌸🌷🍀🍁🌍🗺️🏠🏰🏯🏛️⛪🕌🗼🗽🏟️🎡🎢🏥🏫🏦🏨🏙️🌃🌉','⚽':'🚗🚕🚌🚓🚑🚒🏎️🚜🚲🛵🏍️🚂🚇✈️🚁🚀🛸🚢⛵🛶⚓⚽🏀🏈⚾🎾🏐🏉🎱🏓🥊⛳🏆🥇🎮🎲🧩♟️🎯🎳🎸🎤🎧🎹🥁🎺🎻🎬🎨🎭','💡':'📺📱💻📷🔦💡🕯️📚📖✏️✂️📌📎🔑🗝️🔨🪓🗡️⚔️🔫🏹🛡️💣🧨🔮💊💉🧪🔬🔭💰💵💎💍👑🎩🧢👓🕶️👔👗👠👢🎒☂️🎁🎈🎀🎃🎄🎆🧸⏰⌛🛏️🚪🪑🛁🚿🧻','❤️':'❤️🧡💛💚💙💜🖤🤍💔💕💯✅❌❓❗➕➖✖️➗🟰➡️⬅️⬆️⬇️↩️🔁🔝🔙🆕🆗🆒🚫⚠️♻️💤💥💢💨💦✨🎵🎶🔴🟠🟡🟢🔵🟣⚫⚪0️⃣1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣9️⃣🔟','🇪🇸':'🇪🇸🇺🇸🇬🇧🇫🇷🇮🇹🇩🇪🇵🇹🇲🇽🇦🇷🇧🇷🇨🇴🇯🇵🇨🇳🇰🇷🇮🇳🇷🇺🇪🇬🇬🇷🇹🇷🇨🇦🇦🇺🇮🇪🇳🇱🇨🇭🇸🇪🏴‍☠️🏳️‍🌈🏁'};
+const seg=s=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('es',{granularity:'grapheme'}).segment(s)].map(x=>x.segment):Array.from(s);
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9]+/g,' ').replace(/\b(el|la|los|las|un|una|y|de|del|a)\b/g,' ').replace(/\s+/g,'');
+function lev(a,b){const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]==b[j-1]?0:1));p=t}}return m[b.length]}
+function same(guess,ans){const g=norm(guess);if(!g)return false;return[ans,ans.replace(/\(.*?\)/g,''),...(ans.match(/\((.*?)\)/)||[]).slice(1)].some(x=>{const a=norm(x);return a&&(g==a||lev(g,a)<=(a.length>=12?2:a.length>=6?1:0))})}
+let room,st=null,secret=null,mine=null,out=[],tab='😀',tick2;
+const me=()=>room&&room.me;
+const nameOf=id=>{const p=room&&room.players.find(p=>p.id==id);return p?p.name:(st&&st.names&&st.names[id])||'?'};
+function askName(code){C.$('#nm').value=C.myName()||'';C.$('#nmGo').onclick=()=>{const n=C.$('#nm').value.trim();if(!n)return C.toast('Escribe tu nombre');C.setMyName(n);joinSala(code)};C.show('nombre');setTimeout(()=>C.$('#nm').focus(),50)}
+C.$('#nm').onkeydown=e=>{if(e.key=='Enter')C.$('#nmGo').click()};
+function joinSala(code){history.replaceState(null,'','?sala='+code);C.ready.then(()=>C.saveGame({sala:code}));
+  room=Room.join(code,C.myName(),{
+    onPlayers(ps){if(room.isHost&&!room.state)hostSet({game:'emojis',phase:'lobby',code,round:0,scores:{},names:{},cats:cfg.cats});
+      else if(room.isHost&&st){const names={...st.names};ps.forEach(p=>names[p.id]=p.name);if(JSON.stringify(names)!=JSON.stringify(st.names))hostSet({...st,names})}
+      draw()},
+    onState(s){st=s;draw()},
+    onMsg(m,from){if(m.t=='no'&&m.r==st.round)C.toast('✗ '+m.txt);else if(room.isHost)hostMsg(m,from)},
+  });C.show('sala')}
+function hostSet(s){st=s;room.setState(s);draw()}
+function toHost(m){room.isHost?hostMsg(m,me()):room.send(m,room.host)}
+function hostMsg(m,from){if(!st||m.r!=st.round)return;
+  if(m.t=='emo'&&st.phase=='compose'&&from==st.drawer){secret=m.ans;hostSet({...st,phase:'guess',emo:m.emo,cat:m.cat,words:m.ans.replace(/\(.*?\)/g,'').trim().split(/\s+/).length,deadline:Date.now()+90000})}
+  if(m.t=='guess'&&st.phase=='guess'&&from!=st.drawer){
+    if(secret&&same(m.txt,secret)){const sc={...st.scores};sc[from]=(sc[from]||0)+2;C.stat('emojis','aciertos');sc[st.drawer]=(sc[st.drawer]||0)+1;hostSet({...st,phase:'reveal',scores:sc,winner:from,answer:secret})}
+    else if(from==me())C.toast('✗ '+m.txt);else room.send({t:'no',txt:m.txt,r:st.round},from)}}
+function nextRound(){const ps=room.players.filter(p=>p.online!==false);if(ps.length<2)return C.toast('Hacen falta al menos 2 jugadores');
+  const i=ps.findIndex(p=>p.id==st.drawer);secret=null;hostSet({...st,phase:'compose',round:st.round+1,drawer:ps[(i+1)%ps.length].id,emo:'',winner:null,answer:null})}
+function hostTick(){if(room&&room.isHost&&st&&st.phase=='guess'&&Date.now()>st.deadline)hostSet({...st,phase:'reveal',winner:null,answer:secret||'¿?'});
+  if(st&&st.phase=='guess')C.$('#gBar').style.width=Math.max(0,(st.deadline-Date.now())/900)+'%'}
+function pickMine(){const p=[];(st.cats||Object.keys(CATS)).forEach(c=>DATA[c].forEach(([e,a])=>p.push({c,a})));mine={...C.pick(p),r:st.round};out=[]}
+function drawPick(){C.$('#pTabs').innerHTML='';Object.keys(PICK).forEach(k=>{const b=document.createElement('button');b.className='chip'+(k==tab?' sel':'');b.textContent=k;b.onclick=()=>{tab=k;drawPick()};C.$('#pTabs').appendChild(b)});
+  C.$('#pick').innerHTML='';seg(PICK[tab]).forEach(e=>{const b=document.createElement('button');b.textContent=e;b.onclick=()=>{if(out.length<12){out.push(e);C.$('#cOut').textContent=out.join('')}};C.$('#pick').appendChild(b)})}
+C.$('#cDel').onclick=()=>{out.pop();C.$('#cOut').textContent=out.join('')};
+C.$('#cOtra').onclick=()=>{pickMine();draw()};
+C.$('#cSend').onclick=()=>{if(!out.length)return C.toast('Añade algún emoji');toHost({t:'emo',emo:out.join(''),cat:mine.c,ans:mine.a,r:st.round});C.$('#cSend').disabled=true};
+C.$('#gSend').onclick=()=>{const v=C.$('#gIn').value.trim();if(!v)return;toHost({t:'guess',txt:v,r:st.round});C.$('#gIn').value=''};
+C.$('#gIn').onkeydown=e=>{if(e.key=='Enter')C.$('#gSend').click()};
+C.$('#hNext').onclick=()=>st.phase=='end'?hostSet({...st,phase:'lobby',round:st.round+1,scores:{},drawer:null}):nextRound();
+C.$('#hEnd').onclick=()=>{hostSet({...st,phase:'end'});const sc={};Object.entries(st.scores||{}).forEach(([id,p])=>sc[nameOf(id)]=p);
+  const max=Math.max(0,...Object.values(sc));C.stat('emojis','partidas');if(max)Object.keys(sc).filter(n=>sc[n]==max).forEach(n=>C.statPlayer('emojis',n,'gana'));};
+const av=n=>C.avatar?C.avatar(n,24)+' ':'';
+function draw(){if(!st||!room)return;const ph=st.phase,drawer=st.drawer==me();
+  C.$('#sLobby').style.display=ph=='lobby'?'':'none';C.$('#sCode').textContent=st.code;
+  C.$('#sCompose').style.display=ph=='compose'&&drawer?'':'none';C.$('#sGuess').style.display=ph=='guess'?'':'none';
+  if(ph=='compose'&&drawer){if(!DATA)return;if(!mine||mine.r!=st.round){pickMine();C.$('#cSend').disabled=false}C.$('#cCat').textContent=CATS[mine.c];C.$('#cAns').textContent=mine.a;C.$('#cOut').textContent=out.join('');drawPick()}
+  if(ph=='guess'){C.$('#gCat').textContent=CATS[st.cat];C.$('#gEmo').textContent=st.emo;C.$('#gWords').textContent=st.words+(st.words>1?' palabras':' palabra');C.$('#gForm').style.display=drawer?'none':''}
+  const sc=Object.entries(st.scores||{}).sort((a,b)=>b[1]-a[1]);
+  C.$('#sMsg').textContent=ph=='lobby'?`Jugadores: ${room.players.map(p=>p.name).join(', ')}`:ph=='compose'?(drawer?'':`${nameOf(st.drawer)} está escribiendo con emojis…`):ph=='guess'?(drawer?'Esperando a que lo adivinen…':''):
+    ph=='reveal'?(st.winner?`✅ ${nameOf(st.winner)} acierta: «${st.answer}»`:`⏰ Nadie lo ha acertado: «${st.answer}»`):ph=='end'?(sc.length?`🏆 Gana ${nameOf(sc[0][0])}`:'Fin de la partida'):'';
+  C.$('#sScores').innerHTML=ph=='lobby'?'':sc.map(([id,p])=>`<div class="score"><span>${av(nameOf(id))}${C.esc(nameOf(id))}</span><b>${p} pts</b></div>`).join('');
+  if(ph=='end')C.shareButton?.('#sScores',()=>({game:'emojis',rows:sc.map(([id,value])=>({name:nameOf(id),value,label:'pts'}))}));
+  C.$('#sHost').style.display=room.isHost&&ph!='compose'&&(ph!='guess')?'':'none';
+  C.$('#hNext').textContent=ph=='lobby'?'Empezar':ph=='end'?'Nueva partida':'Siguiente ronda';C.$('#hEnd').style.display=ph=='reveal'?'':'none'}
+setInterval(hostTick,500);
+
+C.$('#go').disabled=true;render();
+const salaCode=new URLSearchParams(location.search).get('sala');
+if(salaCode)C.myName()?joinSala(salaCode.toUpperCase()):askName(salaCode.toUpperCase());
+fetch('acertijos.json').then(r=>r.json()).then(d=>{DATA=d;C.$('#go').disabled=false;draw();
+  if(!salaCode)C.ready.then(()=>{if(!(F=C.fiesta.active()&&C.fiesta.config('emojis')))return;cfg={...cfg,modo:'crono',cats:Object.keys(CATS),teams:[...Array(F.equipos)].map((_,t)=>F.players.filter((_,i)=>i%F.equipos==t).join(', ')||'Equipo '+(t+1))};start()});
+  if(!salaCode)C.ready.then(()=>!F&&C.resumePrompt({onResume:s=>{if(s.sala)return C.myName()?joinSala(s.sala):askName(s.sala);cfg=s.cfg;g=s.g;showTurn()},onNew(){}}))});
+</script></body></html>

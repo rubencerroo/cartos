@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#C62828">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Prohibido decir</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#C62828}
+@media (prefers-color-scheme:dark){:root{--primary:#EF9A9A}}
+.chip.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.lbl{font-weight:800;margin:16px 0 8px;font-size:15px}
+.team{display:flex;gap:8px;margin-bottom:8px}.team .field{flex:1}
+.x{width:50px;border:0;border-radius:14px;background:var(--line);color:var(--fg);font-size:20px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.timer{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums}.timer.warn{color:var(--bad)}
+.tcard{margin:14px 0;flex:1;display:flex;flex-direction:column;text-align:center;justify-content:center;gap:14px}
+.word{font-size:min(11vw,48px);font-weight:900;color:var(--primary);line-height:1.1}
+.ban{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}
+.ban li{font-size:21px;font-weight:700;padding:8px;border-radius:12px;background:var(--line);text-decoration:line-through;text-decoration-color:var(--bad)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.acts .ok{background:var(--ok);grid-column:1/3;height:72px;font-size:22px}
+.acts .bad{background:var(--bad)}
+.center{justify-content:center;text-align:center;gap:16px}
+.huge{font-size:56px;font-weight:900;color:var(--primary)}
+.score{display:flex;justify-content:space-between;font-size:20px;padding:10px 0;border-bottom:1px solid var(--line)}
+.score b{font-variant-numeric:tabular-nums}.score.me{color:var(--primary);font-weight:800}
+.log{font-size:15px;text-align:left;max-height:30vh;overflow:auto}
+.log div{padding:4px 0}.log .p{color:var(--ok)}.log .m{color:var(--bad)}.log .s{color:var(--muted)}
+</style>
+</head>
+<body>
+<section class="screen on" id="setup">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🚫 Prohibido decir</h1>
+  <p class="sub">Describe la palabra sin decir las prohibidas. Un móvil que se pasan los equipos.</p>
+  <div class="lbl">Equipos</div>
+  <div id="teams"></div>
+  <button class="btn sec" id="addTeam">+ Añadir equipo</button>
+  <div class="lbl">Duración del turno</div><div class="chips" id="dur"></div>
+  <div class="lbl">Puntos para ganar</div><div class="chips" id="goal"></div>
+  <div class="lbl">Pases por turno</div><div class="chips" id="passes"></div>
+  <div class="lbl">Palabra prohibida / fallo</div><div class="chips" id="pen"></div>
+  <div class="lbl">Dificultad</div><div class="chips" id="diff"></div>
+  <div class="lbl">Categorías</div><div class="chips" id="cats"></div>
+  <div class="dock"><button class="btn" id="start">Empezar</button></div>
+</section>
+
+<section class="screen center" id="pass">
+  <div class="sub">Pasa el móvil a</div>
+  <div class="huge" id="passTeam"></div>
+  <div id="passBoard" class="card"></div>
+  <div class="sub">Uno describe, los demás de su equipo adivinan. Que el resto vigile las prohibidas.</div>
+  <div class="dock"><button class="btn" id="go">¡Listos!</button><button class="btn sec" id="quit">Salir al menú</button></div>
+</section>
+
+<section class="screen" id="turn">
+  <div class="top"><span id="tTeam"></span><span class="timer" id="timer"></span><span id="tPts"></span></div>
+  <div class="card tcard"><div class="word" id="word"></div><ul class="ban" id="ban"></ul></div>
+  <div class="acts">
+    <button class="btn ok" id="hit">✓ Acierto</button>
+    <button class="btn bad" id="miss">✗ Prohibida</button>
+    <button class="btn sec" id="skip">Pasar</button>
+  </div>
+</section>
+
+<section class="screen center" id="end">
+  <div class="huge">⏰ ¡Tiempo!</div>
+  <div class="sub" id="endSum"></div>
+  <div class="card log" id="log"></div>
+  <div class="dock"><button class="btn" id="next">Siguiente equipo</button></div>
+</section>
+
+<section class="screen center" id="win">
+  <div style="font-size:80px">🏆</div>
+  <div class="huge" id="winner"></div>
+  <div class="card" id="winBoard"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><button class="btn sec" id="menu">Menú</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const S = Object.assign({ teams: ['Equipo A', 'Equipo B'], dur: 60, goal: 20, passes: 3, pen: true, diff: 'all', cats: null }, C.get('tabu', {}));
+let CATS = [], deck = [], G = null, T = null, F = null;
+
+const chips = (id, opts, key, fmt) => {
+  const el = C.$('#' + id);
+  el.innerHTML = opts.map(o => `<button class="chip${S[key] === o ? ' sel' : ''}">${fmt(o)}</button>`).join('');
+  [...el.children].forEach((b, i) => b.onclick = () => { S[key] = opts[i]; chips(id, opts, key, fmt); save(); });
+};
+const save = () => C.set('tabu', S);
+const cats = () => CATS.filter(c => !c.adultos || C.setting('adult'));
+
+function renderTeams() {
+  C.$('#teams').innerHTML = S.teams.map((t, i) =>
+    `<div class="team"><input class="field" value="${C.esc(t)}" maxlength="20">${S.teams.length > 2 ? '<button class="x">×</button>' : ''}</div>`).join('');
+  C.$$('#teams .team').forEach((row, i) => {
+    row.querySelector('input').oninput = e => { S.teams[i] = e.target.value; save(); };
+    const x = row.querySelector('.x'); if (x) x.onclick = () => { S.teams.splice(i, 1); renderTeams(); save(); };
+  });
+}
+function renderCats() {
+  const el = C.$('#cats');
+  el.innerHTML = cats().map(c => `<button class="chip${S.cats.includes(c.id) ? ' sel' : ''}">${c.emoji} ${c.nombre} <small>${c.cartas.length}</small></button>`).join('');
+  [...el.children].forEach((b, i) => b.onclick = () => {
+    const id = cats()[i].id;
+    S.cats = S.cats.includes(id) ? S.cats.filter(x => x !== id) : [...S.cats, id];
+    renderCats(); save();
+  });
+}
+
+C.$('#addTeam').onclick = () => { if (S.teams.length < 6) { S.teams.push('Equipo ' + 'ABCDEF'[S.teams.length]); renderTeams(); save(); } };
+chips('dur', [60, 90, 120], 'dur', v => v + ' s');
+chips('goal', [10, 20, 30, 50], 'goal', v => v + ' pts');
+chips('passes', [0, 1, 3, 5, 99], 'passes', v => v === 99 ? 'Sin límite' : v);
+chips('diff', ['easy', 'hard', 'all'], 'diff', v => ({ easy: 'Fácil', hard: 'Difícil', all: 'Todas' })[v]);
+chips('pen', [true, false], 'pen', v => v ? 'Resta 1' : 'No resta');
+
+Promise.all([fetch('cards.json').then(r => r.json()), C.ready]).then(([d]) => {
+  CATS = d.categorias;
+  if (!S.cats) S.cats = CATS.filter(c => !c.adultos).map(c => c.id);
+  S.cats = S.cats.filter(id => CATS.some(c => c.id === id));
+  renderCats();
+  F = C.fiesta?.active() && C.fiesta.config('tabu');
+  if (F) {
+    const ps = C.shuffle(F.players.slice()), mem = Array.from({ length: F.equipos }, (_, i) => ps.filter((_, j) => j % F.equipos === i));
+    S.dur = F.tiempo; S.cats = cats().filter(c => !c.adultos).map(c => c.id); deck = [];
+    G = { teams: mem.map(m => m.join(' y ') || 'Equipo'), mem, pts: mem.map(() => 0), cur: 0, round: 1 };
+    return toPass();
+  }
+  C.resumePrompt({ onResume: g => { ({ G, deck } = g); toPass(); }, onNew: () => {} });
+});
+renderTeams();
+
+const pool = () => cats().filter(c => S.cats.includes(c.id)).flatMap(c => c.cartas)
+  .filter(x => S.diff === 'all' || (x[0] === '*') === (S.diff === 'hard'));
+
+function nextCard() {
+  if (!deck.length) deck = C.shuffle(pool());
+  const [w, ...f] = deck.pop().replace(/^\*/, '').split('|');
+  G.card = w;
+  C.$('#word').textContent = w;
+  C.$('#ban').innerHTML = f.map(x => `<li>${C.esc(x)}</li>`).join('');
+  const t = C.$('.tcard'); t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+}
+
+function board(el) {
+  const order = G.teams.map((n, i) => ({ n, p: G.pts[i], i })).sort((a, b) => b.p - a.p);
+  C.$(el).innerHTML = order.map(o => `<div class="score${o.i === G.cur ? ' me' : ''}"><span>${C.esc(o.n)}</span><b>${o.p}</b></div>`).join('');
+}
+
+C.$('#start').onclick = () => {
+  const teams = S.teams.map(t => t.trim()).filter(Boolean);
+  if (teams.length < 2) return C.toast('Hacen falta 2 equipos');
+  if (!cats().some(c => S.cats.includes(c.id))) return C.toast('Elige al menos una categoría');
+  if (!pool().length) return C.toast('No hay tarjetas con esa dificultad');
+  deck = [];
+  G = { teams, pts: teams.map(() => 0), cur: 0, round: 1 };
+  toPass();
+};
+
+function toPass() {
+  C.$('#passTeam').textContent = G.teams[G.cur];
+  board('#passBoard');
+  C.show('pass');
+}
+
+C.$('#go').onclick = () => {
+  G.left = S.dur; G.passLeft = S.passes; G.turnPts = 0; G.log = [];
+  C.$('#tTeam').textContent = G.teams[G.cur];
+  upd(); nextCard(); C.show('turn');
+  const endAt = Date.now() + S.dur * 1000;
+  T = setInterval(() => {
+    const l = Math.ceil((endAt - Date.now()) / 1000);
+    if (l !== G.left) { G.left = l; if (l <= 5 && l > 0) C.beep(880, .08); upd(); }
+    if (l <= 0) endTurn();
+  }, 200);
+};
+
+function upd() {
+  C.$('#timer').textContent = Math.max(0, G.left);
+  C.$('#timer').classList.toggle('warn', G.left <= 10);
+  C.$('#tPts').textContent = (G.turnPts >= 0 ? '+' : '') + G.turnPts;
+  C.$('#skip').textContent = S.passes === 99 ? 'Pasar' : `Pasar (${G.passLeft})`;
+  C.$('#skip').disabled = G.passLeft <= 0;
+  C.$('#skip').style.opacity = G.passLeft <= 0 ? .4 : 1;
+}
+
+C.$('#hit').onclick = () => { G.turnPts++; G.log.push(['p', G.card]); C.beep(990, .1); C.vibrate(30); upd(); nextCard(); };
+C.$('#miss').onclick = () => { if (S.pen) G.turnPts--; G.log.push(['m', G.card]); C.beep(200, .2, 'square'); C.vibrate([60, 40, 60]); upd(); nextCard(); };
+C.$('#skip').onclick = () => { if (G.passLeft <= 0) return; G.passLeft--; G.log.push(['s', G.card]); upd(); nextCard(); };
+
+function endTurn() {
+  clearInterval(T); T = null;
+  C.beep(440, .6, 'sawtooth'); C.vibrate([300, 100, 300]);
+  G.pts[G.cur] += G.turnPts;
+  const hits = G.log.filter(l => l[0] === 'p').length;
+  C.stat('tabu', 'aciertos', hits); C.stat('tabu', 'pases', G.log.filter(l => l[0] === 's').length); C.statMax('tabu', 'aciertos', hits);
+  C.$('#endSum').textContent = `${G.teams[G.cur]}: ${G.turnPts >= 0 ? '+' : ''}${G.turnPts} punto${Math.abs(G.turnPts) === 1 ? '' : 's'} · total ${G.pts[G.cur]}`;
+  C.$('#log').innerHTML = G.log.length ? G.log.map(([k, w]) => `<div class="${k}">${k === 'p' ? '✓' : k === 'm' ? '✗' : '↷'} ${C.esc(w)}</div>`).join('') : '<div class="s">Ninguna tarjeta</div>';
+  C.show('end');
+}
+
+C.$('#next').onclick = () => {
+  const last = G.cur === G.teams.length - 1;
+  if (last && F) { const pts = {}; G.mem.forEach((m, i) => m.forEach(p => pts[p] = Math.max(0, G.pts[i]))); return C.fiesta.roundDone(pts); }
+  if (last) {
+    const max = Math.max(...G.pts);
+    const top = G.pts.filter(p => p === max).length;
+    if (max >= S.goal && top === 1) return win(G.pts.indexOf(max));
+    G.round++; C.stat('tabu', 'rondas');
+  }
+  G.cur = (G.cur + 1) % G.teams.length;
+  C.saveGame({ G, deck });
+  toPass();
+};
+
+function win(i) {
+  G.cur = i;
+  C.clearGame(); C.stat('tabu', 'partidas');
+  C.$('#winner').textContent = G.teams[i];
+  board('#winBoard');
+  C.beep(523, .15); setTimeout(() => C.beep(659, .15), 160); setTimeout(() => C.beep(784, .3), 320);
+  C.shareButton?.('#win .dock', () => ({ game: 'tabu', highlight: G.teams[i], rows: G.teams.map((name, k) => ({ name, value: G.pts[k], label: 'pts' })).sort((a, b) => b.value - a.value) }));
+  C.show('win');
+}
+
+C.$('#again').onclick = () => C.$('#start').onclick();
+C.$('#menu').onclick = C.$('#quit').onclick = () => { C.clearGame(); C.show('setup'); };
+</script>
+</body>
+</html>

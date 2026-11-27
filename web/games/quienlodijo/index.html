@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#C2185B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>¿Quién lo dijo?</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#C2185B;--ok:#43A047;--ko:#E53935}
+@media (prefers-color-scheme:dark){:root{--primary:#F06292}}
+[hidden]{display:none!important}
+.hud{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:10px}
+.hud .tag{background:var(--line);border-radius:12px;padding:7px 11px}
+.hud .x{margin-left:auto;border:0;background:var(--line);color:var(--fg);border-radius:12px;padding:7px 12px;font-weight:800}
+.timer{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;background:var(--primary);transition:width .25s linear}
+.q{border-radius:24px;padding:20px;color:#fff;background:var(--primary);font-size:min(6.5vw,26px);font-weight:800;line-height:1.25;margin-bottom:12px}
+.q small{display:block;font-size:13px;opacity:.85;margin-bottom:6px;font-weight:700}
+textarea.field{min-height:110px;resize:none;font-size:18px;width:100%;box-sizing:border-box}
+.list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px}
+.pl b{margin-left:auto}.pl.off{opacity:.45}.pl .ok{color:var(--ok)}
+.ans{margin-bottom:12px}
+.ans p{margin:0 0 10px;font-size:19px;font-weight:700;line-height:1.3}
+.ans.mine{opacity:.55}
+.ans .chip{font-size:14px;padding:7px 10px}
+.rev{perspective:900px;margin-bottom:12px}
+.rev .in{animation:flip .6s ease both;transform-origin:center}
+@keyframes flip{from{transform:rotateX(90deg);opacity:0}to{transform:none;opacity:1}}
+.who{font-size:30px;font-weight:900;color:var(--primary);margin:6px 0}
+.res{display:flex;flex-wrap:wrap;gap:6px;font-size:14px}
+.res span{border-radius:10px;padding:5px 9px;background:var(--line)}
+.res .ok{background:var(--ok);color:#fff}
+.big{font-size:56px;font-weight:900;text-align:center;color:var(--primary);margin:14px 0 0}
+.center{text-align:center}
+.join{display:flex;gap:8px;margin-top:10px}.join .field{flex:1;text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center}.join .btn{width:auto}
+.delta{color:var(--ok);font-size:14px;margin-left:6px}
+#pad{display:block;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto;background:#fff;border-radius:18px;border:1px solid var(--line);touch-action:none}
+.tools{display:flex;gap:8px;justify-content:center;margin:10px 0;flex-wrap:wrap}
+.tools button{width:36px;height:36px;border-radius:50%;border:3px solid transparent;padding:0}
+.tools button.sel{border-color:var(--fg)}
+.tools .t{width:auto;border-radius:12px;padding:0 12px;background:var(--line);color:var(--fg);font-weight:800}
+.pic{display:block;width:100%;max-width:260px;aspect-ratio:1;margin:0 auto 10px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<section id="home" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Quién lo dijo?</h1>
+  <p class="sub">Todos responden en secreto a la misma pregunta, escribiendo o dibujando. Luego, adivinad de quién es cada respuesta. Mínimo 3 móviles.</p>
+  <h2>Tu nombre</h2>
+  <input id="name" class="field" maxlength="16" placeholder="Nombre" autocomplete="off">
+  <h2>Temas</h2>
+  <div class="chips" id="cats"></div>
+  <div class="dock">
+    <button class="btn" id="bCreate">📱 Crear sala</button>
+    <div class="join"><input id="code" class="field" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="btn sec" id="bJoin">Unirme</button></div>
+  </div>
+</section>
+
+<section id="lobby" class="screen">
+  <div class="hud"><span class="tag" id="lRound">Sala</span><button class="x" data-quit>Salir</button></div>
+  <p class="sub center">Código de la sala</p>
+  <div class="code" id="lCode"></div>
+  <div id="lScores"></div>
+  <h2>Jugadores</h2>
+  <div class="list" id="lPlayers"></div>
+  <div id="lHost" hidden>
+    <h2>Modo</h2>
+    <div class="chips" id="modes"><button class="chip" data-m="text">✍️ Escribir</button><button class="chip" data-m="draw">🎨 Dibujar</button></div>
+    <h2>Pregunta propia (opcional)</h2>
+    <input id="own" class="field" maxlength="120" placeholder="Déjalo vacío para una al azar" autocomplete="off">
+  </div>
+  <p class="sub center" id="lWait">Esperando a que el anfitrión empiece…</p>
+  <div class="dock" id="lDock" hidden><button class="btn" id="bStart">Empezar ronda</button></div>
+</section>
+
+<section id="write" class="screen">
+  <div class="hud"><span class="tag" id="wRound"></span><span class="tag" id="wCount"></span><button class="x" data-quit>Salir</button></div>
+  <div class="timer"><i id="wBar"></i></div>
+  <div class="q" id="wQ"></div>
+  <div id="wForm">
+    <textarea id="wText" class="field" maxlength="140" placeholder="Tu respuesta secreta…"></textarea>
+    <div id="wDraw" hidden>
+      <canvas id="pad" width="240" height="240"></canvas>
+      <div class="tools" id="tools"></div>
+    </div>
+    <div class="dock"><button class="btn" id="bSend">Enviar</button></div>
+  </div>
+  <div id="wDone" hidden><p class="big">🤫</p><p class="sub center">Respuesta enviada. Esperando al resto…</p></div>
+  <div class="dock" id="wHost" hidden><button class="btn sec" id="bCloseW">Cerrar respuestas ya</button></div>
+</section>
+
+<section id="vote" class="screen">
+  <div class="hud"><span class="tag" id="vRound"></span><span class="tag" id="vCount"></span><button class="x" data-quit>Salir</button></div>
+  <div class="timer"><i id="vBar"></i></div>
+  <div class="q" id="vQ"></div>
+  <div id="vList"></div>
+  <div id="vDone" hidden><p class="big">🗳️</p><p class="sub center">Voto enviado. Esperando al resto…</p></div>
+  <div class="dock"><button class="btn" id="bVote">Enviar votos</button><button class="btn sec" id="bCloseV" hidden>Cerrar votación ya</button></div>
+</section>
+
+<section id="reveal" class="screen">
+  <div class="hud"><span class="tag" id="rRound"></span><span class="tag" id="rCount"></span><button class="x" data-quit>Salir</button></div>
+  <div class="q" id="rQ"></div>
+  <div id="rList"></div>
+  <p class="sub center" id="rWait">El anfitrión va destapando…</p>
+  <div class="dock" id="rDock" hidden><button class="btn" id="bNext">Destapar</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const CATS = [['suave', 'Suave', '🙂'], ['fiesta', 'Fiesta', '🎉'], ['amor', 'Amor', '💘'], ['absurdas', 'Absurdas', '🦆'], ['picante', '+18 suave', '🌶️'], ['recuerdos', 'Recuerdos', '📼'], ['hipoteticas', 'Hipotéticas', '🔮'], ['comida', 'Comida', '🍕'], ['viajes', 'Viajes', '✈️'], ['trabajo', 'Trabajo y clase', '💼']];
+const T_WRITE = 75, T_VOTE = 90;
+let Q = {}, cats = new Set(C.get('qld.cats', ['suave', 'fiesta', 'amor', 'absurdas', 'recuerdos', 'hipoteticas', 'comida', 'viajes', 'trabajo'])), room = null, S = null, P = null, tick = null;
+
+C.json('preguntas.json').then(d => Q = d);
+C.$('#name').value = C.myName();
+const catOk = c => c !== 'picante' || C.setting('adult');
+const drawCats = () => C.$('#cats').innerHTML = CATS.filter(c => catOk(c[0])).map(c => `<button class="chip ${cats.has(c[0]) ? 'sel' : ''}" data-c="${c[0]}">${c[2]} ${c[1]}</button>`).join('');
+C.ready.then(drawCats);
+document.addEventListener('cartos:settings', e => e.detail.key === 'adult' && drawCats());
+C.$('#cats').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const c = b.dataset.c; cats.has(c) ? cats.delete(c) : cats.add(c);
+  if (!cats.size) cats.add('suave');
+  C.set('qld.cats', [...cats]); drawCats();
+};
+const getName = () => { const n = C.$('#name').value.trim(); if (!n) { C.toast('Pon tu nombre'); C.$('#name').focus(); return ''; } C.setMyName(n); return n; };
+C.$('#bCreate').onclick = () => { const n = getName(); if (n) enter(Room.newCode(), n, true); };
+C.$('#bJoin').onclick = () => {
+  const c = C.$('#code').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('Código de 4 letras');
+  const n = getName(); if (n) enter(c, n, false);
+};
+C.$('#code').onkeydown = e => { if (e.key === 'Enter') C.$('#bJoin').click(); };
+C.$$('[data-quit]').forEach(b => b.onclick = () => { if (confirm('¿Salir de la sala?')) { C.clearGame(); room && room.leave(); location.href = location.pathname; } });
+
+// ---------- sala ----------
+const pkey = () => 'qld.p.' + room.code;
+const savePriv = () => C.set(pkey(), P);
+const names = () => { const n = { ...(S && S.names || {}) }; room.players.forEach(p => n[p.id] = p.name); return n; };
+const nm = id => C.esc(names()[id] || '¿?');
+const online = () => room.players.filter(p => p.online !== false);
+
+function enter(code, name, creating) {
+  history.replaceState(null, '', '?sala=' + code);
+  room = Room.join(code, name, {
+    onPlayers() {
+      if (room.isHost) setTimeout(() => { hostInit(creating); render(); });
+      if (room.isHost && S) { S.names = names(); if (S.phase === 'lobby') pub(); }
+      render();
+    },
+    onState(s) { S = s; saveSala(); render(); },
+    onMsg(d, from) { if (room.isHost) hostMsg(d, from); },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+  C.$('#lCode').textContent = code;
+  C.show('lobby');
+  clearInterval(tick); tick = setInterval(onTick, 300);
+}
+
+// ---------- host ----------
+function pub() { room.setState(S); saveSala(); render(); }
+const saveSala = () => { if (S && (S.round || S.phase !== 'lobby')) C.saveGame({ sala: room.code }); };
+function hostInit(creating) {
+  if (P) return;
+  P = C.get(pkey(), null);
+  if (!S || S.game !== 'quienlodijo') {
+    P = { used: [], ans: {}, votes: {}, items: [] };
+    S = { game: 'quienlodijo', phase: 'lobby', round: 0, scores: {}, names: names(), cats: [...cats].filter(catOk), mode: C.get('qld.mode', 'text') };
+    savePriv(); pub(); return;
+  }
+  if (!P || P.round !== S.round) {
+    // host nuevo sin datos privados: se anula la ronda en curso
+    P = { used: (P && P.used) || [], ans: {}, votes: {}, items: [], round: S.round };
+    if (S.phase !== 'lobby') { S = { ...S, phase: 'lobby', q: null, answers: null, rev: null }; C.toast('Ronda anulada (cambió el anfitrión)'); }
+    savePriv(); pub();
+  }
+}
+function pickQ() {
+  const own = C.$('#own').value.trim();
+  if (own) { C.$('#own').value = ''; return { text: own.endsWith('?') ? own : own + '?', cat: '✍️ Pregunta del anfitrión' }; }
+  const pool = (S.cats || [...cats]).filter(catOk).flatMap(c => (Q[c] || []).map(t => [c, t])).filter(x => !P.used.includes(x[1]));
+  if (!pool.length) { if (!P.used.length) return { text: C.pick(Q.suave), cat: '🙂 Suave' }; P.used = []; return pickQ(); }
+  const [c, t] = C.pick(pool); P.used.push(t);
+  const k = CATS.find(x => x[0] === c);
+  return { text: t, cat: k[2] + ' ' + k[1] };
+}
+function startRound() {
+  if (online().length < 3) return C.toast('Hacen falta 3 jugadores');
+  if (!Object.keys(Q).length) return C.toast('Cargando preguntas…');
+  const q = pickQ();
+  S.round++; P.round = S.round; P.ans = {}; P.votes = {}; P.items = [];
+  Object.assign(S, { phase: 'write', q: q.text, cat: q.cat, answered: [], voted: [], answers: null, rev: null, delta: null,
+    deadline: Date.now() + T_WRITE * 1000, dur: T_WRITE, names: names() });
+  savePriv(); pub();
+}
+function hostMsg(d, from) {
+  if (!S || !P || d.round !== S.round) return;
+  if (d.t === 'ans' && S.phase === 'write' && !P.ans[from]) {
+    let txt = String(d.text || '').trim();
+    if (S.mode === 'draw' ? !/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$/.test(txt) || txt.length > 40000 : !(txt = txt.slice(0, 140))) return;
+    P.ans[from] = txt; S.answered = Object.keys(P.ans); savePriv();
+    if (online().every(p => P.ans[p.id])) closeWrite(); else pub();
+  }
+  if (d.t === 'vote' && S.phase === 'vote' && !P.votes[from]) {
+    P.votes[from] = d.g || {}; S.voted = Object.keys(P.votes); savePriv();
+    if (online().every(p => P.votes[p.id] || !canVote(p.id))) closeVote(); else pub();
+  }
+}
+const canVote = id => S.answers && S.answers.some((_, i) => P.items[i].author !== id);
+function closeWrite() {
+  P.items = C.shuffle(Object.entries(P.ans).map(([author, text]) => ({ author, text })));
+  if (P.items.length < 2) { C.toast('Pocas respuestas, ronda anulada'); S.phase = 'lobby'; savePriv(); return pub(); }
+  Object.assign(S, { phase: 'vote', answers: P.items.map(x => x.text), authors: P.items.map(x => x.author).sort(), deadline: Date.now() + T_VOTE * 1000, dur: T_VOTE });
+  savePriv(); pub();
+}
+function closeVote() {
+  const delta = {};
+  const add = (id, n) => delta[id] = (delta[id] || 0) + n;
+  P.items.forEach(x => add(x.author, 0));
+  const rev = P.items.map((x, i) => {
+    const right = [], wrong = {};
+    Object.entries(P.votes).forEach(([v, g]) => {
+      if (v === x.author) return;
+      if (g[i] === x.author) { right.push(v); add(v, 1); } else { wrong[v] = g[i] || null; add(x.author, 1); }
+    });
+    return { text: x.text, author: x.author, right, wrong };
+  });
+  P.rev = rev; P.delta = delta;
+  Object.assign(S, { phase: 'reveal', shown: 0, rev: [], total: rev.length, answers: null });
+  savePriv(); pub();
+}
+function nextReveal() {
+  if (S.shown < P.rev.length) { S.shown++; S.rev = P.rev.slice(0, S.shown); return pub(); }
+  Object.entries(P.delta).forEach(([id, n]) => S.scores[id] = (S.scores[id] || 0) + n);
+  C.stat('quienlodijo', 'rondas');
+  P.rev.forEach(r => r.right.forEach(v => C.statPlayer('quienlodijo', names()[v] || '¿?', 'acierto')));
+  const best = Math.max(...Object.values(P.delta));
+  if (best > 0) Object.entries(P.delta).forEach(([id, n]) => n === best && C.statPlayer('quienlodijo', names()[id] || '¿?', 'gana'));
+  Object.assign(S, { phase: 'lobby', delta: P.delta, answers: null, rev: null });
+  savePriv(); pub();
+}
+C.$('#bStart').onclick = startRound;
+C.$('#bCloseW').onclick = () => closeWrite();
+C.$('#bCloseV').onclick = () => closeVote();
+C.$('#bNext').onclick = nextReveal;
+C.$('#modes').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b || !S || S.phase !== 'lobby') return;
+  S.mode = b.dataset.m; C.set('qld.mode', S.mode); pub();
+};
+function onTick() {
+  if (!S || !S.deadline) return;
+  const left = Math.max(0, S.deadline - Date.now()), w = left / (S.dur * 10) + '%';
+  if (S.phase === 'write') { C.$('#wBar').style.width = w; }
+  if (S.phase === 'vote') { C.$('#vBar').style.width = w; }
+  if (room.isHost && !left) { if (S.phase === 'write') closeWrite(); else if (S.phase === 'vote') closeVote(); }
+}
+
+// ---------- jugador ----------
+const mkey = () => 'qld.m.' + room.code + '.' + S.round;
+let guess = {}, guessRound = 0, lastShown = 0;
+const isPic = t => /^data:image\//.test(t);
+const showAns = t => isPic(t) ? `<img class="pic" alt="dibujo" src="${C.esc(t)}">` : `<p>“${C.esc(t)}”</p>`;
+// ---------- lienzo ----------
+const pad = C.$('#pad'), ctx = pad.getContext('2d'), COLS = ['#222', '#E53935', '#1E88E5', '#43A047', '#FDD835', '#8E24AA', '#FB8C00', '#fff'];
+let strokes = [], cur = null, col = COLS[0], padRound = -1;
+const repaint = () => {
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 240, 240); ctx.lineCap = ctx.lineJoin = 'round';
+  strokes.forEach(s => { ctx.strokeStyle = s.c; ctx.lineWidth = s.c === '#fff' ? 16 : 5; ctx.beginPath(); s.p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y + .01)); if (s.p.length === 1) ctx.lineTo(s.p[0][0], s.p[0][1]); ctx.stroke(); });
+};
+const drawTools = () => C.$('#tools').innerHTML = COLS.map(c => `<button style="background:${c};${c === '#fff' ? 'box-shadow:inset 0 0 0 1px #999' : ''}" class="${c === col ? 'sel' : ''}" data-c="${c}" aria-label="${c === '#fff' ? 'Goma' : 'Color'}"></button>`).join('') + '<button class="t" data-a="undo">↩︎</button><button class="t" data-a="clear">🗑️</button>';
+C.$('#tools').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) col = b.dataset.c; else if (b.dataset.a === 'undo') strokes.pop(); else strokes = [];
+  drawTools(); repaint();
+};
+const pt = e => { const r = pad.getBoundingClientRect(); return [(e.clientX - r.left) * 240 / r.width, (e.clientY - r.top) * 240 / r.height]; };
+pad.onpointerdown = e => { pad.setPointerCapture(e.pointerId); cur = { c: col, p: [pt(e)] }; strokes.push(cur); repaint(); };
+pad.onpointermove = e => { if (cur) { cur.p.push(pt(e)); repaint(); } };
+pad.onpointerup = pad.onpointercancel = () => cur = null;
+const exportPad = () => { for (const q of [.5, .35, .2]) { const u = pad.toDataURL('image/jpeg', q); if (u.length < 40000) return u; } return null; };
+C.$('#bSend').onclick = () => {
+  let t;
+  if (S.mode === 'draw') { if (!strokes.length) return C.toast('Dibuja algo'); t = exportPad(); if (!t) return C.toast('Dibujo demasiado grande, simplifícalo'); }
+  else { t = C.$('#wText').value.trim(); if (!t) return C.toast('Escribe algo'); }
+  strokes = [];
+  C.set(mkey(), t); C.$('#wText').value = '';
+  const d = { t: 'ans', round: S.round, text: t };
+  room.isHost ? hostMsg(d, room.me) : room.send(d);
+  C.vibrate(30); render();
+};
+C.$('#wText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); C.$('#bSend').click(); } };
+C.$('#vList').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  guess[b.dataset.i] = b.dataset.p; drawVote();
+};
+C.$('#bVote').onclick = () => {
+  const need = S.answers.map((t, i) => i).filter(i => S.answers[i] !== C.get(mkey(), null));
+  if (need.some(i => !guess[i]) && !confirm('Te faltan respuestas por asignar. ¿Enviar igualmente?')) return;
+  const d = { t: 'vote', round: S.round, g: guess };
+  room.isHost ? hostMsg(d, room.me) : room.send(d);
+  C.vibrate(30); render();
+};
+function drawVote() {
+  const mine = C.get(mkey(), null);
+  const opts = (S.authors || []).filter(id => id !== room.me);
+  C.$('#vList').innerHTML = S.answers.map((t, i) => t === mine
+    ? `<div class="card ans mine">${showAns(t)}<span class="sub">Es la tuya 😉</span></div>`
+    : `<div class="card ans">${showAns(t)}<div class="chips">${opts.map(id => `<button class="chip ${guess[i] === id ? 'sel' : ''}" data-i="${i}" data-p="${id}">${nm(id)}</button>`).join('')}</div></div>`).join('');
+}
+const hud = (p, extra) => { C.$('#' + p + 'Round').textContent = 'Ronda ' + S.round; if (extra != null) C.$('#' + p + 'Count').textContent = extra; };
+const scoreList = () => {
+  const ids = [...new Set([...Object.keys(S.scores || {}), ...room.players.map(p => p.id)])];
+  return ids.sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0)).map((id, i) => {
+    const p = room.players.find(x => x.id === id), d = S.delta && S.delta[id];
+    return `<div class="pl ${p && p.online !== false ? '' : 'off'}">${i === 0 && S.scores[id] ? '👑' : '•'} ${C.avatar(names()[id] || '¿?', 22)} ${nm(id)}${id === room.host ? ' ⭐' : ''}${d ? `<span class="delta">+${d}</span>` : ''}<b>${S.scores[id] || 0}</b></div>`;
+  }).join('');
+};
+
+function render() {
+  if (!room) return;
+  const H = room.isHost;
+  if (!S) { C.$('#lPlayers').innerHTML = room.players.map(p => `<div class="pl">${C.esc(p.name)}</div>`).join(''); return; }
+  if (S.phase === 'lobby') {
+    C.show('lobby');
+    C.$('#lRound').textContent = S.round ? 'Tras la ronda ' + S.round : 'Sala';
+    C.$('#lScores').innerHTML = '';
+    C.$('#lPlayers').innerHTML = scoreList();
+    if (S.round) C.shareButton?.('#lPlayers', () => ({ game: 'quienlodijo', subtitle: 'Tras la ronda ' + S.round, rows: Object.keys(names()).sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0)).map(id => ({ name: names()[id], value: S.scores[id] || 0, label: 'pts' })) }));
+    C.$('#lHost').hidden = C.$('#lDock').hidden = !H; C.$('#lWait').hidden = H;
+    C.$('#bStart').textContent = online().length < 3 ? `Esperando jugadores (${online().length}/3)` : S.round ? 'Siguiente ronda' : 'Empezar ronda';
+    C.$('#bStart').disabled = online().length < 3;
+    C.$('#modes .chip').forEach(b => b.classList.toggle('sel', b.dataset.m === (S.mode || 'text')));
+  }
+  if (S.phase === 'write') {
+    C.show('write'); hud('w', `✍️ ${S.answered.length}/${online().length}`);
+    C.$('#wQ').innerHTML = `<small>${C.esc(S.cat)}</small>${C.esc(S.q)}`;
+    const done = S.answered.includes(room.me) || C.get(mkey(), null) != null;
+    const draw = S.mode === 'draw';
+    C.$('#wText').hidden = draw; C.$('#wDraw').hidden = !draw;
+    if (draw && padRound !== S.round) { padRound = S.round; strokes = []; col = COLS[0]; drawTools(); repaint(); }
+    C.$('#wForm').hidden = done; C.$('#wDone').hidden = !done; C.$('#wHost').hidden = !H || S.answered.length < 2;
+  }
+  if (S.phase === 'vote') {
+    C.show('vote');
+    if (guessRound !== S.round) { guess = {}; guessRound = S.round; }
+    hud('v', `🗳️ ${S.voted.length}/${online().length}`);
+    C.$('#vQ').innerHTML = `<small>¿Quién ${S.mode === 'draw' ? 'dibujó' : 'escribió'} cada una?</small>${C.esc(S.q)}`;
+    const done = S.voted.includes(room.me);
+    C.$('#vList').hidden = C.$('#bVote').hidden = done; C.$('#vDone').hidden = !done;
+    C.$('#bCloseV').hidden = !H || !S.voted.length;
+    if (!done) drawVote();
+  }
+  if (S.phase === 'reveal') {
+    C.show('reveal'); hud('r', `${S.shown}/${S.total}`);
+    C.$('#rQ').innerHTML = C.esc(S.q);
+    const items = S.rev.slice().reverse();
+    C.$('#rList').innerHTML = items.map((r, k) => {
+      const fresh = k === 0 && S.shown !== lastShown;
+      return `<div class="rev"><div class="card ${fresh ? 'in' : ''}"><div style="margin:0;font-size:18px;font-weight:700">${showAns(r.text)}</div>
+        <div class="who">${C.avatar(names()[r.author] || '¿?', 24)} ${nm(r.author)}</div>
+        <div class="res">${r.right.map(v => `<span class="ok">✔ ${nm(v)}</span>`).join('')}${Object.entries(r.wrong).map(([v, g]) => `<span>✘ ${nm(v)}${g ? ' → ' + nm(g) : ''}</span>`).join('')}</div>
+        <p class="sub" style="margin:6px 0 0">${r.right.length} acierto(s) · +${Object.keys(r.wrong).length} para ${nm(r.author)}</p></div></div>`;
+    }).join('');
+    if (S.shown !== lastShown && S.shown) { C.beep(520 + S.shown * 40); C.vibrate(40); }
+    lastShown = S.shown;
+    C.$('#rDock').hidden = !H; C.$('#rWait').hidden = H;
+    C.$('#bNext').textContent = S.shown < S.total ? (S.shown ? 'Siguiente' : 'Destapar la primera') : 'Ver marcador';
+  }
+}
+
+const sala = new URLSearchParams(location.search).get('sala');
+if (sala) {
+  const code = sala.toUpperCase().slice(0, 4);
+  if (C.myName()) enter(code, C.myName(), false);
+  else { C.$('#code').value = code; C.$('#bCreate').hidden = true; C.toast('Pon tu nombre y únete'); }
+} else C.ready.then(() => C.resumePrompt({
+  onResume: s => { if (!s.sala) return; if (C.myName()) enter(s.sala, C.myName(), false); else C.$('#code').value = s.sala; },
+  onNew: () => {},
+}));
+</script>
+</body>
+</html>

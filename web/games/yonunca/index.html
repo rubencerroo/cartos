@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#C2185B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>Yo nunca</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.tag{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.pre{font-size:18px;font-weight:800;color:var(--primary);margin-top:6px}
+.phrase{font-size:min(7.5vw,32px);font-weight:900;line-height:1.2;margin:4px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.pl{display:flex;align-items:center;gap:8px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:700;color:var(--fg);text-align:left;width:100%}
+.pl small{margin-left:auto;color:var(--muted);font-weight:600}
+.pl.sel{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pl.sel small{color:#fff}
+.pl .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:20px}
+.list{display:flex;flex-direction:column;gap:8px}
+.vote{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.vote .btn{height:110px;font-size:24px}
+.pct{font-size:72px;font-weight:900;text-align:center;color:var(--primary);line-height:1}
+.center{text-align:center}
+.bar{position:relative;border-radius:14px;background:var(--card);border:1px solid var(--line);overflow:hidden;padding:12px 14px;display:flex;font-weight:700}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--primary);opacity:.25;transition:width .6s}
+.bar span,.bar b{position:relative}.bar b{margin-left:auto}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:16px}
+.tog input{width:22px;height:22px}
+.big{font-size:60px;text-align:center}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Yo nunca</h1>
+  <p class="sub">Sale una frase: quien lo haya hecho, bebe o levanta la mano. Elige uno o varios niveles (se mezclan):</p>
+  <div class="chips" id="lvls"></div>
+  <div class="tog"><span>💑 Modo pareja <small class="sub">(frases para dos)</small></span><input type="checkbox" id="optPareja"></div>
+  <div class="row" id="parejaNames" style="display:none"><input class="field" id="pA" maxlength="20" placeholder="Uno"><input class="field" id="pB" maxlength="20" placeholder="Otro"></div>
+  <div id="grupo"><div class="lbl">Jugadores <small class="sub">(opcional, para llevar la cuenta)</small></div>
+  <div id="plList"></div></div>
+  <div class="lbl">Vuestras frases <small class="sub" id="cuN"></small></div>
+  <div class="row"><input class="field" id="cuIn" maxlength="120" placeholder="Yo nunca he…"><button class="btn sec" id="cuAdd" style="height:50px;flex:none;width:70px">+</button></div>
+  <div class="chips" id="cuList" style="margin-top:8px"></div>
+  <div class="tog" id="beberRow" style="display:none"><span>🍻 Modo beber <small class="sub">(quien lo haya hecho bebe 1)</small></span><input type="checkbox" id="optBeber"></div>
+  <div class="lbl">Sala multi-móvil</div>
+  <div class="tog"><span>Votos anónimos</span><input type="checkbox" id="optAnon" checked></div>
+  <div class="row" style="margin-top:6px"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn sec" id="roomBtn">Crear sala</button>
+    <button class="btn" id="playBtn">Jugar en este móvil</button>
+  </div>
+</section>
+
+<section class="screen" id="local">
+  <a class="home" href="#" id="localBack">‹ Salir</a>
+  <div class="tag" id="lTag"></div>
+  <div class="pre">Yo nunca…</div>
+  <div class="phrase" id="lPhrase"></div>
+  <p class="sub" id="lHint"></p>
+  <div class="grid" id="lPl"></div>
+  <div class="dock">
+    <button class="btn sec" id="lEnd">Terminar</button>
+    <button class="btn" id="lNext">Siguiente</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Yo nunca</h1>
+  <p class="sub">¿Cómo te llamas?</p>
+  <input class="field" id="nameIn" maxlength="20" placeholder="Tu nombre">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="#" id="lobbyBack">‹ Salir</a>
+  <h1>Sala</h1>
+  <p class="sub">Entrad desde Cartos con este código:</p>
+  <div class="code" id="lbCode"></div>
+  <div class="lbl" id="lbN"></div>
+  <div class="list" id="lbList"></div>
+  <p class="sub center" id="lbWait"></p>
+  <div class="dock"><button class="btn" id="lbStart">Empezar</button></div>
+</section>
+
+<section class="screen" id="rq">
+  <div class="tag" id="rTag"></div>
+  <div class="pre">Yo nunca…</div>
+  <div class="phrase" id="rPhrase"></div>
+  <div class="vote" id="rVote">
+    <button class="btn" id="vYes">Yo sí</button>
+    <button class="btn sec" id="vNo">Yo no</button>
+  </div>
+  <p class="sub center" id="rStatus"></p>
+  <div class="dock" id="rHostDock"><button class="btn sec" id="rReveal">Revelar ya</button></div>
+</section>
+
+<section class="screen" id="rr">
+  <div class="tag" id="rrTag"></div>
+  <div class="phrase" id="rrPhrase" style="font-size:22px"></div>
+  <div class="pct" id="rrPct"></div>
+  <p class="sub center" id="rrSub"></p>
+  <div class="list" id="rrList"></div>
+  <div class="dock" id="rrHostDock">
+    <button class="btn sec" id="rrEnd">Terminar</button>
+    <button class="btn" id="rrNext">Siguiente</button>
+  </div>
+</section>
+
+<section class="screen" id="end">
+  <div class="big">🏆</div>
+  <h1 class="center" id="endTitle">El más experimentado</h1>
+  <p class="sub center" id="endSub"></p>
+  <div class="list" id="endList"></div>
+  <div class="dock"><button class="btn" id="endBack">Volver</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const LV = [
+  { id: 'suave', name: '😇 Suave', on: true },
+  { id: 'fiesta', name: '🍻 Fiesta', on: true },
+  { id: 'amor', name: '💘 Amor', on: true },
+  { id: 'picante', name: '🌶️ Picante +18', on: false },
+  { id: 'extremo', name: '🔥 Extremo +18', on: false },
+  { id: 'pareja', name: '💑 Pareja', on: false },
+];
+const okLv = l => !/\+18/.test(LVN[l] || '') || C.setting('adult');
+const av = n => C.avatar ? C.avatar(n, 24) + ' ' : '';
+const LVN = Object.fromEntries(LV.map(l => [l.id, l.name])); LVN.propia = '✍️ Vuestra';
+let DATA = null, sel = C.get('yonunca.lvls', LV.filter(l => l.on).map(l => l.id));
+let custom = C.get('yonunca.custom', []), names = C.players();
+let pool = [], cur = null, pareja = false;
+
+const load = async () => DATA || (DATA = await C.json('frases.json'));
+const clean = s => s.trim().replace(/^yo nunca\s*/i, '').replace(/^(…|\.\.\.)\s*/, '').replace(/[.…]+$/, '');
+
+function renderMenu() {
+  C.$('#lvls').innerHTML = LV.filter(l => okLv(l.id)).map(l => `<button class="chip ${sel.includes(l.id) ? 'sel' : ''}" data-l="${l.id}">${l.name}</button>`).join('');
+  C.$('#cuN').textContent = custom.length ? `(${custom.length})` : '';
+  C.$('#cuList').innerHTML = custom.map((t, i) => `<button class="chip" data-c="${i}">${C.esc(t)} ✕</button>`).join('');
+}
+C.$('#lvls').onclick = e => {
+  const l = e.target.dataset.l; if (!l) return;
+  sel = sel.includes(l) ? sel.filter(x => x !== l) : [...sel, l]; C.set('yonunca.lvls', sel); renderMenu();
+};
+const addCu = () => { const v = clean(C.$('#cuIn').value); if (!v) return; custom.push(v); C.set('yonunca.custom', custom); C.$('#cuIn').value = ''; renderMenu(); };
+C.$('#cuAdd').onclick = addCu;
+C.$('#cuIn').onkeydown = e => { if (e.key === 'Enter') addCu(); };
+C.$('#cuList').onclick = e => { const i = e.target.dataset.c; if (i == null) return; custom.splice(+i, 1); C.set('yonunca.custom', custom); renderMenu(); };
+
+async function buildPool() {
+  const d = await load();
+  const lv = (pareja ? [...new Set([...sel, 'pareja'])] : sel).filter(okLv);
+  pool = C.shuffle([...lv.flatMap(l => (d[l] || []).map(t => ({ t, l }))), ...custom.map(t => ({ t, l: 'propia' }))]);
+  return pool.length;
+}
+function nextQ() {
+  if (!pool.length) { C.toast('¡No quedan frases! Fin de la partida'); return null; }
+  return pool.pop();
+}
+
+// Modo beber (solo con +18): 1 trago por frase a quien lo haya hecho (tope 1 por ronda)
+let beber = false;
+C.$('#optBeber').onchange = e => {
+  if (e.target.checked && !C.get('beber.aviso') && !confirm('🔞 Modo beber: solo para mayores de 18. Bebed con moderación; nadie tiene que beber y vale con agua o refresco.')) e.target.checked = false;
+  else if (e.target.checked) C.set('beber.aviso', 1);
+  beber = e.target.checked;
+};
+const drinks = () => room && st ? !!st.beber : beber;
+
+// ---- Un móvil ----
+let score = {}, marked = new Set();
+const pairNames = () => [C.$('#pA').value.trim() || 'Uno', C.$('#pB').value.trim() || 'Otro'];
+C.$('#optPareja').onchange = e => {
+  pareja = e.target.checked; C.set('yonunca.pareja', pareja);
+  C.$('#parejaNames').style.display = pareja ? '' : 'none'; C.$('#grupo').style.display = pareja ? 'none' : '';
+};
+C.$('#pA').value = C.get('yonunca.pA', ''); C.$('#pB').value = C.get('yonunca.pB', '');
+if (C.get('yonunca.pareja', false)) { C.$('#optPareja').checked = true; C.$('#optPareja').onchange({ target: C.$('#optPareja') }); }
+let gameNames = names, F = null, fN = 0;
+C.$('#playBtn').onclick = async () => {
+  if (!await buildPool()) return C.toast('Elige al menos un nivel');
+  if (pareja) { const [a, b] = pairNames(); C.set('yonunca.pA', a === 'Uno' ? '' : a); C.set('yonunca.pB', b === 'Otro' ? '' : b); }
+  gameNames = pareja ? pairNames() : names;
+  score = Object.fromEntries(gameNames.map(n => [n, 0]));
+  C.clearGame(); localNext();
+};
+function localNext() {
+  marked.forEach(n => { score[n]++; C.statPlayer('yonunca', n, 'bebe'); }); marked.clear();
+  if (F && fN++ >= F.preguntas) return localEnd();
+  cur = nextQ(); if (!cur) return localEnd();
+  C.stat('yonunca', 'rondas');
+  C.saveGame({ score, gameNames, pool, cur, beber });
+  C.$('#lTag').textContent = LVN[cur.l];
+  C.$('#lPhrase').textContent = cur.t;
+  C.$('#lHint').textContent = beber ? (gameNames.length ? 'Tocad a quien lo haya hecho: bebe 1 🍻' : 'Los que lo hayan hecho, beben 1 🍻')
+    : gameNames.length ? 'Tocad a quien lo haya hecho:' : 'Quien lo haya hecho, ¡bebe o levanta la mano!';
+  renderLocalPl(); C.show('local'); C.vibrate(20);
+}
+function renderLocalPl() {
+  C.$('#lPl').innerHTML = gameNames.map(n => `<button class="pl ${marked.has(n) ? 'sel' : ''}" data-n="${C.esc(n)}">${av(n)}${C.esc(n)}<small>${score[n] + (marked.has(n) ? 1 : 0)}${beber ? ' 🍻' : ''}</small></button>`).join('');
+}
+C.$('#lPl').onclick = e => { const b = e.target.closest('.pl'); if (!b) return; const n = b.dataset.n; marked.has(n) ? marked.delete(n) : marked.add(n); renderLocalPl(); };
+C.$('#lNext').onclick = localNext;
+C.$('#lEnd').onclick = localEnd;
+C.$('#localBack').onclick = e => { e.preventDefault(); C.show('menu'); };
+function localEnd() {
+  marked.forEach(n => { score[n]++; C.statPlayer('yonunca', n, 'bebe'); }); marked.clear();
+  C.clearGame();
+  if (!gameNames.length) return C.show('menu');
+  endStats(score);
+  if (F) return C.fiesta.roundDone(score);
+  showRanking(Object.entries(score));
+}
+function endStats(sc) {
+  C.stat('yonunca', 'partidas');
+}
+function showRanking(rows, sub = '') {
+  rows.sort((a, b) => b[1] - a[1]);
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  C.$('#endTitle').textContent = drinks() ? '🍻 Ranking de tragos' : rows.length && rows[0][1] ? `${rows[0][0]}, el más experimentado` : 'Aquí sois todos unos santos';
+  C.$('#endSub').textContent = drinks() ? 'Tragos bebidos · con moderación, el agua también cuenta' : sub || 'Veces que han dicho «yo sí»';
+  C.$('#endList').innerHTML = rows.map(([n, v]) => `<div class="bar"><i style="width:${v / max * 100}%"></i><span>${av(n)}${C.esc(n)}</span><b>${v}${drinks() ? ' 🍻' : ''}</b></div>`).join('');
+  C.shareButton?.('#end .dock', () => ({ game: 'yonunca', subtitle: C.$('#endTitle').textContent, rows: rows.map(([name, value]) => ({ name, value, label: drinks() ? '🍻' : 'yo sí' })) }));
+  C.show('end'); C.beep(880, .2);
+}
+C.$('#endBack').onclick = () => { if (room) { room.leave(); room = null; C.clearGame(); history.replaceState(null, '', location.pathname); } renderMenu(); C.show('menu'); };
+
+// ---- Sala ----
+let room = null, st = null, votes = {}, myVote = null, totals = {};
+const onlinePl = () => room.players.filter(p => p.online);
+function hostPublish(s) { st = { game: 'yonunca', ...s }; room.setState(st); render(st); }
+
+C.$('#roomBtn').onclick = async () => {
+  if (!C.myName()) { pendingJoin = null; C.show('name'); return; }
+  if (!await buildPool()) return C.toast('Elige al menos un nivel');
+  const code = Room.newCode();
+  join(code, true);
+};
+C.$('#joinBtn').onclick = () => {
+  const code = C.$('#joinCode').value.trim().toUpperCase(); if (code.length !== 4) return C.toast('Código de 4 letras');
+  location.search = '?sala=' + code;
+};
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+let pendingJoin = null;
+const saveName = () => {
+  const v = C.$('#nameIn').value.trim(); if (!v) return;
+  C.setMyName(v);
+  pendingJoin ? join(pendingJoin, false) : C.$('#roomBtn').click();
+};
+C.$('#nameOk').onclick = saveName;
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') saveName(); };
+
+function join(code, creating) {
+  totals = {};
+  room = Room.join(code, C.myName(), {
+    onPlayers() { if (room.isHost && !st) hostPublish({ phase: 'lobby', code, anon: C.$('#optAnon').checked, beber }); else if (st) { render(st); if (room.isHost && st.phase === 'q') checkAll(); } },
+    onState(s) { if (!room.isHost || !st) { st = s; render(s); } },
+    onMsg(d, from) { if (room.isHost && st && st.phase === 'q' && d.n === st.n) { votes[from] = d.v; hostStatus(); checkAll(); } },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+  history.replaceState(null, '', '?sala=' + code); C.saveGame({ sala: code });
+  C.$('#lbCode').textContent = code;
+  if (!creating) { C.$('#lbWait').textContent = 'Conectando…'; }
+  C.show('lobby');
+}
+const nameOf = id => (room.players.find(p => p.id === id) || {}).name || '¿?';
+
+function render(s) {
+  if (!s || s.game !== 'yonunca') return;
+  const host = room.isHost;
+  if (s.phase === 'lobby') {
+    const pl = onlinePl();
+    C.$('#lbCode').textContent = s.code;
+    C.$('#lbN').textContent = `${pl.length} jugador${pl.length === 1 ? '' : 'es'} · ${s.anon ? 'anónimo' : 'con nombres'}`;
+    C.$('#lbList').innerHTML = pl.map(p => `<div class="pl">${av(p.name)}${C.esc(p.name)}${p.id === room.host ? '<small>anfitrión</small>' : ''}</div>`).join('');
+    C.$('#lbStart').style.display = host ? '' : 'none';
+    C.$('#lbWait').textContent = host ? '' : 'Esperando a que el anfitrión empiece…';
+    C.show('lobby');
+  } else if (s.phase === 'q') {
+    if (s.n !== render.n) { render.n = s.n; myVote = null; C.vibrate(30); }
+    C.$('#rTag').textContent = `${LVN[s.l]} · ronda ${s.n}`;
+    C.$('#rPhrase').textContent = s.t;
+    C.$('#vYes').classList.toggle('sec', myVote === false);
+    C.$('#vNo').classList.toggle('sec', myVote !== false);
+    C.$('#vYes').style.opacity = myVote === false ? .5 : 1;
+    C.$('#vNo').style.opacity = myVote === true ? .5 : 1;
+    C.$('#rStatus').textContent = myVote == null ? 'Nadie verá tu voto hasta el final' + (s.anon ? ' (y será anónimo)' : '') : `Has votado «${myVote ? 'Yo sí' : 'Yo no'}». Puedes cambiarlo.`;
+    C.$('#rHostDock').style.display = host ? '' : 'none';
+    if (host) hostStatus();
+    C.show('rq');
+  } else if (s.phase === 'rev') {
+    const ids = Object.keys(s.votes), yes = ids.filter(i => s.votes[i]);
+    const pct = ids.length ? Math.round(yes.length / ids.length * 100) : 0;
+    C.$('#rrTag').textContent = `${LVN[s.l]} · ronda ${s.n}`;
+    C.$('#rrPhrase').textContent = 'Yo nunca ' + s.t;
+    C.$('#rrPct').textContent = pct + '%';
+    C.$('#rrSub').textContent = `${yes.length} de ${ids.length} sí lo ha${yes.length === 1 ? '' : 'n'} hecho` + (yes.length ? (s.beber ? ` · ${yes.length === 1 ? 'bebe' : 'beben'} 1 🍻` : ' · ¡a beber!') : '');
+    C.$('#rrList').innerHTML = s.anon ? '' : ids.sort((a, b) => s.votes[b] - s.votes[a]).map(i => `<div class="pl ${s.votes[i] ? 'sel' : ''}">${C.esc(s.names[i] || '¿?')}<small>${s.votes[i] ? 'Yo sí' : 'Yo no'}</small></div>`).join('');
+    C.$('#rrHostDock').style.display = host ? '' : 'none';
+    if (render.rev !== s.n) { render.rev = s.n; C.beep(yes.length ? 520 : 760, .2); }
+    C.show('rr');
+  } else if (s.phase === 'end') {
+    if (s.anon) {
+      C.$('#endTitle').textContent = 'Fin de la partida';
+      C.$('#endSub').textContent = `${s.n} frases jugadas · media de «yo sí»: ${s.avg}%`;
+      C.$('#endList').innerHTML = ''; C.show('end');
+    } else showRanking(Object.entries(s.totals), 'Veces que han dicho «yo sí» en la sala');
+  }
+}
+
+function vote(v) {
+  if (!st || st.phase !== 'q') return;
+  myVote = v;
+  if (room.isHost) { votes[room.me] = v; checkAll(); } else room.send({ v, n: st.n });
+  render(st);
+}
+C.$('#vYes').onclick = () => vote(true);
+C.$('#vNo').onclick = () => vote(false);
+
+function hostStatus() {
+  const pl = onlinePl(), n = pl.filter(p => p.id in votes).length;
+  C.$('#rStatus').textContent = `${n}/${pl.length} han votado` + (myVote == null ? ' · falta tu voto' : '');
+}
+function checkAll() { const pl = onlinePl(); if (pl.length && pl.every(p => p.id in votes)) reveal(); }
+
+let yesSum = 0, voteSum = 0;
+function hostQuestion() {
+  cur = nextQ(); if (!cur) return hostEnd();
+  votes = {};
+  hostPublish({ phase: 'q', code: st.code, anon: st.anon, beber: st.beber, n: (st.n || 0) + 1, t: cur.t, l: cur.l });
+}
+function reveal() {
+  if (st.phase !== 'q') return;
+  const names = {};
+  Object.keys(votes).forEach(id => { names[id] = nameOf(id); if (votes[id] && !st.anon) C.statPlayer('yonunca', names[id], 'bebe'); if (votes[id]) totals[names[id]] = (totals[names[id]] || 0) + 1; else totals[names[id]] = totals[names[id]] || 0; });
+  C.stat('yonunca', 'rondas');
+  const ids = Object.keys(votes); yesSum += ids.filter(i => votes[i]).length; voteSum += ids.length;
+  hostPublish({ ...st, phase: 'rev', votes: { ...votes }, names: st.anon ? {} : names });
+}
+function hostEnd() {
+  if (!st.anon) endStats(totals); else C.stat('yonunca', 'partidas');
+  hostPublish({ phase: 'end', code: st.code, anon: st.anon, beber: st.beber, n: st.n || 0, totals, avg: voteSum ? Math.round(yesSum / voteSum * 100) : 0 });
+}
+C.$('#lbStart').onclick = () => { yesSum = voteSum = 0; totals = {}; hostQuestion(); };
+C.$('#rReveal').onclick = reveal;
+C.$('#rrNext').onclick = hostQuestion;
+C.$('#rrEnd').onclick = hostEnd;
+const leave = e => { e.preventDefault(); if (room) room.leave(); room = null; C.clearGame(); st = null; history.replaceState(null, '', location.pathname); C.show('menu'); };
+C.$('#lobbyBack').onclick = leave;
+
+// ---- Inicio ----
+const sala = new URLSearchParams(location.search).get('sala');
+const goSala = code => { pendingJoin = code; if (C.myName()) join(pendingJoin, false); else C.show('name'); };
+C.ready.then(() => {
+  C.playerPicker(C.$('#plList'), { onChange: a => names = a });
+  names = C.players(); renderMenu();
+  C.$('#beberRow').style.display = C.setting('adult') ? '' : 'none';
+  if (sala) return goSala(sala.toUpperCase());
+  if ((F = C.fiesta.active() && C.fiesta.config('yonunca'))) { pareja = false; beber = !!F.beber; names = F.players; C.show(''); return C.$('#playBtn').onclick(); }
+  C.resumePrompt({
+    onResume: s => {
+      if (s.sala) return goSala(s.sala);
+      score = s.score; beber = C.$('#optBeber').checked = !!s.beber; gameNames = s.gameNames; pool = s.pool; pool.push(s.cur); localNext();
+    },
+    onNew() {},
+  });
+});
+</script>
+</body>
+</html>

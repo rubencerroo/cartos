@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#F9A825">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Rey del vaso</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#C17900;--liq:#F9A825}
+@media (prefers-color-scheme:dark){:root{--primary:#FFCA28}}
+:root[data-theme=light]{--primary:#C17900}:root[data-theme=dark]{--primary:#FFCA28}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+#aviso{align-items:center;justify-content:center;text-align:center}
+#aviso .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.top{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:4px 0 8px}
+.top .left{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px}
+.table{display:flex;gap:12px;justify-content:center;align-items:flex-end;margin:4px 0 10px;perspective:800px}
+.deck,.pcard{width:96px;height:136px;border-radius:12px;flex:none}
+.deck{border:0;background:repeating-linear-gradient(45deg,var(--primary) 0 8px,color-mix(in srgb,var(--primary) 70%,#000) 8px 16px);color:#fff;font-weight:900;font-size:14px;padding:6px;box-shadow:0 4px 0 color-mix(in srgb,var(--primary) 50%,#000),0 8px 0 color-mix(in srgb,var(--primary) 35%,#000)}
+.deck:active{transform:translateY(2px)}
+.pcard{background:#fff;color:#222;border:1px solid #ccc;display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.pcard.red{color:#C62828}
+.pcard .c{font-size:44px;text-align:center;line-height:1}
+.pcard .b{transform:rotate(180deg)}
+.pcard.empty{background:none;border:2px dashed var(--line);box-shadow:none}
+.pcard.flip{animation:flip .45s ease-out}
+@keyframes flip{0%{transform:translateX(-108px) rotateY(180deg) scale(.9);opacity:.4}100%{transform:none;opacity:1}}
+.rv-vaso{position:relative;width:84px;height:136px;flex:none;display:flex;flex-direction:column;align-items:center}
+.rv-crown{font-size:26px;line-height:1;height:28px}
+.rv-glass{position:relative;width:72px;flex:1;border:3px solid var(--muted);border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:color-mix(in srgb,var(--card) 70%,transparent);clip-path:polygon(0 0,100% 0,88% 100%,12% 100%)}
+.rv-liq{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(var(--liq),color-mix(in srgb,var(--liq) 70%,#E65100));transition:height .9s cubic-bezier(.3,1.4,.5,1)}
+.rv-liq::before{content:"";position:absolute;left:-50%;top:-6px;width:200%;height:12px;background:radial-gradient(circle at 25% 100%,transparent 6px,var(--liq) 7px) 0 0/24px 12px repeat-x;animation:rv-wave 2s linear infinite}
+@keyframes rv-wave{to{transform:translateX(24px)}}
+.rv-vaso.pour .rv-glass{animation:rv-shake .5s}
+@keyframes rv-shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+.rv-kings{font-size:12px;color:var(--muted);font-weight:700;margin-top:4px;white-space:nowrap}
+.rule{background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:12px 14px}
+.rule.final{background:color-mix(in srgb,var(--primary) 18%,var(--card))}
+.rule h2{margin:0 0 4px;font-size:22px}
+.rule p{margin:0;font-size:16px;line-height:1.35}
+.rule .reto{margin-top:8px;font-weight:700}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.picks .chip.done{opacity:.5}
+.rv-new{display:flex;gap:8px;margin-top:10px}.rv-new .btn{width:auto;height:50px}
+.act{display:flex;flex-direction:column;gap:6px}
+.act div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.act span{flex:1}.act button{border:0;background:none;color:var(--muted);font-size:18px}
+.score{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow.cur{border-color:var(--primary)}
+.srow span{flex:1}.srow b{min-width:28px;text-align:center}
+.srow button{border:0;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--text);font-size:20px;font-weight:900}
+.erow{display:grid;grid-template-columns:44px 1fr;gap:4px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.erow b{font-size:22px;text-align:center;grid-row:span 2}
+.erow .field{height:42px;font-size:15px;padding:0 10px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+#fin{text-align:center}
+#fin .big{font-size:90px;line-height:1}
+#fin .score{text-align:left}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>El vaso del rey se prueba con <b>un trago</b>, nunca entero.</li>
+    <li>Se puede jugar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>👑 Rey del vaso</h1>
+  <p class="sub">Robad por turnos. Algunas cartas echan un chorrito al vaso del centro; a quien saque el último rey le toca el vaso.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">Baraja</div>
+  <div class="chips" id="decks"></div>
+  <div class="dock"><button class="btn sec" id="editBtn">✏️ Editar cartas</button><button class="btn" id="go">Empezar partida</button></div>
+</section>
+
+<section id="cartas" class="screen">
+  <a class="home" href="#" id="edBack">‹ Volver</a>
+  <h1>✏️ Cartas</h1>
+  <p class="sub">Cambia el nombre y la explicación de cada carta. Lo que hace cada una (y su tope de tragos) no cambia.</p>
+  <div id="edList"></div>
+  <div class="dock"><button class="btn sec" id="edReset">Restaurar las de serie</button><button class="btn" id="edOk">Guardar</button></div>
+</section>
+
+<section id="play" class="screen">
+  <a class="home" href="#" id="quit">‹ Terminar</a>
+  <div class="top"><span id="who"></span><span class="left" id="left"></span></div>
+  <div class="table">
+    <button class="deck" id="deck">Toca para robar</button>
+    <div class="pcard empty" id="card"></div>
+    <div class="rv-vaso" id="vaso" role="meter" aria-label="Vaso del rey" aria-valuemin="0" aria-valuemax="100"><div class="rv-crown">👑</div><div class="rv-glass"><div class="rv-liq" id="liq"></div></div><div class="rv-kings" id="kings"></div></div>
+  </div>
+  <div class="rule" id="rule"></div>
+  <div class="lbl">Reglas activas</div>
+  <div class="act" id="act"></div>
+  <div class="lbl" id="scoreLbl"></div>
+  <div class="score" id="score"></div>
+  <div class="dock"><button class="btn sec" id="endBtn">Ver ranking y terminar</button></div>
+</section>
+
+<section id="fin" class="screen">
+  <div class="big">👑</div>
+  <h1>Fin de la partida</h1>
+  <p class="sub" id="finSub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const ID = 'reyvaso';
+const MODES = { alc: '🍺 Con tragos', puntos: '⭐ Sin alcohol: puntos', reto: '🎯 Sin alcohol: retos' };
+const DECKS = { 52: 'Completa (52 · 4 reyes)', 26: 'Corta (26 · 2 reyes)' };
+const SUITS = [['♥', 1], ['♠', 0], ['♦', 1], ['♣', 0]];
+const AVISO = 8, BOTE = 10;
+let DEF = [], RETOS = [], FINALES = [], F = null, picker = null;
+let cfg = Object.assign({ mode: 'alc', deck: 52 }, C.get(ID + '.cfg', {}));
+let players = C.players().slice();
+const S = { players: [], deck: [], turn: 0, cur: null, drinks: {}, custom: [], done: [], reto: '', mode: 'alc', cards: 0, pour: 0, kings: 0, kingsTot: 0, rey: null };
+
+const cartas = () => { const r = C.get(ID + '.cartas', null); return DEF.map((d, i) => Object.assign({}, d, r && r[i] ? { t: r[i].t || d.t, d: r[i].d || d.d } : {})); };
+const sober = () => S.mode !== 'alc';
+const unit = n => sober() ? (n === 1 ? 'punto' : 'puntos') : (n === 1 ? 'trago' : 'tragos');
+const tx = s => !sober() ? s : s
+  .replace(/\bbebéis\b/gi, 'sumáis').replace(/\bbeben\b/gi, 'suman').replace(/\bbebes\b/gi, 'sumas').replace(/\bbeba\b/gi, 'sume').replace(/\bbebe\b/gi, 'suma')
+  .replace(/\btragos\b/gi, 'puntos').replace(/\btrago\b/gi, 'punto')
+  .replace(/Ronda de agua para todo el mundo. Nadie suma alcohol en este turno/i, 'Descanso para todo el mundo. Nadie suma en este turno')
+  .replace(/un chorrito de tu vaso/gi, 'una ficha').replace(/chorritos?/gi, m => m.endsWith('s') ? 'fichas' : 'ficha').replace(/vaso del (rey|centro)/gi, 'bote del rey');
+const BAD = /vaso entero|de un trago|hasta el fondo|bébete|bebete|bebe(te)?s? (el|tu|un) vaso/i;
+function save() { C.saveGame(S); }
+
+// --- Configuración ---
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = key === 'deck' ? +b.dataset.k : b.dataset.k; C.set(ID + '.cfg', cfg); setup(); };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  chips(C.$('#modes'), MODES, 'mode');
+  chips(C.$('#decks'), DECKS, 'deck');
+}
+C.$('#ageOk').onclick = () => {
+  if (F) return start(F.players, 26);
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { Object.assign(S, s); render(); C.show('play'); }, onNew: () => {} });
+};
+C.$('#go').onclick = () => {
+  if (players.length < 2) return C.toast('Hacen falta al menos 2 jugadores');
+  start(players, cfg.deck);
+};
+function start(names, size) {
+  const full = [];
+  for (const [s, red] of SUITS.slice(0, size / 13)) DEF.forEach((d, i) => full.push({ i, s, red }));
+  const deck = C.shuffle(full);
+  Object.assign(S, { players: names.slice(), deck, turn: 0, cur: null, drinks: Object.fromEntries(names.map(n => [n, 0])), custom: [], done: [], reto: '', mode: F ? 'alc' : cfg.mode, cards: 0, pour: 0, kings: 0, kingsTot: deck.filter(c => DEF[c.i].k === 'rey').length, rey: null });
+  render(); save(); C.show('play');
+}
+
+// --- Editor de cartas ---
+function editor() {
+  C.$('#edList').innerHTML = cartas().map((r, i) => `<div class="erow"><b>${r.v}</b><input class="field" data-i="${i}" data-f="t" maxlength="30" value="${C.esc(r.t)}"><input class="field" data-i="${i}" data-f="d" maxlength="160" value="${C.esc(r.d)}"></div>`).join('');
+  C.show('cartas');
+}
+C.$('#editBtn').onclick = editor;
+C.$('#edBack').onclick = e => { e.preventDefault(); C.show('setup'); };
+C.$('#edReset').onclick = () => { C.set(ID + '.cartas', null); editor(); C.toast('Cartas de serie restauradas'); };
+C.$('#edOk').onclick = () => {
+  const r = DEF.map(() => ({}));
+  C.$$('#edList .field').forEach(f => { if (BAD.test(f.value)) f.value = ''; r[+f.dataset.i][f.dataset.f] = f.value.trim(); });
+  C.set(ID + '.cartas', r); C.toast('Cartas guardadas'); C.show('setup');
+};
+
+// --- Partida ---
+const curName = () => S.players[S.turn % S.players.length];
+function add(name, n) {
+  if (!n) return;
+  const before = S.drinks[name] || 0;
+  S.drinks[name] = Math.max(0, before + n);
+  C.statPlayer(ID, name, 'bebe', n);
+  if (!sober() && Math.floor(S.drinks[name] / AVISO) > Math.floor(before / AVISO)) C.toast(`💧 ${name} lleva ${S.drinks[name]} tragos: toca un vaso de agua y un descanso`);
+}
+const level = () => S.rey ? 0.25 : Math.min(0.92, 0.06 + S.pour * 0.07);
+C.$('#deck').onclick = () => {
+  if (!S.deck.length || S.rey) return finish();
+  if (S.cur) S.turn = (S.turn + 1) % S.players.length;
+  S.cur = S.deck.pop(); S.cards++; S.done = []; C.stat(ID, 'cartas');
+  const r = cartas()[S.cur.i];
+  S.reto = S.mode === 'reto' && ['yo', 'todos', 'reparte', 'pierde'].includes(r.k) ? C.pick(RETOS) : '';
+  if (r.k === 'yo') add(curName(), r.n);
+  if (r.k === 'todos') S.players.forEach(p => add(p, r.n));
+  if (r.k === 'vierte' || r.k === 'rey') S.pour += r.n;
+  if (r.k === 'rey' && ++S.kings >= S.kingsTot) {
+    const me = curName(), pts = Math.min(BOTE, S.pour);
+    S.rey = { name: me, pts, reto: S.mode === 'reto' ? C.pick(FINALES) : '' };
+    add(me, S.mode === 'puntos' ? pts : S.mode === 'alc' ? 1 : 0);
+    C.stat(ID, 'reyes'); C.statPlayer(ID, me, 'rey');
+    C.vibrate([60, 40, 120]);
+  } else C.vibrate(20);
+  C.beep?.();
+  render(true); save();
+};
+function ruleHtml(r) {
+  if (S.rey) {
+    const n = C.esc(S.rey.name);
+    const body = S.mode === 'alc' ? `<p>${n}, dale <b>un trago</b> al vaso del rey (solo uno, no hace falta acabarlo). Lo que sobre se tira o se reparte en agua.</p>`
+      : S.mode === 'puntos' ? `<p>${n} se lleva el bote del rey: <b>+${S.rey.pts} ${S.rey.pts === 1 ? 'punto' : 'puntos'}</b>.</p>`
+      : `<p>Reto final para ${n}:</p><p class="reto">🎯 ${C.esc(S.rey.reto)}</p>`;
+    return `<h2>👑 ¡Último rey! Vaso para ${n}</h2>${body}<p class="hint">Fin de la ronda: toca la baraja para ver el ranking.</p>`;
+  }
+  const others = S.players.filter(p => p !== curName());
+  let h = `<h2>${r.e} ${C.esc(r.v)} · ${C.esc(tx(r.t))}</h2><p>${C.esc(tx(r.d))}</p>`;
+  if (r.k === 'rey') h += `<p class="hint">Quedan ${S.kingsTot - S.kings} ${S.kingsTot - S.kings === 1 ? 'rey' : 'reyes'} en la baraja.</p>`;
+  if (S.reto) h += `<p class="reto">🎯 Reto en vez de sumar: ${C.esc(S.reto)}</p>`;
+  const pick = (list, lbl) => `<div class="picks" id="picks">${list.map(p => `<button class="chip${S.done.includes(p) ? ' done' : ''}" data-p="${C.esc(p)}">${C.avatar(p, 22)} ${C.esc(p)}${lbl}</button>`).join('')}</div>`;
+  if (r.k === 'reparte') h += `<p class="hint">Quedan ${r.n - S.done.length} por repartir</p>` + (S.done.length < r.n ? pick(S.players, ' +1') : '');
+  if (r.k === 'pierde') h += `<p class="hint">¿Quién pierde? Toca a cada uno (+${r.n}).</p>` + pick(S.players, '');
+  if (r.k === 'vierte' && r.n > 1) h += S.done.length ? '' : `<p class="hint">¿Quién echa el otro?</p>` + pick(others, '');
+  if (r.k === 'regla') h += S.done.length ? '' : `<form class="rv-new" id="newRule"><input class="field" id="ruleTxt" maxlength="80" placeholder="Escribe la regla nueva" autocomplete="off"><button class="btn">＋</button></form>`;
+  return h;
+}
+function render(anim) {
+  const me = curName();
+  C.$('#who').innerHTML = S.cur ? `${C.avatar(me, 28)} ${C.esc(me)}` : `Empieza ${C.esc(me)}`;
+  const nx = S.players[(S.turn + 1) % S.players.length];
+  C.$('#left').textContent = `${S.deck.length} cartas`;
+  C.$('#deck').textContent = !S.deck.length || S.rey ? 'Ver ranking' : S.cur ? `Roba ${nx}` : 'Toca para robar';
+  const card = C.$('#card');
+  if (S.cur) {
+    const v = DEF[S.cur.i].v;
+    card.className = 'pcard' + (S.cur.red ? ' red' : '');
+    card.innerHTML = `<div>${v}${S.cur.s}</div><div class="c">${DEF[S.cur.i].k === 'rey' ? '👑' : S.cur.s}</div><div class="b">${v}${S.cur.s}</div>`;
+    if (anim) { void card.offsetWidth; card.classList.add('flip'); }
+    C.$('#rule').innerHTML = ruleHtml(cartas()[S.cur.i]);
+  } else {
+    card.className = 'pcard empty'; card.innerHTML = '';
+    C.$('#rule').innerHTML = `<h2>👑 ¡A jugar!</h2><p>${C.esc(me)} roba la primera carta. El vaso del centro se irá llenando con los chorritos.</p>`;
+  }
+  C.$('#rule').classList.toggle('final', !!S.rey);
+  const pct = Math.round(level() * 100), vaso = C.$('#vaso');
+  C.$('#liq').style.height = pct + '%';
+  vaso.setAttribute('aria-valuenow', pct);
+  if (anim && S.cur && ['vierte', 'rey'].includes(DEF[S.cur.i].k) && !C.setting?.('reduceMotion')) { vaso.classList.remove('pour'); void vaso.offsetWidth; vaso.classList.add('pour'); }
+  C.$('#kings').textContent = `👑 ${S.kings}/${S.kingsTot}`;
+  C.$('#act').innerHTML = S.custom.map((c, i) => `<div>📜 <span>${C.esc(c)}</span><button data-c="${i}">✕</button></div>`).join('') || '<p class="hint" style="margin:0">Aún ninguna. Las añade el 10.</p>';
+  C.$('#scoreLbl').textContent = sober() ? '⭐ Puntos' : '🍺 Tragos';
+  C.$('#score').innerHTML = S.players.map(p => `<div class="srow${p === me && S.cur ? ' cur' : ''}"><span>${C.avatar(p, 28)} ${C.esc(p)}${S.rey && S.rey.name === p ? ' 👑' : ''}</span><button data-d="-1" data-p="${C.esc(p)}">−</button><b>${S.drinks[p] || 0}</b><button data-d="1" data-p="${C.esc(p)}">＋</button></div>`).join('');
+}
+C.$('#rule').onclick = e => {
+  const b = e.target.closest('#picks .chip'); if (!b || S.rey) return;
+  const r = cartas()[S.cur.i], p = b.dataset.p;
+  if (r.k === 'reparte') { if (S.done.length >= r.n) return; S.done.push(p); add(p, 1); }
+  else if (r.k === 'pierde') { if (S.done.includes(p)) return; S.done.push(p); add(p, r.n); }
+  else if (r.k === 'vierte') S.done.push(p);
+  render(); save();
+};
+C.$('#rule').onsubmit = e => {
+  e.preventDefault();
+  const v = C.$('#ruleTxt').value.trim(); if (!v) return;
+  if (BAD.test(v)) return C.toast('Mejor una regla sin vasos enteros 😉');
+  if (S.custom.length >= 5) S.custom.shift();
+  S.custom.push(v); S.done.push(v); render(); save();
+};
+C.$('#act').onclick = e => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  S.custom.splice(+b.dataset.c, 1); render(); save();
+};
+C.$('#score').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = b.dataset.p, d = +b.dataset.d;
+  if (d < 0) S.drinks[p] = Math.max(0, (S.drinks[p] || 0) - 1); else add(p, 1);
+  render(); save();
+};
+C.$('#endBtn').onclick = finish;
+C.$('#quit').onclick = e => { e.preventDefault(); finish(); };
+
+function finish() {
+  C.clearGame();
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.players.map(p => [p, S.drinks[p] || 0])));
+  C.stat(ID, 'partidas');
+  const rank = S.players.map(p => [p, S.drinks[p] || 0]).sort((a, b) => b[1] - a[1]);
+  const tot = rank.reduce((a, r) => a + r[1], 0);
+  C.$('#finSub').textContent = `${S.cards} cartas · ${tot} ${unit(tot)} en total${S.rey ? ` · 👑 ${S.rey.name}` : ''}${sober() ? '' : ' · ¡Bebed agua!'}`;
+  C.$('#rank').innerHTML = rank.map((r, i) => `<div class="srow"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${C.avatar(r[0], 28)} ${C.esc(r[0])}</span><b>${r[1]}</b></div>`).join('');
+  C.shareButton?.('#fin .dock', () => ({ game: ID, subtitle: C.$('#finSub').textContent, rows: rank.map(r => ({ name: r[0], value: r[1], label: unit(r[1]) })) }));
+  C.show('fin');
+}
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+Promise.all([C.json('reyvaso.json').then(d => { DEF = d.reglas; RETOS = d.retos; FINALES = d.finales; }), C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config(ID);
+  C.show('aviso');
+});
+</script>
+</body>
+</html>

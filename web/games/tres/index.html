@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#00897B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Los 3 segundos</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00897B}
+@media (prefers-color-scheme:dark){:root{--primary:#4DB6AC}}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:8px}
+.prow span{flex:1;font-size:17px}
+.prow button{border:0;background:none;color:var(--muted);font-size:20px;padding:4px 8px}
+.add{display:flex;gap:8px}.add .btn{width:auto;height:50px}
+.center{align-items:center;justify-content:center;text-align:center}
+.who{font-size:20px;font-weight:800;color:var(--muted)}
+.who b{color:var(--primary)}
+.reto{font-size:min(9vw,40px);font-weight:900;line-height:1.15;margin:18px 0}
+.reto.sm{font-size:min(6vw,26px)}
+.reto em{font-style:normal;color:var(--primary)}
+.meta{color:var(--muted);font-size:15px}
+.count{font-size:min(55vw,260px);font-weight:900;line-height:1;color:var(--primary);font-variant-numeric:tabular-nums}
+.count.pulse{animation:pulse 1s}
+@keyframes pulse{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+.ring{width:100%;height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin-top:20px}
+.ring i{display:block;height:100%;background:var(--primary);width:100%}
+#time.end{animation:flash .6s}
+@keyframes flash{0%,40%{background:#e53935}100%{background:var(--bg)}}
+.judge{display:flex;gap:10px;width:100%}
+.judge .btn{height:110px;font-size:26px}
+.yes{background:#2e7d32!important;color:#fff!important}
+.no{background:#c62828!important;color:#fff!important}
+.tally{font-size:22px;font-weight:800;margin:8px 0}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow.out{opacity:.45;text-decoration:line-through}
+.srow.off{opacity:.5}
+.srow span{flex:1}
+.big{font-size:90px;line-height:1}
+.last{font-weight:800;margin-bottom:6px;min-height:22px}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>⏱️ Los 3 segundos</h1>
+  <p class="sub">Te toca un reto: «Di 3 marcas de cerveza». Pulsa y suéltalas antes de que acabe la cuenta atrás. El resto vota si vale.</p>
+  <div class="lbl">Cómo jugar</div>
+  <div class="chips" id="plays"></div>
+  <div id="localBox">
+    <div class="lbl">Jugadores</div>
+    <div id="plist"></div>
+  </div>
+  <div id="salaBox" hidden>
+    <div class="lbl">Tu nombre</div>
+    <input class="field" id="hostName" placeholder="Tu nombre" maxlength="16">
+  </div>
+  <div class="lbl">Dificultad</div>
+  <div class="chips" id="difs"></div>
+  <div class="lbl">Tiempo</div>
+  <div class="chips" id="times"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl" id="lenLbl">Vueltas</div>
+  <div class="chips" id="lens"></div>
+  <div id="beberBox" hidden><div class="lbl">Extra</div><div class="chips"><button class="chip" id="beberChip">🍻 Modo beber</button></div></div>
+  <div class="lbl">Categorías</div>
+  <div class="chips" id="cats"></div>
+  <div class="dock"><button class="btn" id="go">Empezar partida</button></div>
+</section>
+
+<section id="name" class="screen center">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h2>¿Cómo te llamas?</h2>
+  <p class="sub">Para que te vean en la sala.</p>
+  <input class="field" id="myName" placeholder="Tu nombre" maxlength="16">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section id="lobby" class="screen center">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="sub">Código de sala</p>
+  <div class="code" id="code"></div>
+  <p class="sub">Desde el hub: «Unirme a una sala»</p>
+  <div class="score" id="lobbyList"></div>
+  <div class="dock">
+    <button class="btn" id="lobbyGo">Empezar partida</button>
+    <p class="sub" id="lobbyWait">Esperando a que el anfitrión empiece…</p>
+  </div>
+</section>
+
+<section id="turn" class="screen center">
+  <a class="home" href="#" id="quit">‹ Terminar</a>
+  <div class="last" id="last"></div>
+  <div class="who" id="who"></div>
+  <div class="reto" id="reto"></div>
+  <div class="meta" id="meta"></div>
+  <div class="dock" id="turnDock">
+    <button class="btn" id="start">▶ ¡Ya!</button>
+    <button class="btn sec" id="skip">Cambiar reto</button>
+  </div>
+</section>
+
+<section id="time" class="screen center">
+  <div class="who" id="who2"></div>
+  <div class="reto sm" id="reto2"></div>
+  <div class="count" id="count"></div>
+  <div class="ring"><i id="bar"></i></div>
+</section>
+
+<section id="vote" class="screen center">
+  <div class="big">⏰</div>
+  <h2 id="voteQ">¿Vale?</h2>
+  <div class="reto sm" id="reto3"></div>
+  <div class="who" id="voter"></div>
+  <div class="tally" id="tally"></div>
+  <div class="dock judge" id="voteDock">
+    <button class="btn no" id="no">❌ No</button>
+    <button class="btn yes" id="yes">✅ Sí</button>
+  </div>
+</section>
+
+<section id="end" class="screen center">
+  <div class="big">🏆</div>
+  <h1 id="winner"></h1>
+  <div class="score" id="rank"></div>
+  <div class="dock" id="endDock">
+    <button class="btn" id="again">Otra partida</button>
+    <button class="btn sec" id="toSetup">Ajustes</button>
+  </div>
+  <p class="sub" id="endWait" hidden>Esperando al anfitrión…</p>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const DIFS = { facil: { n: 3, s: 5, t: 'Fácil · 3 en 5 s' }, normal: { n: 3, s: 3, t: 'Normal · 3 en 3 s' }, dificil: { n: 5, s: 5, t: 'Difícil · 5 en 5 s' } };
+const TIMES = { auto: 'Según dificultad', 3: '3 s', 5: '5 s', 10: '10 s' };
+const MODES = { puntos: 'Puntos', vidas: 'Vidas' };
+const PLAYS = { local: '📱 Un móvil', sala: '📡 Sala (cada uno vota en su móvil)' };
+const LENS = { puntos: { 3: '3', 5: '5', 10: '10' }, vidas: { 1: '1', 3: '3', 5: '5' } };
+const CATN = { comida: '🍕 Comida', 'españa': '🇪🇸 España', famosos: '🌟 Famosos', marcas: '🏷️ Marcas', cine: '🎬 Cine y series', 'música': '🎵 Música', deporte: '⚽ Deporte', 'geografía': '🌍 Geografía', absurdas: '🤪 Absurdas' };
+let cfg = Object.assign({ play: 'local', dif: 'normal', time: 'auto', mode: 'puntos', len: '5', cats: Object.keys(CATN) }, C.get('tres_cfg', {}));
+let beber = false, players = C.players(), picker = null, F = null, RETOS = {}, room = null, S = null, deckL = null, voteTimer, raf, seenTid = -1;
+const retosReady = C.json('retos.json').then(d => { RETOS = d; }).catch(() => C.toast('No se pudieron cargar los retos'));
+
+// ---------- Ajustes ----------
+function save() { C.set('tres_cfg', cfg); }
+function chips(el, opts, key, fmt) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${C.esc(fmt(k))}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = b.dataset.k; if (key === 'mode') cfg.len = cfg.mode === 'vidas' ? '3' : '5'; save(); render(); };
+}
+function render() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 1, onChange: n => { players = n.slice(); } });
+  chips(C.$('#plays'), PLAYS, 'play', k => PLAYS[k]);
+  C.$('#localBox').hidden = cfg.play === 'sala';
+  C.$('#salaBox').hidden = cfg.play !== 'sala';
+  if (!C.$('#hostName').value) C.$('#hostName').value = C.myName();
+  chips(C.$('#difs'), DIFS, 'dif', k => DIFS[k].t);
+  chips(C.$('#times'), TIMES, 'time', k => TIMES[k]);
+  chips(C.$('#modes'), MODES, 'mode', k => MODES[k]);
+  chips(C.$('#lens'), LENS[cfg.mode], 'len', k => LENS[cfg.mode][k]);
+  C.$('#lenLbl').textContent = cfg.mode === 'vidas' ? 'Vidas por jugador' : 'Vueltas';
+  C.$('#go').textContent = cfg.play === 'sala' ? 'Crear sala' : 'Empezar partida';
+  C.$('#beberBox').hidden = !C.setting('adult');
+  C.$('#beberChip').classList.toggle('sel', beber);
+  const ce = C.$('#cats');
+  ce.innerHTML = Object.keys(CATN).map(k => `<button class="chip${cfg.cats.includes(k) ? ' sel' : ''}" data-k="${k}">${CATN[k]}</button>`).join('');
+  ce.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const k = b.dataset.k; cfg.cats = cfg.cats.includes(k) ? cfg.cats.filter(c => c !== k) : [...cfg.cats, k]; save(); render(); };
+}
+// Modo beber (solo con +18): si no llegas, bebes 1 (tope 1 por turno). Va en S.cfg para que lo vea la sala.
+C.$('#beberChip').onclick = () => {
+  if (!beber && !C.get('beber.aviso') && !confirm('🔞 Modo beber: solo para mayores de 18. Bebed con moderación; nadie tiene que beber y vale con agua o refresco.')) return;
+  C.set('beber.aviso', 1); beber = !beber; render();
+};
+C.$('#hostName').onkeydown = e => { if (e.key === 'Enter') C.$('#go').click(); };
+C.$('#myName').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+
+// ---------- Motor (lo ejecuta el móvil local o el anfitrión de la sala) ----------
+const G = () => S.cfg;
+const secs = () => G().time === 'auto' ? DIFS[G().dif].s : +G().time;
+const cur = () => S.ps[S.i];
+const isLocal = () => !room;
+const amHost = () => !room || room.isHost;
+const online = id => !room || (room.players.find(p => p.id === id) || {}).online;
+function retoHTML() { return S.r ? `Di <em>${DIFS[G().dif].n}</em> ${C.esc(S.r.t)}` : ''; }
+function fullDeck() { return G().cats.flatMap(c => (RETOS[c] || []).map(t => ({ c, t }))); }
+function draw() {
+  if (!deckL || !deckL.length) {
+    deckL = C.shuffle(fullDeck().filter(r => !S.used.includes(r.t)));
+    if (!deckL.length) { S.used = []; deckL = C.shuffle(fullDeck()); }
+  }
+  S.r = deckL.pop();
+  S.used.push(S.r.t);
+}
+function newGame(ps) {
+  const len = +G().len;
+  S = Object.assign(S || {}, { game: 'tres', phase: 'turn', ps: ps.map(p => ({ ...p, pts: 0, lives: len })), i: 0, turns: 0, max: len * ps.length, r: null, used: [], tid: 0, dur: 0, votes: {}, last: '' });
+  deckL = null;
+  nextTurn();
+}
+const alive = () => S.ps.filter(p => p.lives > 0);
+function nextTurn() {
+  if (G().mode === 'puntos' ? S.turns >= S.max : alive().length <= (S.ps.length > 1 ? 1 : 0)) { S.phase = 'end'; over(); return pub(); }
+  if (G().mode === 'vidas') while (cur().lives <= 0) S.i = (S.i + 1) % S.ps.length;
+  draw();
+  S.phase = 'turn';
+  if (!room && S.turns) C.saveGame(S);
+  pub();
+}
+function hSkip() { if (S.phase !== 'turn') return; draw(); pub(); }
+function hStart() {
+  if (S.phase !== 'turn') return;
+  S.phase = 'time'; S.tid++; S.dur = secs();
+  pub();
+  clearTimeout(voteTimer);
+  voteTimer = setTimeout(toVote, S.dur * 1000 + 700);
+}
+function toVote() { if (S.phase !== 'time') return; S.phase = 'vote'; S.votes = {}; checkVotes(); }
+const voters = () => S.ps.filter((p, i) => i !== S.i && online(p.id));
+function hVote(id, v) {
+  if (S.phase !== 'vote' || !voters().some(p => p.id === id)) return;
+  S.votes[id] = v; checkVotes();
+}
+function checkVotes() {
+  if (S.phase !== 'vote') return;
+  const vs = voters();
+  if (vs.some(p => !(p.id in S.votes))) return pub();
+  const yes = vs.filter(p => S.votes[p.id]).length, no = vs.length - yes;
+  if (yes === no) { S.phase = 'tie'; return pub(); }
+  resolve(yes > no, `${yes}–${no}`);
+}
+function hDecide(ok) { if (S.phase === 'tie') resolve(ok, 'desempate'); }
+function resolve(ok, why) {
+  const p = cur();
+  if (ok) p.pts++; else if (G().mode === 'vidas') p.lives--;
+  if (!ok && G().beber) p.tragos = (p.tragos || 0) + 1;
+  p.racha = ok ? (p.racha || 0) + 1 : 0;
+  if (ok) C.statMax('tres', 'racha', p.racha);
+  C.stat('tres', 'rondas');
+  S.last = `${ok ? '✅' : '❌'} ${p.n}: ${ok ? 'vale' : 'no vale'} (${why})` + (!ok && G().beber ? ' · bebe 1 🍻' : '');
+  S.turns++;
+  S.i = (S.i + 1) % S.ps.length;
+  nextTurn();
+}
+function hEnd() { S.phase = 'end'; over(); pub(); }
+function rankPs() {
+  const vid = G().mode === 'vidas';
+  return [...S.ps].sort((a, b) => (vid ? (b.lives > 0) - (a.lives > 0) || b.lives - a.lives : 0) || b.pts - a.pts);
+}
+function over() {
+  if (!room) C.clearGame();
+  if (!S.turns) return;
+  const rk = rankPs();
+  C.stat('tres', 'partidas'); C.statPlayer('tres', rk[0].n, 'gana');
+  if (F) setTimeout(() => C.fiesta.roundDone(Object.fromEntries(S.ps.map(p => [p.n, p.pts]))), 1500);
+}
+
+// Acciones: en sala los invitados se las piden al anfitrión
+function act(a, v) {
+  if (amHost()) return run(room ? room.me : null, a, v);
+  room.send({ a, v });
+}
+function run(from, a, v) {
+  if (!S) return;
+  const canDrive = !room || from === room.host || from === cur().id;
+  if (a === 'start' && canDrive) hStart();
+  else if (a === 'skip' && canDrive) hSkip();
+  else if (a === 'vote') hVote(room ? from : v.id, v.ok);
+  else if (a === 'decide' && (!room || from === cur().id || from === room.host)) hDecide(v);
+}
+function pub() { if (room) room.setState(S); view(); }
+
+// ---------- Vista (igual para todos los móviles) ----------
+function meta() {
+  const p = cur();
+  return `${CATN[S.r.c] || ''} · ${secs()} s · ` + (G().mode === 'puntos' ? `vuelta ${Math.min(Math.floor(S.turns / S.ps.length) + 1, +G().len)}/${G().len}` : '❤️'.repeat(Math.max(p.lives, 0)))
+    + (G().beber ? ' · si no llegas, bebes 🍻' : '');
+}
+function me() { return room ? room.me : null; }
+function view() {
+  if (!S) return;
+  if (S.phase !== 'time') cancelAnimationFrame(raf);
+  const p = S.ps.length ? cur() : null;
+  if (S.phase === 'lobby') return lobbyView();
+  if (S.phase === 'turn') {
+    C.$('#last').textContent = S.last || '';
+    C.$('#who').innerHTML = `${C.avatar(p.n, 32)} Turno de <b>${C.esc(p.n)}</b>`;
+    C.$('#reto').innerHTML = retoHTML();
+    C.$('#meta').textContent = meta();
+    const drive = isLocal() || me() === p.id || room.isHost;
+    C.$('#turnDock').hidden = !drive;
+    C.$('#quit').hidden = !amHost();
+    return C.show('turn');
+  }
+  if (S.phase === 'time') {
+    if (seenTid !== S.tid) { seenTid = S.tid; countdown(S.dur); }
+    return;
+  }
+  if (S.phase === 'vote' || S.phase === 'tie') {
+    C.$('#reto3').innerHTML = `${C.esc(p.n)}: ${retoHTML()}`;
+    const vs = voters(), n = vs.filter(v => v.id in S.votes).length;
+    let canVote = false, who = '';
+    if (S.phase === 'vote') {
+      C.$('#voteQ').textContent = '¿Vale?';
+      C.$('#tally').textContent = `Votos ${n}/${vs.length}`;
+      if (isLocal()) { const nx = vs.find(v => !(v.id in S.votes)); who = nx ? `Vota <b>${C.esc(nx.n)}</b>` : ''; canVote = !!nx; }
+      else { canVote = vs.some(v => v.id === me()) && !(me() in S.votes); who = canVote ? 'Vota en tu móvil' : me() === p.id ? 'Los demás están votando…' : 'Voto enviado, esperando…'; }
+    } else {
+      const yes = vs.filter(v => S.votes[v.id]).length;
+      C.$('#voteQ').textContent = vs.length ? 'Empate' : '¿Vale?';
+      C.$('#tally').textContent = vs.length ? `${yes} sí · ${vs.length - yes} no` : '';
+      who = `Decide <b>${C.esc(p.n)}</b>`;
+      canVote = isLocal() || me() === p.id || (room.isHost && !online(p.id));
+    }
+    C.$('#voter').innerHTML = who;
+    C.$('#voteDock').hidden = !canVote;
+    return C.show('vote');
+  }
+  if (S.phase === 'end') {
+    const vid = G().mode === 'vidas';
+    const rk = rankPs();
+    C.$('#winner').textContent = S.turns ? `¡Gana ${rk[0].n}!` : 'Partida terminada';
+    if (G().beber) {
+      C.$('#winner').textContent = '🍻 Ranking de tragos';
+      C.$('#rank').innerHTML = [...S.ps].sort((a, b) => (b.tragos || 0) - (a.tragos || 0)).map((p, i) => `<div class="srow"><b>${i + 1}.</b>${C.avatar(p.n, 28)}<span>${C.esc(p.n)}</span><b>${p.tragos || 0} 🍻</b></div>`).join('')
+        + '<p class="sub">Bebed con moderación: el agua también cuenta.</p>';
+    } else
+    C.$('#rank').innerHTML = rk.map((p, i) => `<div class="srow${vid && p.lives <= 0 ? ' out' : ''}"><b>${i + 1}.</b>${C.avatar(p.n, 28)}<span>${C.esc(p.n)}</span>${vid ? '❤️'.repeat(Math.max(p.lives, 0)) + ' ' : ''}<b>${p.pts} pts</b></div>`).join('');
+    C.shareButton?.('#rank', () => ({ game: 'tres', subtitle: C.$('#winner').textContent, rows: G().beber ? [...S.ps].sort((a, b) => (b.tragos || 0) - (a.tragos || 0)).map(p => ({ name: p.n, value: p.tragos || 0, label: '🍻' }))
+      : rk.map(p => ({ name: p.n, value: vid ? `${p.pts} pts · ${Math.max(p.lives, 0)} ❤️` : p.pts, label: vid ? '' : 'pts' })) }));
+    C.$('#endDock').hidden = !amHost();
+    C.$('#endWait').hidden = amHost();
+    C.$('#toSetup').hidden = !!room;
+    C.show('end');
+  }
+}
+function countdown(dur) {
+  const total = dur * 1000, t0 = performance.now(), p = cur();
+  let last = null;
+  C.$('#who2').innerHTML = `<b>${C.esc(p.n)}</b>`;
+  C.$('#reto2').innerHTML = retoHTML();
+  C.$('#time').classList.remove('end');
+  C.show('time');
+  cancelAnimationFrame(raf);
+  const tick = () => {
+    const left = total - (performance.now() - t0);
+    if (left <= 0) {
+      C.$('#count').textContent = '0'; C.$('#bar').style.width = '0';
+      C.beep(220, .6, 'square'); C.vibrate(400);
+      C.$('#time').classList.add('end');
+      return;
+    }
+    const s = Math.ceil(left / 1000);
+    if (s !== last) { last = s; const c = C.$('#count'); c.textContent = s; c.classList.remove('pulse'); void c.offsetWidth; c.classList.add('pulse'); C.beep(s <= 1 ? 990 : 660, .12); C.vibrate(30); }
+    C.$('#bar').style.width = (left / total * 100) + '%';
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+}
+
+C.$('#start').onclick = () => act('start');
+C.$('#skip').onclick = () => act('skip');
+function vote(ok) {
+  if (S.phase === 'tie') { act('decide', ok); return; }
+  if (isLocal()) { const nx = voters().find(v => !(v.id in S.votes)); if (nx) act('vote', { id: nx.id, ok }); }
+  else act('vote', { ok });
+  ok ? C.beep(880, .08) : C.beep(200, .12, 'sawtooth');
+}
+C.$('#yes').onclick = () => vote(true);
+C.$('#no').onclick = () => vote(false);
+C.$('#quit').onclick = e => { e.preventDefault(); if (amHost()) hEnd(); };
+C.$('#toSetup').onclick = () => { render(); C.show('setup'); };
+C.$('#again').onclick = () => room ? startRoomGame() : C.$('#go').onclick();
+
+C.$('#go').onclick = async () => {
+  if (!cfg.cats.length) return C.toast('Elige alguna categoría');
+  await retosReady;
+  if (cfg.play === 'sala') {
+    const n = C.$('#hostName').value.trim();
+    if (!n) return C.toast('Pon tu nombre');
+    C.setMyName(n);
+    return enterRoom(Room.newCode(), true);
+  }
+  if (players.length < 1) return C.toast('Añade al menos un jugador');
+  S = { cfg: { ...cfg, beber } };
+  newGame(players.map((n, i) => ({ id: 'p' + i, n })));
+};
+
+// ---------- Sala ----------
+function lobbyView() {
+  C.$('#code').textContent = room.code;
+  C.$('#lobbyList').innerHTML = room.players.map(p => `<div class="srow${p.online ? '' : ' off'}"><span>${C.esc(p.name)}</span>${p.id === room.host ? '👑' : ''}</div>`).join('');
+  C.$('#lobbyGo').hidden = !room.isHost;
+  C.$('#lobbyWait').hidden = room.isHost;
+  C.show('lobby');
+}
+function startRoomGame() {
+  const ps = room.players.filter(p => p.online).map(p => ({ id: p.id, n: p.name }));
+  if (ps.length < 2) return C.toast('Hacen falta al menos 2 móviles');
+  newGame(ps);
+}
+C.$('#lobbyGo').onclick = startRoomGame;
+C.$('#nameOk').onclick = () => { const n = C.$('#myName').value.trim(); if (!n) return; C.setMyName(n); enterRoom(pendingCode, false); };
+let pendingCode = null, hosting = false;
+function enterRoom(code, create) {
+  if (!C.myName()) { pendingCode = code; C.$('#myName').value = ''; return C.show('name'); }
+  history.replaceState(null, '', `?sala=${code}`);
+  room = Room.join(code, C.myName(), {
+    // en el 'hello' llega onPlayers antes que onState: esperamos un tick para no pisar el estado
+    onPlayers() { Promise.resolve().then(onRoster); },
+    onState(s) {
+      if (!s || s.game !== 'tres') return;
+      if (room.isHost && hosting) return;
+      S = s; view();
+    },
+    onMsg(d, from) { if (room.isHost && d && d.a) run(from, d.a, d.v); },
+  });
+  function onRoster() {
+      if (room.isHost) {
+        if (!S) { S = { game: 'tres', cfg: { ...cfg, beber }, phase: 'lobby', ps: [] }; pub(); }
+        else if (!hosting) adopt();
+        hosting = true;
+        if (S.phase === 'vote') return checkVotes();
+      } else hosting = false;
+      view();
+  }
+  C.$('#code').textContent = code;
+  C.show('lobby');
+}
+// Nuevo anfitrión (el anterior se fue): sigue la partida desde el último estado
+async function adopt() {
+  await retosReady;
+  deckL = null;
+  if (S.phase === 'time') { S.phase = 'vote'; S.votes = {}; }
+  if (S.phase === 'vote') checkVotes(); else pub();
+}
+
+const sala = new URLSearchParams(location.search).get('sala');
+C.ready.then(() => {
+  render();
+  if (sala) return enterRoom(sala.toUpperCase(), false);
+  F = C.fiesta?.active() && C.fiesta.config('tres');
+  if (F) return retosReady.then(() => { S = { cfg: { ...cfg, mode: 'puntos', len: '1', play: 'local', beber: !!F.beber } }; newGame(F.players.map((n, i) => ({ id: 'p' + i, n }))); });
+  C.show('setup');
+  C.resumePrompt({
+    onResume: async g => { await retosReady; S = g; deckL = null; if (S.phase !== 'end') S.phase = 'turn'; view(); },
+    onNew: () => {},
+  });
+});
+</script>
+</body>
+</html>

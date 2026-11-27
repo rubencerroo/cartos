@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cartos">
+<meta name="theme-color" content="#5E35B1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="shared/cartos.css">
+<title>Cartos</title>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-bottom:20px;width:100%}
+.game{min-width:0;min-height:150px;border-radius:22px;padding:14px;color:#fff;text-decoration:none;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.game:active{transform:scale(.95)}
+.game .e{font-size:38px}.game b{font-size:17px;display:block}.game small{opacity:.9;font-size:12px;display:block;margin-top:2px}
+.game .ph{font-size:11px;font-weight:700;background:rgba(0,0,0,.2);border-radius:8px;padding:3px 7px;align-self:flex-start;margin-top:6px}
+.row{display:flex;gap:8px;margin:6px 0 14px}
+.hubbar{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.hubbar:empty{display:none}
+.hubbar button{flex:1;min-width:0;height:44px;border:0;border-radius:14px;background:var(--line);color:var(--fg);font-weight:700;font-size:14px}
+.apk{display:none;align-items:center;gap:12px;background:var(--primary);color:#fff;border-radius:18px;padding:12px 14px;margin:4px 0 10px;text-decoration:none}
+.apk.on{display:flex}.apk img{width:44px;height:44px;border-radius:10px}.apk b{display:block;font-size:16px}.apk small{opacity:.9;font-size:13px}
+.apk .x{margin-left:auto;background:none;border:0;color:#fff;font-size:20px;padding:4px 6px}
+</style>
+</head>
+<body>
+<section id="hub" class="screen on">
+  <h1>Cartos</h1>
+  <p class="sub">Juegos para jugar con amigos. Elige uno.</p>
+  <a class="apk" id="apk" href="cartos.apk" download="Cartos.apk"><img src="icon-192.png" alt=""><span><b>Descarga la app para Android</b><small>Mejor que la web: vibración, pantalla completa y sin barra del navegador</small></span><button class="x" id="apkX" aria-label="Cerrar">✕</button></a>
+  <div class="hubbar" id="hubBar"></div>
+  <div id="hubSlots"></div>
+  <div class="row"><button class="btn sec" id="join" style="height:46px;font-size:16px">🔗 Unirme a una sala</button></div>
+  <div class="grid" id="games"></div>
+</section>
+<section id="joinS" class="screen">
+  <a class="home" href="#" id="back">‹ Volver</a>
+  <h1>Unirme</h1>
+  <p class="sub">Escribe el código que aparece en el móvil del anfitrión.</p>
+  <input class="field" id="code" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;text-align:center;font-size:28px;letter-spacing:6px;height:64px">
+  <div class="dock"><button class="btn" id="go">Entrar</button></div>
+</section>
+<script src="shared/cartos.js"></script>
+<script>
+let GAMES = [];
+C.json('games.json').then(g => {
+  GAMES = g;
+  C.$('#games').innerHTML = g.map(x => `<a class="game" data-id="${x.id}" href="games/${x.id}/" style="background:${x.color}${x.color === '#FDD835' ? ';color:#222' : ''}">
+    <span class="e">${x.emoji}</span><span><b>${x.name}</b><small>${x.desc}</small><span class="ph">${x.phones}</span></span></a>`).join('');
+  // Los módulos del hub (web/hub/*.js) escuchan este evento para reordenar, marcar favoritos, etc.
+  document.dispatchEvent(new CustomEvent('cartos:games', { detail: g }));
+});
+// En Android desde el navegador (no dentro de la app) se ofrece el APK
+if (/Android/i.test(navigator.userAgent) && !window.CartosNative && !C.get('apkHidden', false)) C.$('#apk').classList.add('on');
+C.$('#apkX').onclick = e => { e.preventDefault(); e.stopPropagation(); C.set('apkHidden', true); C.$('#apk').classList.remove('on'); };
+C.$('#apk').addEventListener('click', e => { if (!e.defaultPrevented) C.toast('Al abrir el archivo, permite instalar apps de esta fuente', 4000); });
+C.$('#join').onclick = () => { C.show('joinS'); C.$('#code').focus(); };
+C.$('#back').onclick = e => { e.preventDefault(); C.show('hub'); };
+// Una sala se identifica como JUEGO:CODIGO; el hub solo conoce el código, así que pregunta a la sala qué juego es.
+C.$('#go').onclick = () => {
+  const code = C.$('#code').value.toUpperCase().trim();
+  if (!/^[A-Z]{4}$/.test(code)) return C.toast('El código son 4 letras');
+  const r = Room.join(code, C.myName() || 'Invitado', {
+    onState(s) { if (s && s.game) { r.leave(); location.href = `games/${s.game}/?sala=${code}`; } },
+    onPlayers() { setTimeout(() => { if (!r.closed) { r.leave(); C.toast('Esa sala no existe o aún no ha empezado'); } }, 1500); },
+  });
+};
+</script>
+<script src="shared/room.js"></script>
+<!-- Módulos del hub: cada uno añade su botón a #hubBar, su bloque a #hubSlots y sus pantallas al body -->
+<script src="hub/players.js"></script>
+<script src="hub/settings.js"></script>
+<script src="hub/favorites.js"></script>
+<script src="hub/stats.js"></script>
+<script src="hub/fiesta.js"></script>
+<script src="hub/qr.js"></script>
+<script src="hub/resume.js"></script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#6D4C41">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Dilema moral</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#6D4C41;--a:#1E88E5;--b:#E53935;--c:#43A047}
+@media (prefers-color-scheme:dark){:root{--primary:#BCAAA4;--a:#64B5F6;--b:#EF5350;--c:#81C784}}
+.scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.center{text-align:center}
+.cat{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.dil{font-size:23px;font-weight:800;line-height:1.3}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:16px;padding:12px 14px;font-size:17px;font-weight:600;width:100%}
+.opt .l{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+.opt.sel{border-color:var(--primary)}
+.opt:disabled{opacity:.75}
+.big{font-size:110px;font-weight:900;text-align:center;line-height:1;color:var(--primary)}
+.timer{font-size:56px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.timer.end{color:var(--bad)}
+.bar{margin-bottom:12px}
+.bar .top{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.bar .track{height:14px;border-radius:7px;background:var(--line);margin:6px 0;overflow:hidden}
+.bar .fill{height:100%;border-radius:7px;transition:width .6s}
+.bar .who{font-size:13px;color:var(--muted)}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:17px}
+.row:last-child{border:0}
+.award{text-align:center}.award b{display:block;font-size:24px;color:var(--primary)}
+</style>
+</head>
+<body>
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Dilema moral</h1>
+  <p class="sub">Situaciones difíciles sin respuesta fácil. Elegid, defended vuestra opción y debatid.</p>
+  <div class="scroll">
+    <div class="card"><b>Categorías</b><div class="chips" id="cats" style="margin-top:8px"></div></div>
+    <div class="card"><b>Vuestros dilemas</b><br><span class="sub">Uno por línea: Situación / opción A / opción B (/ opción C). Se mezclan con los demás.</span>
+      <textarea class="field" id="propios" rows="4" style="height:auto;padding:10px;margin-top:6px;user-select:text;-webkit-user-select:text" placeholder="Te ofrecen ser alcalde un año / Acepto / Ni loco"></textarea></div>
+    <div class="card"><b>Tiempo de debate</b><div class="chips" id="times" style="margin-top:8px"></div></div>
+    <input class="field" id="joinCode" placeholder="Código de sala" maxlength="4" autocapitalize="characters">
+    <button class="btn sec" id="joinBtn">Unirme a una sala</button>
+  </div>
+  <div class="dock">
+    <button class="btn" id="localBtn">📱 Un móvil</button>
+    <button class="btn sec" id="hostBtn">📡 Crear sala multi-móvil</button>
+  </div>
+</section>
+
+<section class="screen" id="read">
+  <a class="home" href="#" data-go="menu">‹ Salir</a>
+  <div class="scroll">
+    <div class="cat" id="rCat"></div>
+    <div class="dil" id="rTxt"></div>
+    <div class="opts" id="rOpts"></div>
+  </div>
+  <div class="dock">
+    <button class="btn" id="threeBtn">A la de tres… 🖐️</button>
+    <button class="btn sec" id="skipBtn">Otro dilema</button>
+  </div>
+</section>
+
+<section class="screen" id="count">
+  <div class="scroll" style="justify-content:center"><div class="big" id="countN">3</div><p class="center sub">¡Todos señalad o decid vuestra opción a la vez!</p></div>
+</section>
+
+<section class="screen" id="debate">
+  <div class="scroll">
+    <div class="dil" id="dTxt" style="font-size:19px"></div>
+    <div class="opts" id="dOpts"></div>
+    <p class="center sub">¡A debatir!</p>
+    <div class="timer" id="dTimer"></div>
+  </div>
+  <div class="dock"><button class="btn" id="nextLocal">Siguiente dilema</button><button class="btn sec" data-go="menu">Terminar</button></div>
+</section>
+
+<section class="screen" id="name">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Para que te vean en la sala.</p>
+  <input class="field" id="myName" placeholder="Tu nombre" maxlength="16">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="sub center">Código de sala</p>
+  <div class="code" id="lobbyCode"></div>
+  <p class="sub center">Desde el hub: "Unirme a una sala"</p>
+  <div class="card scroll" id="lobbyList"></div>
+  <div class="dock"><button class="btn" id="lobbyGo">Empezar</button><p class="sub center" id="lobbyWait">Esperando al anfitrión…</p></div>
+</section>
+
+<section class="screen" id="vote">
+  <div class="scroll">
+    <div class="cat" id="vCat"></div>
+    <div class="dil" id="vTxt"></div>
+    <div class="opts" id="vOpts"></div>
+  </div>
+  <div class="dock"><p class="sub center" id="vStatus"></p><button class="btn" id="revealBtn">Revelar</button></div>
+</section>
+
+<section class="screen" id="reveal">
+  <div class="scroll">
+    <div class="dil" id="xTxt" style="font-size:19px"></div>
+    <div id="xBars"></div>
+    <div class="timer" id="xTimer"></div>
+  </div>
+  <div class="dock"><button class="btn" id="nextRoom">Siguiente dilema</button><button class="btn sec" id="endRoom">Ver resumen</button><p class="sub center" id="xWait">¡A debatir! El anfitrión pasa al siguiente.</p></div>
+</section>
+
+<section class="screen" id="end">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Resumen</h1>
+  <div class="scroll">
+    <div class="card award" id="eGood"></div>
+    <div class="card award" id="eBad"></div>
+    <div class="card" id="eList"></div>
+  </div>
+  <div class="dock"><button class="btn" id="againBtn">Seguir jugando</button><p class="sub center" id="eWait">Esperando al anfitrión…</p></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+let CATS = {};
+const COL = ['var(--a)', 'var(--b)', 'var(--c)'], LET = 'ABC';
+const okCat = k => !k.includes('+18') || C.setting('adult');
+const selCats = () => C.get('dilema.cats', Object.keys(CATS).filter(k => !k.includes('+18'))).filter(okCat);
+const av = n => C.avatar ? C.avatar(n, 24) + ' ' : '';
+const debateSecs = () => C.get('dilema.secs', 90);
+
+function drawCats() {
+  const s = selCats();
+  C.$('#cats').innerHTML = Object.keys(CATS).filter(okCat).map(k => `<button class="chip${s.includes(k) ? ' sel' : ''}">${C.esc(k)} <small>${CATS[k].length}</small></button>`).join('');
+  C.$$('#cats .chip').forEach((b, i) => b.onclick = () => {
+    const k = Object.keys(CATS).filter(okCat)[i], cur = selCats();
+    C.set('dilema.cats', cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]); drawCats();
+  });
+}
+function drawTimes() {
+  C.$('#times').innerHTML = [30, 60, 90, 120, 180].map(s => `<button class="chip${s === debateSecs() ? ' sel' : ''}" data-s="${s}">${s < 60 ? s + ' s' : s / 60 + ' min'}</button>`).join('');
+  C.$$('#times .chip').forEach(b => b.onclick = () => { C.set('dilema.secs', +b.dataset.s); drawTimes(); });
+}
+const loaded = Promise.all([C.json('dilemas.json'), C.ready]).then(([d]) => { CATS = d; drawCats(); });
+drawTimes();
+C.$$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); stopTimer(); C.show(a.dataset.go); });
+
+// Mazo sin repetir dentro de la partida
+let deck = [];
+C.$('#propios').value = C.get('dilema.propios', '');
+C.$('#propios').oninput = e => C.set('dilema.propios', e.target.value);
+const propios = () => C.get('dilema.propios', '').split('\n').map(l => l.split('/').map(s => s.trim()).filter(Boolean))
+  .filter(p => p.length >= 3).map(([t, ...o]) => ({ t, o: o.slice(0, 3).map(x => [x, 0]), cat: '✍️ Vuestros' }));
+function newDeck() {
+  deck = C.shuffle([...selCats().flatMap(c => (CATS[c] || []).map(d => ({ ...d, cat: c }))), ...propios()]);
+  return deck.length;
+}
+const draw1 = () => deck.pop();
+
+const optsHtml = (o, cls = '') => o.map((x, i) => `<button class="opt${cls}" data-i="${i}"><span class="l" style="background:${COL[i]}">${LET[i]}</span><span>${C.esc(Array.isArray(x) ? x[0] : x)}</span></button>`).join('');
+const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+let tInt = null;
+function stopTimer() { clearInterval(tInt); tInt = null; }
+function runTimer(el, ends) {
+  stopTimer();
+  let beeped = false;
+  const tick = () => {
+    const s = Math.max(0, Math.ceil((ends - Date.now()) / 1000));
+    el.textContent = s ? fmt(s) : '¡Tiempo!'; el.classList.toggle('end', s <= 10);
+    if (!s) { stopTimer(); if (!beeped) { beeped = true; C.beep(440, .4); C.vibrate([200, 100, 200]); } }
+  };
+  tick(); tInt = setInterval(tick, 250);
+}
+
+/* ---------- Un móvil ---------- */
+let cur = null, F = null, fN = 0;
+C.$('#localBtn').onclick = async () => {
+  await loaded;
+  if (!newDeck()) return C.toast('Elige al menos una categoría');
+  C.clearGame(); nextLocal();
+};
+function nextLocal() {
+  stopTimer();
+  if (F && fN++ >= F.preguntas) { C.clearGame(); return C.fiesta.roundDone({}); }
+  cur = draw1();
+  if (!cur) { C.toast('¡No quedan dilemas! Barajando de nuevo'); newDeck(); cur = draw1(); }
+  C.$('#rCat').textContent = cur.cat;
+  C.$('#rTxt').textContent = cur.t;
+  C.$('#rOpts').innerHTML = optsHtml(cur.o);
+  C.stat('dilema', 'rondas'); C.saveGame({ cur, deck });
+  C.show('read');
+}
+C.$('#skipBtn').onclick = nextLocal;
+C.$('#nextLocal').onclick = nextLocal;
+C.$('#threeBtn').onclick = () => {
+  let n = 3; C.$('#countN').textContent = n; C.show('count'); C.beep(660);
+  const iv = setInterval(() => {
+    n--;
+    if (n > 0) { C.$('#countN').textContent = n; C.beep(660); return; }
+    clearInterval(iv); C.$('#countN').textContent = '¡YA!'; C.beep(990, .3); C.vibrate(150);
+    setTimeout(() => {
+      C.$('#dTxt').textContent = cur.t;
+      C.$('#dOpts').innerHTML = optsHtml(cur.o);
+      C.$$('#dOpts .opt').forEach(b => b.disabled = true);
+      C.show('debate');
+      runTimer(C.$('#dTimer'), Date.now() + debateSecs() * 1000);
+    }, 900);
+  }, 800);
+};
+
+/* ---------- Sala ---------- */
+// El host guarda en privado los votos de la ronda y las puntuaciones ocultas; solo publica quién ha votado.
+let R = null, room = null, S = {}, H = { votes: {}, scores: {}, counts: {} }, myVote = null, myRound = -1;
+const nameOf = id => (room.players.find(p => p.id === id) || {}).name || S.names?.[id] || '¿?';
+const isHost = () => room && room.isHost;
+const online = () => room.players.filter(p => p.online !== false);
+const publish = p => { S = { ...S, ...p, game: 'dilema' }; room.setState(S); draw(); };
+
+C.$('#hostBtn').onclick = () => enterRoom(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); c.length === 4 ? enterRoom(c) : C.toast('Código de 4 letras'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+C.$('#nameOk').onclick = () => { const n = C.$('#myName').value.trim(); if (!n) return; C.setMyName(n); enterRoom(R.code); };
+C.$('#myName').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+
+async function enterRoom(code) {
+  R = { code };
+  if (!C.myName()) { C.$('#myName').value = ''; return C.show('name'); }
+  await loaded;
+  history.replaceState(null, '', `?sala=${code}`); C.saveGame({ sala: code });
+  C.$('#lobbyCode').textContent = code;
+  room = Room.join(code, C.myName(), {
+    onPlayers() { if (isHost() && !S.phase) publish({ phase: 'lobby', round: 0, names: {} }); draw(); },
+    onState(s) { S = s || {}; draw(); },
+    onMsg(d, from) {
+      if (!isHost()) return;
+      if (d.t === 'vote' && S.phase === 'vote' && d.round === S.round) castVote(from, d.i);
+    },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+  C.show('lobby');
+}
+
+function hostNext() {
+  if (!deck.length && !newDeck()) return C.toast('El anfitrión no tiene categorías elegidas');
+  let d = draw1();
+  if (!d) { newDeck(); d = draw1(); }
+  H.cur = d; H.votes = {};
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  publish({ phase: 'vote', round: (S.round || 0) + 1, d: { t: d.t, cat: d.cat, o: d.o.map(x => x[0]) }, voted: [], result: null, ends: 0, names });
+}
+function castVote(id, i) {
+  if (!H.cur || !(i in H.cur.o)) return;
+  H.votes[id] = i;
+  publish({ voted: Object.keys(H.votes) });
+  if (online().every(p => p.id in H.votes)) hostReveal();
+}
+function hostReveal() {
+  const n = H.cur.o.length, by = Array.from({ length: n }, () => []);
+  for (const [id, i] of Object.entries(H.votes)) {
+    by[i].push(id);
+    H.scores[id] = (H.scores[id] || 0) + H.cur.o[i][1];
+    H.counts[id] = (H.counts[id] || 0) + 1;
+  }
+  C.stat('dilema', 'rondas');
+  publish({ phase: 'reveal', result: by, ends: Date.now() + debateSecs() * 1000 });
+}
+function hostEnd() {
+  const list = Object.keys(H.counts).map(id => ({ id, s: H.scores[id] || 0, n: H.counts[id] })).sort((a, b) => b.s - a.s);
+  publish({ phase: 'end', summary: list });
+  C.stat('dilema', 'partidas');
+  if (list.length) C.statPlayer('dilema', nameOf(list[0].id), 'gana');
+}
+
+C.$('#lobbyGo').onclick = () => { if (!newDeck()) return C.toast('Elige al menos una categoría'); hostNext(); };
+C.$('#revealBtn').onclick = () => { if (!Object.keys(H.votes).length) return C.toast('Nadie ha votado aún'); hostReveal(); };
+C.$('#nextRoom').onclick = hostNext;
+C.$('#endRoom').onclick = hostEnd;
+C.$('#againBtn').onclick = hostNext;
+
+function draw() {
+  if (!room) return;
+  const host = isHost();
+  if (!S.phase || S.phase === 'lobby') {
+    C.$('#lobbyList').innerHTML = room.players.map(p => `<div class="row">${av(p.name)}${C.esc(p.name)}${p.id === room.host ? ' 👑' : ''}${p.online === false ? ' <span class="sub">(fuera)</span>' : ''}</div>`).join('');
+    C.$('#lobbyGo').style.display = host ? '' : 'none';
+    C.$('#lobbyWait').style.display = host ? 'none' : '';
+    return C.show('lobby');
+  }
+  if (S.phase === 'vote') {
+    stopTimer();
+    if (myRound !== S.round) { myRound = S.round; myVote = null; }
+    C.$('#vCat').textContent = `Ronda ${S.round} · ${S.d.cat}`;
+    C.$('#vTxt').textContent = S.d.t;
+    C.$('#vOpts').innerHTML = optsHtml(S.d.o);
+    C.$$('#vOpts .opt').forEach(b => {
+      const i = +b.dataset.i;
+      b.classList.toggle('sel', myVote === i);
+      b.disabled = myVote !== null && myVote !== i;
+      b.onclick = () => {
+        if (myVote !== null) return;
+        myVote = i; C.vibrate(30);
+        host ? castVote(room.me, i) : room.send({ t: 'vote', round: S.round, i });
+        draw();
+      };
+    });
+    const n = (S.voted || []).length, tot = online().length;
+    C.$('#vStatus').textContent = (myVote === null ? 'Vota en secreto. ' : '✅ Votado. ') + `${n}/${tot} han votado`;
+    C.$('#revealBtn').style.display = host ? '' : 'none';
+    return C.show('vote');
+  }
+  if (S.phase === 'reveal') {
+    const by = S.result, tot = by.reduce((a, b) => a + b.length, 0) || 1;
+    C.$('#xTxt').textContent = S.d.t;
+    C.$('#xBars').innerHTML = S.d.o.map((o, i) => `<div class="bar"><div class="top"><span><b style="color:${COL[i]}">${LET[i]}</b> ${C.esc(o)}</span><span>${Math.round(by[i].length / tot * 100)}%</span></div>
+      <div class="track"><div class="fill" style="width:${by[i].length / tot * 100}%;background:${COL[i]}"></div></div>
+      <div class="who">${by[i].map(id => C.esc(nameOf(id))).join(', ') || '—'}</div></div>`).join('');
+    if (!tInt) runTimer(C.$('#xTimer'), S.ends);
+    C.$('#nextRoom').style.display = C.$('#endRoom').style.display = host ? '' : 'none';
+    C.$('#xWait').style.display = host ? 'none' : '';
+    return C.show('reveal');
+  }
+  if (S.phase === 'end') {
+    stopTimer();
+    const L = S.summary || [];
+    const good = L[0], bad = L[L.length - 1];
+    C.$('#eGood').innerHTML = good ? `😇 El más ético<b>${av(nameOf(good.id))}${C.esc(nameOf(good.id))}</b>` : 'Nadie ha votado';
+    C.$('#eBad').innerHTML = bad && L.length > 1 ? `😈 El más pillo<b>${C.esc(nameOf(bad.id))}</b>` : '';
+    C.$('#eBad').style.display = bad && L.length > 1 ? '' : 'none';
+    C.$('#eList').innerHTML = L.map(x => `<div class="row"><span>${av(nameOf(x.id))}${C.esc(nameOf(x.id))}</span><span>${x.s > 0 ? '+' : ''}${x.s} <span class="sub">(${x.n})</span></span></div>`).join('');
+    C.$('#againBtn').style.display = host ? '' : 'none';
+    C.shareButton?.('#end .dock', () => ({ game: 'dilema', subtitle: good ? `😇 El más ético: ${nameOf(good.id)}` : '', rows: L.map(x => ({ name: nameOf(x.id), value: x.s })) }));
+    C.$('#eWait').style.display = host ? 'none' : '';
+    return C.show('end');
+  }
+}
+
+const sala = new URLSearchParams(location.search).get('sala');
+if (sala) enterRoom(sala.toUpperCase());
+else C.ready.then(() => (F = C.fiesta.active() && C.fiesta.config('dilema')) ? C.$('#localBtn').onclick() : C.resumePrompt({
+  onResume: async s => {
+    if (s.sala) return enterRoom(s.sala);
+    await loaded; deck = s.deck; deck.push(s.cur); nextLocal();
+  },
+  onNew() {},
+}));
+</script>
+</body>
+</html>

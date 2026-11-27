@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#4E342E">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>El traidor</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:600;color:var(--fg);text-align:left;width:100%}
+.pl small{margin-left:auto;color:var(--muted);font-weight:500}
+.pl.sel{background:#4E342E;border-color:#4E342E;color:#fff}
+.pl.sel small{color:#fff}
+.pl.out{opacity:.45;text-decoration:line-through}
+.pl.off{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.off .dot{background:var(--muted)}
+.big{font-size:min(8vw,34px);font-weight:900;line-height:1.15;margin:10px 0;text-align:center}
+.emo{font-size:72px;text-align:center;margin:10px 0}
+.score{display:flex;gap:10px;margin:6px 0 10px}
+.score div{flex:1;text-align:center;padding:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-weight:700}
+.score b{display:block;font-size:30px}
+.hide{filter:blur(14px);user-select:none}
+.mine{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:5;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:6px 10px;font-weight:700;font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:2px 6px;background:var(--line);margin-left:6px}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🗡️ El traidor</h1>
+  <p class="sub">De 4 a 12 jugadores, cada uno con su móvil. Unos pocos son traidores y se conocen entre ellos; el resto no sabe quién es quién.</p>
+  <div class="card"><b>Cómo se juega</b><p class="sub" style="margin:6px 0 0">Cada ronda un capitán elige un equipo para una misión. Los del equipo eligen en secreto cumplirla o sabotearla: con un solo sabotaje, la misión fracasa. Después todos votan a quién expulsar. Misión cumplida o traidor expulsado: punto para los leales. Misión saboteada o leal expulsado: punto para los traidores. Gana quien llegue antes a 3.</p></div>
+  <div class="lbl">Unirme a una sala</div>
+  <div class="row"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Así te verán los demás.</p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre">
+  <div class="dock">
+    <button class="btn" id="nameOk">Entrar</button>
+    <button class="btn sec" id="nameCancel">Cancelar</button>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <p class="sub" style="text-align:center;margin-bottom:0">Código de la sala</p>
+  <div class="code" id="code">····</div>
+  <p class="sub" style="text-align:center">Entrad desde Cartos → «Unirme a una sala» <span id="status"></span></p>
+  <div class="lbl">Jugadores (<span id="lCount">0</span>)</div>
+  <div class="list" id="lPlayers"></div>
+  <div class="dock" id="lDock"></div>
+</section>
+
+<section class="screen" id="play">
+  <button class="mine" id="mineBtn">🂠 Mi bando</button>
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="pBody" style="display:flex;flex-direction:column;flex:1"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const WIN = 3, ROUNDS = 5;
+let room = null, S = null, ME = {}, secret = null, showRole = false, sel = [];
+const nameOf = id => (S && S.names && S.names[id]) || (room && room.players.find(p => p.id === id) || {}).name || '¿?';
+const inGame = () => S.order.filter(id => !S.out[id]);
+const captain = () => inGame()[S.round % inGame().length];
+const teamSize = () => Math.min(inGame().length - 1, (S.order.length >= 8 ? 3 : 2) + (S.round >= 2 ? 1 : 0));
+const traitors = n => n <= 4 ? 1 : n <= 7 ? 2 : 3;
+
+// ---------- Sala ----------
+function askName(then) {
+  C.$('#nameIn').value = C.myName();
+  C.$('#nameOk').onclick = () => {
+    const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+    C.setMyName(n); then(n);
+  };
+  C.show('name'); setTimeout(() => C.$('#nameIn').focus(), 50);
+}
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+C.$('#nameCancel').onclick = () => { history.replaceState(null, '', location.pathname); C.show('menu'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+function enter(code) {
+  const go = n => {
+    secret = C.get('traidor.secret.' + code, null);
+    room = Room.join(code, n, {
+      onPlayers() { if (room.isHost) hostSync(); render(); },
+      onState(s) {
+        if (s && s.game && s.game !== 'traidor') { location.href = `../${s.game}/?sala=${room.code}`; return; }
+        S = s; if (room.isHost) hostSync(); render();
+      },
+      onMsg(d, from) { if (d.t === 'priv') { ME = d; render(); } else if (room.isHost) hostMsg(d, from); },
+      onStatus(s) { C.$('#status').textContent = s === 'open' ? '' : '· Reconectando…'; if (s === 'open') room.send({ t: 'hi' }); },
+    });
+    history.replaceState(null, '', `?sala=${code}`);
+    C.$('#code').textContent = code; S = null; ME = {}; render();
+  };
+  C.myName() ? go(C.myName()) : askName(go);
+}
+C.$('#hostBtn').onclick = () => enter(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('El código tiene 4 letras'); enter(c); };
+C.$$('[data-quit]').forEach(b => b.onclick = e => {
+  e.preventDefault(); if (!confirm('¿Salir de la sala?')) return;
+  C.clearGame(); room && room.leave(); room = null;
+  history.replaceState(null, '', location.pathname); C.show('menu');
+});
+C.$('#mineBtn').onclick = () => { showRole = !showRole; render(); };
+
+// ---------- Host: el state es público; los bandos viven en `secret` (solo en este móvil) ----------
+function pub(patch) { S = { ...S, ...patch }; room.setState(S); render(); }
+function keep() { C.set('traidor.secret.' + room.code, secret); }
+function hostSync() {
+  if (!S) return pub({ game: 'traidor', phase: 'lobby', names: {}, order: [], out: {}, score: { l: 0, t: 0 }, round: 0 }), hostSync();
+  if (S.phase !== 'lobby' && !secret) return;
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  if (JSON.stringify(names) !== JSON.stringify(S.names)) pub({ names });
+  if (secret) room.players.filter(p => p.online).forEach(p => sendPriv(p.id));
+}
+function priv(id) {
+  const role = secret.roles[id];
+  return { t: 'priv', role, mates: role === 't' ? S.order.filter(x => x !== id && secret.roles[x] === 't') : [] };
+}
+function sendPriv(id) { if (!S.order.includes(id)) return; const p = priv(id); if (id === room.me) { ME = p; render(); } else room.send(p, id); }
+// Las acciones del propio host pasan por el mismo camino que las de los invitados
+function act(d) { room.isHost ? hostMsg(d, room.me) : room.send(d); }
+
+function start() {
+  const ids = C.shuffle(room.players.filter(p => p.online).map(p => p.id));
+  if (ids.length < 4) return C.toast('Hacen falta 4 jugadores');
+  const bad = C.shuffle(ids.slice()).slice(0, traitors(ids.length));
+  secret = { roles: Object.fromEntries(ids.map(id => [id, bad.includes(id) ? 't' : 'l'])), plays: {}, votes: {} };
+  keep();
+  pub({ phase: 'team', order: ids, out: {}, score: { l: 0, t: 0 }, round: 0, team: [], done: [], voted: [], log: [], roles: null, winner: null });
+  ids.forEach(sendPriv);
+}
+function newGame() { secret = null; keep(); ME = {}; pub({ phase: 'lobby', order: [], roles: null, winner: null }); room.players.forEach(p => p.id !== room.me && room.send({ t: 'priv' }, p.id)); }
+function point(side, text) {
+  const score = { ...S.score, [side]: S.score[side] + 1 };
+  return { score, log: [...S.log, { side, text }] };
+}
+function finishIfOver(patch) {
+  const sc = patch.score || S.score;
+  const over = sc.l >= WIN || sc.t >= WIN || S.round + 1 >= ROUNDS;
+  if (over) Object.assign(patch, { phase: 'end', winner: sc.l > sc.t ? 'l' : 't', roles: secret.roles });
+  pub(patch);
+}
+
+function hostMsg(d, from) {
+  if (d.t === 'hi') return sendPriv(from);
+  if (d.t === 'new') return newGame();
+  if (!secret || !S) return;
+  if (d.t === 'team' && S.phase === 'team' && from === captain() && d.ids.length === teamSize() && d.ids.every(id => inGame().includes(id))) {
+    secret.plays = {}; keep();
+    return pub({ phase: 'mission', team: d.ids, done: [] });
+  }
+  if (d.t === 'play' && S.phase === 'mission' && S.team.includes(from) && !(from in secret.plays)) {
+    secret.plays[from] = secret.roles[from] === 't' && !!d.sab; keep();
+    const done = [...S.done, from];
+    if (done.length < S.team.length) return pub({ done });
+    const sabs = Object.values(secret.plays).filter(Boolean).length;
+    return finishIfOver({ done, sabs, phase: 'result', ...point(sabs ? 't' : 'l', sabs ? `Misión ${S.round + 1} saboteada` : `Misión ${S.round + 1} cumplida`) });
+  }
+  if (d.t === 'next' && S.phase === 'result' && from === room.me) { secret.votes = {}; keep(); return pub({ phase: 'vote', voted: [] }); }
+  if (d.t === 'vote' && S.phase === 'vote' && inGame().includes(from) && !(from in secret.votes)) {
+    secret.votes[from] = d.target || ''; keep();
+    const voted = [...S.voted, from];
+    if (voted.length < inGame().length) return pub({ voted });
+    const tally = {}; Object.values(secret.votes).forEach(v => v && (tally[v] = (tally[v] || 0) + 1));
+    const top = Object.entries(tally).sort((a, b) => b[1] - a[1])[0];
+    const exp = top && top[1] > inGame().length / 2 ? top[0] : null;
+    const patch = { voted, phase: 'voteres', expelled: exp, expRole: exp ? secret.roles[exp] : null, tally };
+    if (exp) Object.assign(patch, { out: { ...S.out, [exp]: true } }, point(secret.roles[exp] === 't' ? 'l' : 't', `${nameOf(exp)} expulsado`));
+    return finishIfOver(patch);
+  }
+  if (d.t === 'round' && S.phase === 'voteres' && from === room.me) {
+    const left = inGame().filter(id => secret.roles[id] === 't').length;
+    if (!left) return pub({ phase: 'end', winner: 'l', roles: secret.roles });
+    return pub({ phase: 'team', round: S.round + 1, team: [], done: [], voted: [], sabs: 0, expelled: null });
+  }
+}
+
+// ---------- Pantallas ----------
+const side = r => r === 't' ? '🗡️ Traidores' : '🛡️ Leales';
+const list = (ids, attr, mark) => `<div class="list">${ids.map(id => `<button class="pl ${mark && mark(id) ? 'sel' : ''}" ${attr}="${id}">${C.avatar(nameOf(id), 26)} ${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''}<small>${mark && mark(id) || ''}</small></button>`).join('')}</div>`;
+const scoreBox = () => `<div class="score"><div>🛡️ Leales<b>${S.score.l}</b></div><div>Ronda ${Math.min(S.round + 1, ROUNDS)}/${ROUNDS}</div><div>🗡️ Traidores<b>${S.score.t}</b></div></div>`;
+
+function roleCard() {
+  if (!ME.role) return `<div class="card"><p class="sub" style="margin:0">Esperando tu bando…</p></div>`;
+  const mates = ME.mates.length ? `<p class="sub">Tus cómplices: <b>${ME.mates.map(id => C.esc(nameOf(id))).join(', ')}</b></p>` : '';
+  return `<div class="card" style="text-align:center"><div class="emo">${ME.role === 't' ? '🗡️' : '🛡️'}</div><div class="big">${ME.role === 't' ? 'Eres traidor' : 'Eres leal'}</div>${ME.role === 't' ? mates + '<p class="sub">Sabotea misiones sin que te pillen.</p>' : '<p class="sub">Cumple las misiones y descubre a los traidores.</p>'}</div>`;
+}
+
+let statsDone = null;
+function endStats() {
+  const key = S.order.join() + S.score.l + S.score.t;
+  if (statsDone === key) return; statsDone = key;
+  C.stat('traidor', 'partidas');
+  if (ME.role === 't') { C.stat('traidor', 'vecesTraidor'); C.statPlayer('traidor', C.myName(), 'traidor'); }
+  if (ME.role === S.winner) C.statPlayer('traidor', C.myName(), 'gana');
+  if (room.isHost) S.order.forEach(id => S.roles[id] === 't' && S.out[id] && C.statPlayer('traidor', nameOf(id), 'pillado'));
+}
+function render() {
+  if (!room) return;
+  if (!S || S.phase === 'lobby' || !S.order.includes(room.me)) return lobby();
+  C.show('play');
+  C.saveGame({ sala: room.code });
+  if (S.phase === 'end') endStats();
+  const me = room.me, host = room.isHost, out = S.out[me];
+  C.$('#mineBtn').hidden = S.phase === 'end';
+  let h = showRole ? roleCard() : '';
+  if (host && !secret) h = `<div class="emo">🕯️</div><div class="big">El anfitrión se ha ido</div><p class="sub">Los bandos estaban en su móvil. Empezad otra partida.</p><div class="dock"><button class="btn" data-new>Nueva partida</button></div>`;
+  else if (S.phase === 'team') {
+    const cap = captain();
+    h += scoreBox() + `<div class="lbl">Capitán: ${C.esc(nameOf(cap))}${cap === me ? ' (tú)' : ''}</div>`;
+    if (cap === me) {
+      sel = sel.filter(id => inGame().includes(id));
+      h += `<p class="sub">Elige ${teamSize()} jugadores para la misión (puedes incluirte).</p>${list(inGame(), 'data-pick', id => sel.includes(id) ? '✓' : '')}<div class="dock"><button class="btn" data-team ${sel.length === teamSize() ? '' : 'disabled'}>Enviar equipo (${sel.length}/${teamSize()})</button></div>`;
+    } else h += `<div class="emo">🧭</div><p class="sub" style="text-align:center">El capitán está eligiendo un equipo de ${teamSize()}. Debatid a quién mandar.</p>`;
+  } else if (S.phase === 'mission') {
+    h += scoreBox() + `<div class="lbl">Equipo de la misión</div>${list(S.team, 'data-x', id => S.done.includes(id) ? 'listo' : '…')}`;
+    if (S.team.includes(me) && !S.done.includes(me)) {
+      h += `<p class="sub">Elige en secreto. Tapa la pantalla.</p><div class="dock"><button class="btn" data-play="0">✅ Cumplir</button>${ME.role === 't' ? '<button class="btn sec" data-play="1">💣 Sabotear</button>' : ''}</div>`;
+    } else h += `<p class="sub" style="text-align:center">Esperando al equipo (${S.done.length}/${S.team.length})…</p>`;
+  } else if (S.phase === 'result') {
+    h += scoreBox() + `<div class="emo">${S.sabs ? '💥' : '🏁'}</div><div class="big">${S.sabs ? `¡Saboteada! (${S.sabs} sabotaje${S.sabs > 1 ? 's' : ''})` : '¡Misión cumplida!'}</div><p class="sub" style="text-align:center">Equipo: ${S.team.map(id => C.esc(nameOf(id))).join(', ')}</p>`;
+    h += host ? `<div class="dock"><button class="btn" data-next>Pasar a la votación</button></div>` : `<p class="sub" style="text-align:center">Discutid. El anfitrión abrirá la votación.</p>`;
+  } else if (S.phase === 'vote') {
+    h += scoreBox();
+    if (out) h += `<p class="sub" style="text-align:center">Estás expulsado: solo miras.</p>`;
+    else if (S.voted.includes(me)) h += `<div class="emo">🗳️</div><p class="sub" style="text-align:center">Voto enviado. Esperando (${S.voted.length}/${inGame().length})…</p>`;
+    else h += `<div class="lbl">¿A quién expulsáis?</div><p class="sub">Hace falta más de la mitad de los votos.</p>${list(inGame().filter(id => id !== me), 'data-vote')}<div class="dock"><button class="btn sec" data-vote="">Nadie</button></div>`;
+  } else if (S.phase === 'voteres') {
+    h += scoreBox() + (S.expelled ? `<div class="emo">${S.expRole === 't' ? '🗡️' : '😇'}</div><div class="big">${C.esc(nameOf(S.expelled))} era ${S.expRole === 't' ? 'traidor' : 'leal'}</div>` : `<div class="emo">🤷</div><div class="big">Nadie expulsado</div>`);
+    h += `<p class="sub" style="text-align:center">${Object.entries(S.tally || {}).map(([id, n]) => `${C.esc(nameOf(id))}: ${n}`).join(' · ') || 'Sin votos'}</p>`;
+    h += host ? `<div class="dock"><button class="btn" data-round>Siguiente ronda</button></div>` : '';
+  } else if (S.phase === 'end') {
+    const won = ME.role === S.winner;
+    h = `<div class="emo">${S.winner === 't' ? '🗡️' : '🛡️'}</div><div class="big">Ganan los ${S.winner === 't' ? 'traidores' : 'leales'}</div><p class="sub" style="text-align:center">${won ? '¡Has ganado!' : 'Has perdido.'} ${S.score.l} – ${S.score.t}</p>`;
+    h += `<div class="lbl">Bandos</div>${list(S.order, 'data-x', id => side(S.roles[id]))}`;
+    h += `<div class="dock">${host ? '<button class="btn" data-new>Nueva partida</button>' : ''}</div>`;
+  }
+  C.$('#pBody').innerHTML = h;
+  if (S.phase === 'end') C.shareButton?.('#pBody .dock', () => ({ game: 'traidor', subtitle: `${S.winner === 't' ? '🗡️' : '🛡️'} Ganan los ${S.winner === 't' ? 'traidores' : 'leales'}`, highlight: '',
+    rows: S.order.slice().sort((a, b) => (S.roles[b] === S.winner) - (S.roles[a] === S.winner)).map(id => ({ name: nameOf(id), value: (S.roles[id] === S.winner ? '🏆 ' : '') + (S.roles[id] === 't' ? '🗡️ Traidor' : '🛡️ Leal') })) }));
+  C.$$('#pBody [data-pick]').forEach(b => b.onclick = () => { const id = b.dataset.pick; sel = sel.includes(id) ? sel.filter(x => x !== id) : sel.length < teamSize() ? [...sel, id] : sel; render(); });
+  C.$$('#pBody [data-team]').forEach(b => b.onclick = () => { act({ t: 'team', ids: sel }); sel = []; });
+  C.$$('#pBody [data-play]').forEach(b => b.onclick = () => { C.vibrate(30); act({ t: 'play', sab: b.dataset.play === '1' }); });
+  C.$$('#pBody [data-vote]').forEach(b => b.onclick = () => act({ t: 'vote', target: b.dataset.vote }));
+  C.$$('#pBody [data-next]').forEach(b => b.onclick = () => act({ t: 'next' }));
+  C.$$('#pBody [data-round]').forEach(b => b.onclick = () => act({ t: 'round' }));
+  C.$$('#pBody [data-new]').forEach(b => b.onclick = () => act({ t: 'new' }));
+}
+
+function lobby() {
+  C.show('lobby');
+  const ps = room.players, on = ps.filter(p => p.online);
+  C.$('#lCount').textContent = on.length;
+  C.$('#lPlayers').innerHTML = ps.map(p => `<div class="pl ${p.online ? '' : 'off'}"><span class="dot"></span>${C.avatar(p.name, 26)} ${C.esc(p.name)}${p.id === room.me ? ' (tú)' : ''}${p.id === room.host ? '<span class="tag">anfitrión</span>' : ''}</div>`).join('');
+  const late = S && S.phase !== 'lobby' ? '<p class="sub" style="text-align:center">Hay una partida en curso; entrarás en la siguiente.</p>' : '';
+  C.$('#lDock').innerHTML = room.isHost && (!S || S.phase === 'lobby')
+    ? `<p class="sub" style="text-align:center">${on.length < 4 ? 'Mínimo 4 jugadores' : `${traitors(on.length)} traidor${traitors(on.length) > 1 ? 'es' : ''} entre ${on.length}`}</p><button class="btn" id="startBtn" ${on.length < 4 ? 'disabled' : ''}>Repartir bandos</button>`
+    : late || '<p class="sub" style="text-align:center">Esperando a que el anfitrión empiece…</p>';
+  const sb = C.$('#startBtn'); if (sb) sb.onclick = start;
+}
+
+const q = new URLSearchParams(location.search).get('sala');
+if (q) enter(q);
+else C.ready.then(() => C.resumePrompt({ onResume: s => s.sala && enter(s.sala), onNew: () => {} }));
+</script>
+</body>
+</html>

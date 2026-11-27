@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#6A1B9A">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Subasta</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#6A1B9A}
+@media (prefers-color-scheme:dark){:root{--primary:#CE93D8}}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:8px}
+.prow span{flex:1;font-size:17px}
+.prow button{border:0;background:none;color:var(--muted);font-size:20px;padding:4px 8px}
+.add{display:flex;gap:8px}.add .btn{width:auto;height:50px}
+.cat{color:var(--primary);font-weight:800;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+.reto{font-size:min(7.5vw,32px);font-weight:900;line-height:1.15;margin:6px 0 14px}
+.bid{text-align:center;margin:6px 0}
+.bid .n{font-size:min(28vw,120px);font-weight:900;color:var(--primary);line-height:1}
+.bid .who{color:var(--muted);font-size:16px;min-height:22px}
+.pm{display:flex;gap:10px;align-items:center;justify-content:center;margin:8px 0}
+.pm button{width:64px;height:64px;border-radius:50%;border:2px solid var(--primary);background:var(--card);color:var(--primary);font-size:32px;font-weight:900}
+.pm .v{font-size:40px;font-weight:900;min-width:80px;text-align:center}
+.turn{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.turn button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:999px;padding:8px 14px;font-size:15px}
+.turn button.sel{border-color:var(--primary);background:color-mix(in srgb,var(--primary) 20%,var(--card));font-weight:800}
+.turn button small{color:var(--muted)}
+.hint{color:var(--muted);font-size:14px;text-align:center}
+#count{align-items:center;text-align:center}
+.clock{font-size:56px;font-weight:900;font-variant-numeric:tabular-nums}
+.clock.low{color:#e53935}
+.bar{width:100%;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);transition:width .25s linear}
+.plus{width:min(62vw,260px);height:min(62vw,260px);border-radius:50%;border:0;background:var(--primary);color:#fff;font-size:min(16vw,72px);font-weight:900;margin:16px auto;box-shadow:0 8px 24px color-mix(in srgb,var(--primary) 40%,transparent)}
+.plus:active{transform:scale(.95)}
+.got{font-size:22px;font-weight:800}
+#count.lm .plus{width:120px;height:120px;font-size:40px;margin:10px auto;display:none}
+.marks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-bottom:12px}
+.marks button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:10px;padding:8px 10px;font-size:15px}
+.marks button.on{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:800}
+.sol span.ok{background:color-mix(in srgb,var(--primary) 25%,var(--card));border-color:var(--primary);font-weight:700}
+.big{font-size:90px;line-height:1;margin-top:10px}
+.sol{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.sol span{padding:5px 10px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:14px}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow span{flex:1}.srow.top{border-color:var(--primary)}
+.delta{color:var(--primary);font-weight:800}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🔨 Subasta</h1>
+  <p class="sub">Sale un reto. Pujad cuántas respuestas sois capaces de decir hasta que alguien grite «¡Demuéstralo!». Luego, a contrarreloj.</p>
+  <div class="lbl">Jugadores o equipos</div>
+  <div id="plist"></div>
+  <div class="lbl">Tiempo por respuesta</div>
+  <div class="chips" id="secs"></div>
+  <div class="lbl">Rondas</div>
+  <div class="chips" id="rounds"></div>
+  <div class="lbl">Categorías</div>
+  <div class="chips" id="cats"></div>
+  <div class="dock"><button class="btn" id="go">Empezar partida</button></div>
+</section>
+
+<section id="bidding" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="cat" id="bcat"></div>
+  <div class="reto" id="breto"></div>
+  <div class="bid"><div class="n" id="bn">–</div><div class="who" id="bwho">Nadie ha pujado aún</div></div>
+  <div class="hint">Puja de:</div>
+  <div class="turn" id="bturn"></div>
+  <div class="pm"><button id="minus">−</button><div class="v" id="bv">1</div><button id="plus">+</button></div>
+  <div class="dock">
+    <button class="btn" id="raise">Pujar</button>
+    <button class="btn sec" id="prove">¡Demuéstralo!</button>
+  </div>
+</section>
+
+<section id="ready" class="screen" style="text-align:center;align-items:center;justify-content:center">
+  <div class="cat" id="rcat"></div>
+  <div class="reto" id="rreto"></div>
+  <p class="sub" id="rtxt"></p>
+  <div class="dock"><button class="btn" id="start">¡Ya!</button></div>
+</section>
+
+<section id="count" class="screen">
+  <div class="cat" id="ccat"></div>
+  <div style="font-weight:800;font-size:18px" id="creto"></div>
+  <div class="clock" id="clock">0</div>
+  <div class="bar"><i id="cbar"></i></div>
+  <button class="plus" id="hit">+1</button>
+  <div class="got" id="got">0 / 0</div>
+  <div id="listmode" hidden style="width:100%">
+    <form id="ansf" class="add" style="margin:10px 0"><input class="field" id="ans" list="ansl" placeholder="Escribe una respuesta…" autocomplete="off"><button class="btn">✓</button></form>
+    <datalist id="ansl"></datalist>
+    <p class="hint">O toca las que vaya diciendo:</p>
+    <div class="marks" id="marks"></div>
+  </div>
+  <div class="dock">
+    <button class="btn sec" id="undo">−1 (me he pasado)</button>
+    <button class="btn sec" id="stop">Se rinde</button>
+  </div>
+</section>
+
+<section id="result" class="screen" style="text-align:center">
+  <div class="big" id="remoji"></div>
+  <h1 id="rtitle"></h1>
+  <p class="sub" id="rsub"></p>
+  <div id="solbox" style="text-align:left"></div>
+  <div class="score" id="rscore"></div>
+  <div class="dock"><button class="btn" id="next">Siguiente reto</button></div>
+</section>
+
+<section id="end" class="screen" style="text-align:center">
+  <div class="big">🏆</div>
+  <h1 id="ewin"></h1>
+  <div class="score" id="escore"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const SECS = { 3: '3 s', 5: '5 s', 8: '8 s', 0: 'Sin reloj' };
+const ROUNDS = { 5: 5, 10: 10, 15: 15, 20: 20 };
+let cfg = Object.assign({ secs: '5', rounds: '10', cats: null }, C.get('subasta.cfg', {}));
+let players = C.players().slice(), CATS = {}, RETOS = [], deck = [], used = new Set(C.get('subasta.used', []));
+let F = null, game = null, cur = null, bid = 0, leader = -1, turn = 0, val = 1, hits = 0, timer = null, tEnd = 0, tTotal = 0;
+
+function save() { C.set('subasta.cfg', cfg); }
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${cfg[key] === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = b.dataset.k; save(); setup(); };
+}
+function setup() {
+  chips(C.$('#secs'), SECS, 'secs');
+  chips(C.$('#rounds'), ROUNDS, 'rounds');
+  const sel = cfg.cats || Object.keys(CATS);
+  C.$('#cats').innerHTML = Object.keys(CATS).map(k => `<button class="chip${sel.includes(k) ? ' sel' : ''}" data-k="${k}">${CATS[k]}</button>`).join('');
+  C.$('#go').disabled = players.length < 2 || !sel.length;
+  C.show('setup');
+}
+C.$('#cats').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  let sel = (cfg.cats || Object.keys(CATS)).slice(), k = b.dataset.k;
+  sel = sel.includes(k) ? sel.filter(x => x !== k) : sel.concat(k);
+  cfg.cats = sel; save(); setup();
+};
+const av = n => C.avatar ? C.avatar(n, 24) + ' ' : '';
+
+function buildDeck() {
+  const sel = cfg.cats || Object.keys(CATS);
+  let pool = RETOS.filter(r => sel.includes(r.c));
+  let fresh = pool.filter(r => !used.has(r.t));
+  if (fresh.length < +cfg.rounds) { pool.forEach(r => used.delete(r.t)); fresh = pool; }
+  deck = C.shuffle(fresh.slice());
+}
+C.$('#go').onclick = () => {
+  buildDeck();
+  game = { round: 0, score: players.map(() => 0), first: 0 };
+  C.clearGame(); nextRound();
+};
+function nextRound() {
+  if (game.round >= +cfg.rounds || !deck.length) return endGame();
+  cur = deck.pop(); used.add(cur.t); C.set('subasta.used', [...used]);
+  game.round++;
+  bid = 0; leader = -1; turn = game.first; val = 1;
+  game.first = (game.first + 1) % players.length;
+  C.stat('subasta', 'rondas'); C.saveGame({ game, players, deck, cur });
+  C.$('#bcat').textContent = `Ronda ${game.round}/${cfg.rounds} · ${CATS[cur.c]}`;
+  C.$('#breto').textContent = cur.t;
+  renderBid();
+  C.show('bidding');
+}
+function renderBid() {
+  C.$('#bn').textContent = bid || '–';
+  C.$('#bwho').textContent = leader < 0 ? 'Nadie ha pujado aún' : `Puja más alta: ${players[leader]}`;
+  C.$('#bturn').innerHTML = players.map((p, i) => `<button class="${i === turn ? 'sel' : ''}" data-i="${i}">${av(p)}${C.esc(p)}${i === leader ? ' <small>👑</small>' : ''}</button>`).join('');
+  C.$('#bv').textContent = val;
+  C.$('#raise').textContent = `${players[turn]} puja ${val}`;
+  C.$('#prove').disabled = leader < 0 || turn === leader;
+  C.$('#prove').textContent = leader < 0 ? '¡Demuéstralo!' : `¡Demuéstralo, ${players[leader]}!`;
+}
+C.$('#bturn').onclick = e => { const b = e.target.closest('button'); if (!b) return; turn = +b.dataset.i; renderBid(); };
+C.$('#plus').onclick = () => { val++; renderBid(); };
+C.$('#minus').onclick = () => { if (val > bid + 1) val--; renderBid(); };
+C.$('#raise').onclick = () => {
+  bid = val; leader = turn; val = bid + 1; C.vibrate(20);
+  do turn = (turn + 1) % players.length; while (turn === leader && players.length > 1);
+  renderBid();
+};
+C.$('#prove').onclick = () => {
+  if (leader < 0) return;
+  C.$('#rcat').textContent = CATS[cur.c];
+  C.$('#rreto').textContent = cur.t;
+  tTotal = +cfg.secs ? Math.max(15, bid * +cfg.secs) : 0;
+  C.$('#rtxt').innerHTML = `<b>${C.esc(players[leader])}</b> tiene que decir <b>${bid}</b>${tTotal ? ` en <b>${tTotal} segundos</b>` : ''}. El resto cuenta los aciertos con el botón +1.`;
+  C.show('ready');
+};
+C.$('#start').onclick = () => {
+  hits = 0; marked = new Set();
+  const lm = !!cur.l;
+  C.$('#count').classList.toggle('lm', lm);
+  C.$('#listmode').hidden = !lm;
+  C.$('#undo').hidden = lm;
+  if (lm) {
+    const sorted = cur.l.slice().sort((a, b) => a.localeCompare(b, 'es'));
+    C.$('#ansl').innerHTML = sorted.map(x => `<option value="${C.esc(x)}">`).join('');
+    C.$('#marks').innerHTML = sorted.map(x => `<button data-v="${C.esc(x)}">${C.esc(x)}</button>`).join('');
+    C.$('#ans').value = '';
+  }
+  C.$('#ccat').textContent = players[leader];
+  C.$('#creto').textContent = cur.t;
+  updCount();
+  C.show('count');
+  clearInterval(timer);
+  if (tTotal) { tEnd = Date.now() + tTotal * 1000; tick(); timer = setInterval(tick, 250); }
+  else { C.$('#clock').textContent = '∞'; C.$('#clock').classList.remove('low'); C.$('#cbar').style.width = '100%'; }
+};
+let lastS = -1;
+function tick() {
+  const ms = Math.max(0, tEnd - Date.now()), s = Math.ceil(ms / 1000);
+  C.$('#clock').textContent = s;
+  C.$('#clock').classList.toggle('low', s <= 5);
+  C.$('#cbar').style.width = (ms / (tTotal * 10)) + '%';
+  if (s !== lastS && s <= 5 && s > 0) C.beep && C.beep();
+  lastS = s;
+  if (!ms) finish(false);
+}
+function updCount() { C.$('#got').textContent = `${hits} / ${bid}`; }
+C.$('#hit').onclick = () => { hits++; C.vibrate(15); updCount(); if (hits >= bid) finish(true); };
+C.$('#undo').onclick = () => { if (hits > 0) hits--; updCount(); };
+let marked = new Set();
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ+−-]+/g, ' ').trim();
+function toggleMark(v, on) {
+  if (!timer && tTotal) return;
+  if (on === undefined) on = !marked.has(v);
+  on ? marked.add(v) : marked.delete(v);
+  C.$$('#marks button').forEach(b => b.classList.toggle('on', marked.has(b.dataset.v)));
+  hits = marked.size; C.vibrate(15); updCount();
+  if (hits >= bid) finish(true);
+}
+C.$('#marks').onclick = e => { const b = e.target.closest('button'); if (b) toggleMark(b.dataset.v); };
+C.$('#ansf').onsubmit = e => {
+  e.preventDefault();
+  const q = norm(C.$('#ans').value); if (!q) return;
+  const v = cur.l.find(x => norm(x) === q) || cur.l.find(x => norm(x).split(' ').includes(q) && q.length > 2);
+  if (!v) return C.toast('No está en la lista');
+  if (marked.has(v)) return C.toast('Ya la ha dicho');
+  C.$('#ans').value = '';
+  toggleMark(v, true);
+};
+C.$('#stop').onclick = () => finish(false);
+
+function finish(ok) {
+  clearInterval(timer); timer = null;
+  C.vibrate(ok ? [60, 40, 60] : 300);
+  const others = players.map((_, i) => i).filter(i => i !== leader);
+  const delta = players.map(() => 0);
+  if (ok) delta[leader] = bid;
+  else { const share = Math.ceil(bid / others.length); others.forEach(i => delta[i] = share); }
+  delta.forEach((d, i) => game.score[i] += d);
+  C.$('#remoji').textContent = ok ? '🎉' : '💸';
+  C.$('#rtitle').textContent = ok ? `¡${players[leader]} lo ha demostrado!` : `${players[leader]} no llega`;
+  C.$('#rsub').textContent = ok ? `${bid} de ${bid}. Se lleva ${bid} puntos.` : `${hits} de ${bid}. Los demás se reparten los puntos.`;
+  C.$('#solbox').innerHTML = cur.l ? `<div class="lbl">Solución (${cur.l.length})</div><div class="sol">${cur.l.map(x => `<span${marked.has(x) ? ' class="ok"' : ''}>${C.esc(x)}</span>`).join('')}</div>` : '';
+  C.$('#rscore').innerHTML = scoreRows(delta);
+  C.$('#next').textContent = game.round >= +cfg.rounds ? 'Ver ganador' : 'Siguiente reto';
+  C.show('result');
+}
+function scoreRows(delta) {
+  const max = Math.max(...game.score);
+  return players.map((p, i) => [p, game.score[i], delta ? delta[i] : 0])
+    .sort((a, b) => b[1] - a[1])
+    .map(([p, s, d]) => `<div class="srow${s === max && s > 0 ? ' top' : ''}"><span>${av(p)}${C.esc(p)}</span>${d ? `<span class="delta" style="flex:0">+${d}</span>` : ''}<b>${s}</b></div>`).join('');
+}
+C.$('#next').onclick = nextRound;
+function endGame() {
+  const max = Math.max(...game.score), w = players.filter((_, i) => game.score[i] === max);
+  C.clearGame(); C.stat('subasta', 'partidas');
+  if (F) return C.fiesta.roundDone(Object.fromEntries(players.map((p, i) => [p, game.score[i]])));
+  if (max > 0) w.forEach(n => C.statPlayer('subasta', n, 'gana'));
+  C.$('#ewin').textContent = w.length > 1 ? `Empate: ${w.join(' y ')}` : `¡Gana ${w[0]}!`;
+  C.$('#escore').innerHTML = scoreRows();
+  C.shareButton?.('#end .dock', () => ({ game: 'subasta', rows: players.map((name, i) => ({ name, value: game.score[i], label: 'pts' })).sort((a, b) => b.value - a.value) }));
+  C.show('end');
+}
+C.$('#again').onclick = setup;
+
+Promise.all([C.json('retos.json'), C.ready]).then(([d]) => {
+  CATS = d.cats; RETOS = d.retos;
+  C.playerPicker(C.$('#plist'), { min: 2, onChange: a => { players = a; setup(); } });
+  players = C.players(); setup();
+  if ((F = C.fiesta.active() && C.fiesta.config('subasta'))) { players = F.players; cfg.rounds = String(F.preguntas); return C.$('#go').onclick(); }
+  C.resumePrompt({
+    onResume: s => {
+      ({ game, players, deck } = s); deck.push(s.cur);
+      game.round--; game.first = (game.first - 1 + players.length) % players.length; nextRound();
+    },
+    onNew() {},
+  });
+});
+</script>
+</body>
+</html>

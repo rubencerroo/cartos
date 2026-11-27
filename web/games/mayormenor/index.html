@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#00897B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Mayor o menor</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00796B}
+@media (prefers-color-scheme:dark){:root{--primary:#4DB6AC}}
+:root[data-theme=light]{--primary:#00796B}:root[data-theme=dark]{--primary:#4DB6AC}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+#aviso{align-items:center;justify-content:center;text-align:center}
+#aviso .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.top{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:4px 0 8px}
+.top .left{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px}
+#play>*{flex:none}
+#play,#setup{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.table{position:relative;display:flex;justify-content:center;align-items:center;margin:4px 0 10px;perspective:900px}
+.deck{position:absolute;right:calc(50% + 87px);width:min(70px,calc(50vw - 103px));min-width:44px;height:100px;border-radius:10px;flex:none;background:repeating-linear-gradient(45deg,var(--primary) 0 8px,color-mix(in srgb,var(--primary) 70%,#000) 8px 16px);color:#fff;font-weight:900;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 0 color-mix(in srgb,var(--primary) 50%,#000)}
+.mm-card{width:150px;height:212px;border-radius:16px;background:#fff;color:#222;border:1px solid #ccc;display:flex;flex-direction:column;justify-content:space-between;padding:10px 12px;font-weight:900;font-size:26px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.mm-card.red{color:#C62828}
+.mm-card .c{font-size:76px;text-align:center;line-height:1}
+.mm-card .b{transform:rotate(180deg)}
+.mm-card.flip{animation:mm-flip .5s ease-out}
+@keyframes mm-flip{0%{transform:rotateY(180deg) scale(.9);opacity:.3}100%{transform:none;opacity:1}}
+.mm-streak{text-align:center;font-size:20px;font-weight:900;margin:2px 0 8px}
+.mm-streak small{display:block;font-size:13px;color:var(--muted);font-weight:600}
+.mm-msg{background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:10px 14px;text-align:center;font-size:17px;min-height:24px}
+.mm-msg.bad{border-color:#E53935}
+.mm-msg .reto{display:block;margin-top:6px;font-weight:700}
+.mm-g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.mm-g .btn{height:68px;flex-direction:column;display:flex;align-items:center;justify-content:center;line-height:1.1;font-size:17px}
+.mm-g .btn small{font-size:12px;font-weight:600;opacity:.85}
+.mm-g .btn:disabled{opacity:.4}
+.score{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow.cur{border-color:var(--primary)}
+.srow span{flex:1}.srow b{min-width:28px;text-align:center}
+.srow i{font-style:normal;color:var(--muted);font-size:14px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+#fin{text-align:center}
+#fin .big{font-size:90px;line-height:1}
+#fin .score{text-align:left}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Los tragos por fallo tienen <b>tope</b>: nunca más de lo que elijáis.</li>
+    <li>Se puede jugar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🃏 Mayor o menor</h1>
+  <p class="sub">¿La siguiente carta será mayor, menor o igual? Cada acierto alarga tu racha. Plántate a tiempo: si fallas, bebes tantos tragos como cartas lleves.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">Máximo de tragos por fallo</div>
+  <div class="chips" id="caps"></div>
+  <div class="lbl">Ayuda</div>
+  <div class="chips" id="probs"></div>
+  <div class="dock"><button class="btn" id="go">Empezar partida</button></div>
+</section>
+
+<section id="play" class="screen">
+  <a class="home" href="#" id="quit">‹ Terminar</a>
+  <div class="top"><span id="who"></span><span class="left" id="left"></span></div>
+  <div class="table">
+    <div class="deck" id="deck"></div>
+    <div class="mm-card" id="card"></div>
+  </div>
+  <div class="mm-streak" id="streak"></div>
+  <div class="mm-msg" id="msg"></div>
+  <div class="mm-g">
+    <button class="btn" id="gMenor">⬇️ Menor<small></small></button>
+    <button class="btn sec" id="gIgual">🟰 Igual<small></small></button>
+    <button class="btn" id="gMayor">⬆️ Mayor<small></small></button>
+  </div>
+  <div class="dock" style="position:static;margin-top:10px"><button class="btn sec" id="plant">✋ Me planto</button></div>
+  <div class="lbl" id="scoreLbl"></div>
+  <div class="score" id="score"></div>
+  <div class="dock"><button class="btn sec" id="endBtn">Ver ranking y terminar</button></div>
+</section>
+
+<section id="fin" class="screen">
+  <div class="big">🃏</div>
+  <h1>Fin de la partida</h1>
+  <p class="sub" id="finSub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const ID = 'mayormenor';
+const MODES = { alc: '🍺 Con tragos', puntos: '⭐ Sin alcohol: puntos', reto: '🎯 Sin alcohol: retos' };
+const CAPS = { 3: '3', 5: '5', 8: '8' };
+const PROBS = { 1: '📊 Ver probabilidades', 0: 'Sin ayuda' };
+const VALS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUITS = [['♥', 1], ['♠', 0], ['♦', 1], ['♣', 0]];
+const IGUAL = 3, AVISO = 8;
+const RETOS = ['Imita a un animal hasta tu próximo turno', 'Habla con acento durante una ronda', 'Cuenta un chiste malo', 'Haz 5 sentadillas', 'Di un trabalenguas sin fallar', 'Canta el estribillo de una canción', 'Haz tu mejor pose de estatua 10 segundos', 'Di tres cosas buenas del jugador de tu derecha', 'Baila 10 segundos sin música', 'Habla en susurros hasta tu próximo turno'];
+let F = null, picker = null;
+let cfg = Object.assign({ mode: 'alc', cap: 5, prob: 1 }, C.get(ID + '.cfg', {}));
+let players = C.players().slice();
+const S = { players: [], deck: [], cur: null, turn: 0, streak: 0, drinks: {}, best: {}, mode: 'alc', cap: 5, prob: 1, cards: 0, turns: 0, msg: null };
+
+const sober = () => S.mode !== 'alc';
+const unit = n => sober() ? (n === 1 ? 'punto' : 'puntos') : (n === 1 ? 'trago' : 'tragos');
+function save() { C.saveGame(S); }
+
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = key === 'mode' ? b.dataset.k : +b.dataset.k; C.set(ID + '.cfg', cfg); setup(); };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  chips(C.$('#modes'), MODES, 'mode');
+  chips(C.$('#caps'), CAPS, 'cap');
+  chips(C.$('#probs'), PROBS, 'prob');
+}
+C.$('#ageOk').onclick = () => {
+  if (F) return start(F.players);
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { Object.assign(S, s); render(); C.show('play'); }, onNew: () => {} });
+};
+C.$('#go').onclick = () => {
+  if (players.length < 2) return C.toast('Hacen falta al menos 2 jugadores');
+  start(players);
+};
+function start(names) {
+  const full = [];
+  for (const [s, red] of SUITS) VALS.forEach((v, i) => full.push({ v: i + 1, s, red }));
+  const deck = C.shuffle(full);
+  const cur = deck.pop();
+  Object.assign(S, { players: names.slice(), deck, cur, turn: 0, streak: 0, drinks: Object.fromEntries(names.map(n => [n, 0])), best: Object.fromEntries(names.map(n => [n, 0])),
+    mode: F ? 'alc' : cfg.mode, cap: F ? 5 : cfg.cap, prob: F ? 1 : cfg.prob, cards: 1, turns: 0, msg: null });
+  render(true); save(); C.show('play');
+}
+
+const curName = () => S.players[S.turn % S.players.length];
+function add(name, n) {
+  const before = S.drinks[name] || 0;
+  S.drinks[name] = before + n;
+  C.statPlayer(ID, name, 'bebe', n);
+  if (!sober() && Math.floor(S.drinks[name] / AVISO) > Math.floor(before / AVISO)) C.toast(`💧 ${name} lleva ${S.drinks[name]} tragos: toca un vaso de agua y un descanso`);
+}
+function odds() {
+  const n = S.deck.length || 1, v = S.cur.v;
+  const c = k => Math.round(S.deck.filter(k).length / n * 100);
+  return { menor: c(x => x.v < v), igual: c(x => x.v === v), mayor: c(x => x.v > v) };
+}
+function nextTurn() {
+  S.turn = (S.turn + 1) % S.players.length; S.streak = 0; S.turns++;
+  if (F && S.turns >= S.players.length) return finish(), true;
+}
+function guess(g) {
+  if (!S.deck.length) return finish();
+  const me = curName(), prev = S.cur.v;
+  S.cur = S.deck.pop(); S.cards++; C.stat(ID, 'cartas');
+  const ok = g === 'mayor' ? S.cur.v > prev : g === 'menor' ? S.cur.v < prev : S.cur.v === prev;
+  if (ok) {
+    S.streak += g === 'igual' ? IGUAL : 1;
+    if (S.streak > (S.best[me] || 0)) S.best[me] = S.streak;
+    if (C.statMax(ID, 'racha', S.streak) && S.streak > 2) C.toast(`🏆 ¡Nuevo récord de racha: ${S.streak}!`);
+    S.msg = { ok: 1, t: g === 'igual' ? `🎯 ¡Igual! +${IGUAL} a la racha` : '✅ ¡Acierto! ¿Sigues o te plantas?' };
+    C.vibrate(20); C.beep?.();
+  } else {
+    const n = Math.min(Math.max(S.streak, 1), S.cap);
+    if (S.mode === 'reto') S.msg = { t: `❌ ¡Fallo, ${me}! Reto:`, reto: C.pick(RETOS) };
+    else { add(me, n); S.msg = { t: `❌ ¡Fallo! ${me} ${sober() ? 'suma' : 'bebe'} ${n} ${unit(n)}` }; }
+    C.statPlayer(ID, me, 'fallos'); C.vibrate([60, 40, 120]);
+    if (nextTurn()) return save();
+  }
+  render(true); save();
+}
+C.$('#gMenor').onclick = () => guess('menor');
+C.$('#gIgual').onclick = () => guess('igual');
+C.$('#gMayor').onclick = () => guess('mayor');
+C.$('#plant').onclick = () => {
+  if (!S.streak) return C.toast('Acierta al menos una antes de plantarte');
+  const me = curName();
+  C.stat(ID, 'plantes');
+  S.msg = { ok: 1, t: `✋ ${me} se planta con racha de ${S.streak}` };
+  if (nextTurn()) return save();
+  render(); save();
+};
+
+function render(anim) {
+  const me = curName(), card = C.$('#card'), V = VALS[S.cur.v - 1];
+  C.$('#who').innerHTML = `${C.avatar(me, 28)} ${C.esc(me)}`;
+  C.$('#left').textContent = `${S.deck.length} cartas`;
+  C.$('#deck').textContent = S.deck.length;
+  card.className = 'mm-card' + (S.cur.red ? ' red' : '');
+  card.innerHTML = `<div>${V}${S.cur.s}</div><div class="c">${S.cur.s}</div><div class="b">${V}${S.cur.s}</div>`;
+  if (anim && !C.setting?.('reduceMotion')) { void card.offsetWidth; card.classList.add('flip'); }
+  const pot = Math.min(Math.max(S.streak, 1), S.cap);
+  C.$('#streak').innerHTML = `🔥 Racha: <span id="racha">${S.streak}</span><small>Si fallas: ${S.mode === 'reto' ? 'reto' : `${pot} ${unit(pot)}`} (máx. ${S.cap}) · Récord: ${C.statsData?.().games?.[ID]?.max?.racha || 0}</small>`;
+  const m = C.$('#msg');
+  m.className = 'mm-msg' + (S.msg && !S.msg.ok ? ' bad' : '');
+  m.innerHTML = !S.deck.length ? '🏁 Se acabó la baraja. Toca terminar para ver el ranking.'
+    : S.msg ? C.esc(S.msg.t) + (S.msg.reto ? `<span class="reto">🎯 ${C.esc(S.msg.reto)}</span>` : '') : `${C.esc(me)}, ¿la siguiente será mayor o menor que ${V}? Igual vale +${IGUAL}.`;
+  const o = S.prob ? odds() : null;
+  [['#gMenor', 'menor'], ['#gIgual', 'igual'], ['#gMayor', 'mayor']].forEach(([sel, k]) => {
+    const b = C.$(sel); b.disabled = !S.deck.length;
+    b.querySelector('small').textContent = o ? `${o[k]} %` : '';
+  });
+  C.$('#plant').disabled = !S.streak || !S.deck.length;
+  C.$('#scoreLbl').textContent = sober() ? '⭐ Puntos' : '🍺 Tragos';
+  C.$('#score').innerHTML = S.players.map(p => `<div class="srow${p === me ? ' cur' : ''}"><span>${C.avatar(p, 28)} ${C.esc(p)}</span><i>🔥${S.best[p] || 0}</i><b>${S.drinks[p] || 0}</b></div>`).join('');
+}
+C.$('#endBtn').onclick = finish;
+C.$('#quit').onclick = e => { e.preventDefault(); finish(); };
+
+function finish() {
+  C.clearGame();
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.players.map(p => [p, S.best[p] || 0])));
+  C.stat(ID, 'partidas');
+  const rank = S.players.map(p => [p, S.best[p] || 0, S.drinks[p] || 0]).sort((a, b) => b[1] - a[1] || a[2] - b[2]);
+  if (rank[0] && rank[0][1]) C.statPlayer(ID, rank[0][0], 'gana');
+  const tot = rank.reduce((a, r) => a + r[2], 0);
+  C.$('#finSub').textContent = `${S.cards} cartas · ${tot} ${unit(tot)} en total${sober() ? '' : ' · ¡Bebed agua!'}`;
+  C.$('#rank').innerHTML = rank.map((r, i) => `<div class="srow"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${C.avatar(r[0], 28)} ${C.esc(r[0])}</span><i>🔥${r[1]}</i><b>${r[2]}</b></div>`).join('');
+  C.shareButton?.('#fin .dock', () => ({ game: ID, subtitle: C.$('#finSub').textContent, rows: rank.map(r => ({ name: r[0], value: `🔥${r[1]} · ${r[2]} ${unit(r[2])}` })) }));
+  C.show('fin');
+}
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+C.ready.then(() => {
+  F = C.fiesta?.active() && C.fiesta.config(ID);
+  C.show('aviso');
+});
+</script>
+</body>
+</html>

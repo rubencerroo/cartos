@@ -1,0 +1,31 @@
+{
+  "reglas": [
+    { "v": "A", "e": "🌊", "t": "Cascada", "d": "Todos beben a la vez empezando por quien roba; nadie para hasta que pare el de su izquierda. Cuenta 1 trago.", "k": "todos", "n": 1 },
+    { "v": "2", "e": "🫵", "t": "Tú eliges", "d": "Reparte 2 tragos entre quien quieras (o 2 a la misma persona).", "k": "reparte", "n": 2 },
+    { "v": "3", "e": "🙋", "t": "Para mí", "d": "Mala suerte: bebes 1 trago.", "k": "yo", "n": 1 },
+    { "v": "4", "e": "👇", "t": "Al suelo", "d": "Todos a tocar el suelo. El último bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "5", "e": "🎤", "t": "Rima", "d": "Di una palabra y en corro hay que rimar. Quien se atasque o repita bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "6", "e": "📚", "t": "Categoría", "d": "Elige una categoría (marcas de coche, pueblos de tu provincia…). Quien falle o tarde bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "7", "e": "👍", "t": "Pulgar en la mesa", "d": "Te guardas el pulgar: cuando quieras, pon el pulgar en la mesa en silencio. El último en darse cuenta bebe 1 trago.", "k": "pulgar", "n": 1 },
+    { "v": "8", "e": "🤝", "t": "Compañero de trago", "d": "Elige compañero: cada vez que uno beba, el otro también.", "k": "pareja", "n": 0 },
+    { "v": "9", "e": "❓", "t": "Preguntas", "d": "Hazle una pregunta a alguien; debe contestar con otra pregunta a otra persona. Quien conteste normal o se ría bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "10", "e": "🙈", "t": "Yo nunca exprés", "d": "Di un «yo nunca». Beben 1 trago quienes sí lo hayan hecho.", "k": "pierde", "n": 1 },
+    { "v": "J", "e": "💧", "t": "Pausa de agua", "d": "Ronda de agua para todo el mundo. Aquí no cuenta ningún trago.", "k": "nada", "n": 0 },
+    { "v": "Q", "e": "📜", "t": "Regla nueva", "d": "Inventa una regla que dure toda la partida (nada de vasos enteros). Quien la incumpla bebe 1 trago.", "k": "regla", "n": 1 },
+    { "v": "K", "e": "🥂", "t": "Brindis", "d": "Todos brindan por quien ha robado y beben 1 trago.", "k": "todos", "n": 1 }
+  ],
+  "retos": [
+    "Habla con acento de otra región hasta tu próximo turno.",
+    "Haz 5 sentadillas.",
+    "Imita a alguien de la mesa hasta que lo adivinen.",
+    "Cuenta un chiste malo.",
+    "Canta el estribillo de una canción de verano.",
+    "Di tres cosas buenas de quien tienes a la derecha.",
+    "Haz tu mejor pose de foto de carnet.",
+    "Habla en tercera persona hasta tu próximo turno.",
+    "Di un trabalenguas sin equivocarte.",
+    "Haz un baile de 10 segundos.",
+    "Pon voz de locutor de radio para tu próxima frase.",
+    "Enseña la última foto de tu galería (si quieres, o haz 10 saltos)."
+  ]
+}

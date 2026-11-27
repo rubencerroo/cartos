@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#263159">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>Lobos y aldeanos</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:600;color:var(--fg);text-align:left;width:100%}
+.pl small{margin-left:auto;color:var(--muted);font-weight:500}
+.pl.sel{background:#7b2d26;border-color:#7b2d26;color:#fff}
+.pl.sel small{color:#fff}
+.pl.dead{opacity:.45;text-decoration:line-through}
+.pl.off{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.off .dot{background:var(--muted)}
+.cnt{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin-bottom:6px}
+.cnt span{flex:1;font-weight:600}
+.cnt b{width:24px;text-align:center}
+.cnt button{width:38px;height:38px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:20px;font-weight:800}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:10px 0}
+.big{font-size:min(8vw,34px);font-weight:900;line-height:1.15;margin:10px 0}
+.emo{font-size:72px;text-align:center;margin:10px 0}
+.night{background:radial-gradient(circle at 70% 10%,#3b4a8a 0,#141a33 45%,#07090f 100%);color:#e8ecff}
+.night .sub,.night .pl small{color:#aab3dd}
+.night .pl{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#e8ecff}
+.night .card{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15)}
+.night .btn.sec{background:rgba(255,255,255,.15);color:#fff}
+.night .home{color:#aab3dd}
+.moon{font-size:90px;text-align:center;margin:30px 0 10px;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.timer{font-size:46px;font-weight:900;text-align:center;font-variant-numeric:tabular-nums}
+.rolecard{text-align:center;padding:20px}
+.rolecard .emo{font-size:84px;margin:0}
+.hide{filter:blur(14px);user-select:none}
+.mine{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:14px;z-index:5;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);padding:6px 10px;font-weight:700;font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:2px 6px;background:var(--line);margin-left:6px}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🐺 Lobos y aldeanos</h1>
+  <p class="sub">De 6 a 18 jugadores, cada uno con su móvil. Cada noche los lobos cazan; cada día la aldea vota a quién linchar.</p>
+  <div class="card"><b>Cómo se juega</b><p class="sub" style="margin:6px 0 0">Crea la sala y que los demás entren con el código. Al empezar, cada móvil muestra su rol en secreto. De noche todos cerráis los ojos y cada rol actúa en su móvil; el móvil del anfitrión narra en voz alta.</p></div>
+  <div class="lbl">Unirme a una sala</div>
+  <div class="row"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Así te verán los demás en la aldea.</p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre">
+  <div class="dock">
+    <button class="btn" id="nameOk">Entrar</button>
+    <button class="btn sec" id="nameCancel">Cancelar</button>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <p class="sub" style="text-align:center;margin-bottom:0">Código de la sala</p>
+  <div class="code" id="code">····</div>
+  <p class="sub" style="text-align:center">Entrad desde Cartos → «Unirme a una sala» <span id="status"></span></p>
+  <div class="lbl">Aldeanos (<span id="lCount">0</span>)</div>
+  <div class="list" id="lPlayers"></div>
+  <div id="cfg"></div>
+  <div class="dock" id="lDock"></div>
+</section>
+
+<section class="screen" id="play">
+  <button class="mine" id="mineBtn" hidden>🂠 Mi rol</button>
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="pBody" style="display:flex;flex-direction:column;flex:1"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+let R = {}, NARR = {};
+const ORDER = ['lobo', 'vidente', 'bruja', 'cazador', 'cupido', 'nina', 'aldeano'];
+const STEPS = ['cupido', 'vidente', 'lobos', 'bruja'];
+const STEP_ROLE = { cupido: 'cupido', vidente: 'vidente', lobos: 'lobo', bruja: 'bruja' };
+let room = null, S = null, ME = {}, secret = null, tick = null, lastSaid = '', showRole = false, sel = [];
+const now = () => Date.now();
+const rn = r => R[r] ? `${R[r].emoji} ${R[r].nombre}` : '¿?';
+const nameOf = id => (S && S.names && S.names[id]) || (room && room.players.find(p => p.id === id) || {}).name || '¿?';
+const alive = id => S && S.alive && S.alive[id];
+const living = () => S.order.filter(alive);
+const fill = (t, o) => t.replace(/\{(\w+)\}/g, (_, k) => o[k]);
+
+// ---------- Configuración (host) ----------
+function suggest(n) {
+  const c = { lobo: n <= 8 ? 2 : n <= 12 ? 3 : n <= 16 ? 4 : 5, vidente: 1, bruja: n >= 7 ? 1 : 0, cazador: n >= 8 ? 1 : 0, cupido: n >= 9 ? 1 : 0, nina: n >= 12 ? 1 : 0 };
+  return c;
+}
+let cfg = C.get('lobo.cfg', null) || { counts: suggest(6), auto: true, debate: 180, narr: true };
+function counts(n) {
+  const c = cfg.auto ? suggest(n) : { ...cfg.counts };
+  c.aldeano = Math.max(0, n - ORDER.filter(r => r !== 'aldeano').reduce((s, r) => s + (c[r] || 0), 0));
+  return c;
+}
+function saveCfg() { C.set('lobo.cfg', cfg); }
+
+// ---------- Narrador (voz en el móvil del host) ----------
+function say(key, o = {}) {
+  if (!room || !room.isHost || !S || !S.cfg || !S.cfg.narr || !C.setting('sound') || !('speechSynthesis' in window)) return;
+  const id = key + JSON.stringify(o) + S.night + S.phase;
+  if (id === lastSaid) return; lastSaid = id;
+  const text = key.split('|').map(k => fill(NARR[k] || '', o)).join(' ');
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text); u.lang = 'es-ES'; u.rate = .95;
+    const v = speechSynthesis.getVoices().find(v => /^es(-ES)?/i.test(v.lang)); if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch {}
+}
+
+// ---------- Sala ----------
+function askName(then) {
+  C.$('#nameIn').value = C.myName();
+  C.$('#nameOk').onclick = () => {
+    const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+    C.setMyName(n); then(n);
+  };
+  C.show('name'); setTimeout(() => C.$('#nameIn').focus(), 50);
+}
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+C.$('#nameCancel').onclick = () => { history.replaceState(null, '', location.pathname); C.show('menu'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+function enter(code) {
+  const go = n => {
+    secret = C.get('lobo.secret.' + code, null);
+    room = Room.join(code, n, {
+      onPlayers() { if (room.isHost) hostSync(); render(); },
+      onState(s) {
+        if (s && s.game && s.game !== 'lobo') { location.href = `../${s.game}/?sala=${room.code}`; return; }
+        S = s; if (room.isHost) hostSync(); render();
+      },
+      onMsg(d, from) { if (d.t === 'priv') { ME = d; render(); } else if (room.isHost) hostMsg(d, from); },
+      onStatus(s) { C.$('#status').textContent = s === 'open' ? '' : '· Reconectando…'; if (s === 'open') room.send({ t: 'hi' }); },
+    });
+    history.replaceState(null, '', `?sala=${code}`);
+    C.$('#code').textContent = code; S = null; ME = {}; render();
+    clearInterval(tick); tick = setInterval(onTick, 500);
+  };
+  C.myName() ? go(C.myName()) : askName(go);
+}
+C.$('#hostBtn').onclick = () => enter(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('El código tiene 4 letras'); enter(c); };
+C.$$('[data-quit]').forEach(b => b.onclick = e => {
+  e.preventDefault(); if (!confirm('¿Salir de la sala?')) return;
+  C.clearGame(); room && room.leave(); room = null; clearInterval(tick); try { speechSynthesis.cancel(); } catch {}
+  history.replaceState(null, '', location.pathname); C.show('menu');
+});
+C.$('#mineBtn').onclick = () => { showRole = !showRole; render(); };
+
+// ---------- Host: el state es público; los roles viven en `secret` (solo en este móvil) ----------
+function pub(patch) { S = { ...S, ...patch }; room.setState(S); render(); }
+function keep() { C.set('lobo.secret.' + room.code, secret); }
+function hostSync() {
+  if (!S) S = { game: 'lobo', phase: 'lobby', names: {}, order: [], night: 0 };
+  if (S.phase !== 'lobby' && !secret) return; // otro host heredó la sala sin los roles
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  const cf = { counts: counts(room.players.filter(p => p.online).length), debate: cfg.debate, narr: cfg.narr };
+  const ch = JSON.stringify(names) !== JSON.stringify(S.names) || (S.phase === 'lobby' && JSON.stringify(cf) !== JSON.stringify(S.cfg));
+  if (ch || !room.state) pub(S.phase === 'lobby' ? { names, cfg: cf } : { names });
+  if (secret) room.players.filter(p => p.online).forEach(p => sendPriv(p.id));
+}
+function priv(id) {
+  const role = secret.roles[id]; if (!role) return { t: 'priv' };
+  const p = { t: 'priv', role, n: S.night };
+  const l = secret.lovers; if (l.includes(id)) p.lover = l[0] === id ? l[1] : l[0];
+  if (role === 'lobo') { p.wolves = S.order.filter(x => secret.roles[x] === 'lobo'); p.wv = secret.wv; if (secret.caught) p.caught = secret.caught; }
+  if (role === 'vidente') p.seen = secret.seen;
+  if (role === 'bruja') { p.potions = secret.potions; if (S.step === 'bruja') p.victim = secret.victim; }
+  if (role === 'nina' && secret.peek && secret.peek.n === S.night) p.peek = secret.peek;
+  if (!alive(id) || S.phase === 'end') { p.all = secret.roles; p.lovers = l; }
+  return p;
+}
+function sendPriv(id) { const p = priv(id); if (id === room.me) { ME = p; render(); } else room.send(p, id); }
+function sendTo(pred) { S.order.filter(pred).forEach(sendPriv); }
+
+function startGame() {
+  const ids = room.players.filter(p => p.online).map(p => p.id);
+  if (ids.length < 6) return C.toast('Hacen falta al menos 6');
+  if (ids.length > 18) return C.toast('Máximo 18 jugadores');
+  const c = counts(ids.length);
+  if (!c.lobo) return C.toast('Pon al menos un lobo');
+  if (ORDER.reduce((s, r) => s + c[r], 0) !== ids.length) return C.toast('Hay más roles que jugadores');
+  const deck = C.shuffle(ORDER.flatMap(r => Array(c[r]).fill(r)));
+  const order = C.shuffle(ids);
+  secret = { roles: Object.fromEntries(order.map((id, i) => [id, deck[i]])), lovers: [], potions: { save: 1, kill: 1 }, seen: {}, wv: {}, victim: null, saved: false, wkill: null, peek: null, caught: null };
+  S = { ...S, phase: 'night', order, alive: Object.fromEntries(order.map(id => [id, true])), revealed: {}, night: 0, votes: {}, deaths: [], hunter: null, lynched: null, winner: null, all: null, lovers: null,
+    cfg: { counts: c, debate: cfg.debate, narr: cfg.narr } };
+  keep(); beginNight();
+}
+const has = r => S.cfg.counts[r] > 0;
+function beginNight() {
+  const night = S.night + 1;
+  const steps = STEPS.filter(s => s === 'lobos' || (has(STEP_ROLE[s]) && (s !== 'cupido' || night === 1)));
+  Object.assign(secret, { wv: {}, victim: null, saved: false, wkill: null, caught: null });
+  S = { ...S, phase: 'night', night, steps, votes: {}, deaths: [], lynched: null };
+  say('dormir', { n: night });
+  goStep(0);
+}
+function goStep(i) {
+  const prev = S.step;
+  if (i >= S.steps.length) { S.step = null; return resolveNight(); }
+  const step = S.steps[i];
+  const actor = S.order.some(id => alive(id) && secret.roles[id] === STEP_ROLE[step]) && !(step === 'bruja' && !secret.potions.save && !secret.potions.kill);
+  keep();
+  // Si el rol está muerto, el paso se finge unos segundos para no delatarlo
+  pub({ step, si: i, fake: !actor, ends: actor ? 0 : now() + 5000 + Math.random() * 4000 });
+  say((prev ? prev + '_off|' : '') + step + '_on');
+  S.order.filter(alive).forEach(sendPriv);
+}
+const nextStep = () => goStep(S.si + 1);
+
+function kill(id, list) {
+  if (!id || !alive(id)) return;
+  S.alive = { ...S.alive, [id]: false }; S.revealed = { ...S.revealed, [id]: secret.roles[id] }; list.push(id);
+  if (secret.roles[id] === 'cazador') S.hunter = id;
+  const l = secret.lovers; if (l.includes(id)) kill(l[0] === id ? l[1] : l[0], list);
+}
+function winner() {
+  const al = living(), w = al.filter(id => secret.roles[id] === 'lobo').length, l = secret.lovers;
+  if (l.length && al.length === 2 && l.every(alive)) return 'amantes';
+  if (!w) return 'aldea';
+  if (w >= al.length - w) return 'lobos';
+  return null;
+}
+function checkWin() {
+  const w = S.hunter ? null : winner();
+  if (w) { S = { ...S, phase: 'end', winner: w, all: secret.roles, lovers: secret.lovers, step: null }; say('gana_' + w); }
+  keep(); pub({}); S.order.forEach(id => room.players.some(p => p.id === id && p.online) && sendPriv(id));
+}
+function resolveNight() {
+  const list = [];
+  if (!secret.saved) kill(secret.victim, list);
+  kill(secret.wkill, list);
+  S = { ...S, phase: 'day', deaths: list, ends: now() + S.cfg.debate * 1000, step: null };
+  say('lobos_off|amanece|' + (list.length ? 'muertos' : 'nadie'), { nombres: list.map(nameOf).join(' y ') });
+  checkWin();
+}
+function startVote() { if (S.hunter) return; say('votar'); pub({ phase: 'vote', votes: {}, ends: 0 }); }
+function tally() {
+  const n = {}; Object.values(S.votes).forEach(t => n[t] = (n[t] || 0) + 1);
+  const max = Math.max(0, ...Object.values(n)), top = Object.keys(n).filter(k => n[k] === max);
+  const lyn = top.length === 1 ? top[0] : null, list = [];
+  kill(lyn, list);
+  S = { ...S, phase: 'reveal', lynched: lyn, deaths: list };
+  lyn ? say('linchado', { nombre: nameOf(lyn) }) : say('empate');
+  checkWin();
+}
+function hostMsg(d, from) {
+  if (d.t === 'hi') { if (secret && S.order.includes(from)) sendPriv(from); return; }
+  if (!secret || !S.order.includes(from)) return;
+  const role = secret.roles[from], live = alive(from);
+  if (d.t === 'shoot' && S.hunter === from && alive(d.id)) {
+    const list = []; S.hunter = null; kill(d.id, list); S.deaths = [...S.deaths, ...list]; return checkWin();
+  }
+  if (!live) return;
+  if (S.phase === 'vote' && d.t === 'vote' && alive(d.id)) {
+    pub({ votes: { ...S.votes, [from]: d.id } });
+    if (living().every(id => S.votes[id])) tally();
+    return;
+  }
+  if (S.phase !== 'night' || S.fake) return;
+  const step = S.step;
+  if (step === 'cupido' && role === 'cupido' && d.t === 'cupid' && d.a !== d.b && S.order.includes(d.a) && S.order.includes(d.b)) {
+    secret.lovers = [d.a, d.b]; [d.a, d.b, from].forEach(sendPriv); return nextStep();
+  }
+  if (step === 'vidente' && role === 'vidente') {
+    if (d.t === 'seer' && alive(d.id) && !Object.keys(secret.seen).some(k => secret.seen[k].n === S.night)) { secret.seen = { ...secret.seen, [d.id]: { role: secret.roles[d.id], n: S.night } }; keep(); sendPriv(from); }
+    if (d.t === 'ok') nextStep();
+    return;
+  }
+  if (step === 'lobos' && role === 'lobo' && d.t === 'wolf' && alive(d.id)) {
+    secret.wv = { ...secret.wv, [from]: d.id };
+    const wolves = living().filter(id => secret.roles[id] === 'lobo'), v = wolves.map(id => secret.wv[id]);
+    if (v.every(x => x && x === v[0])) { secret.victim = v[0]; return nextStep(); }
+    keep(); wolves.forEach(sendPriv); return;
+  }
+  if (step === 'lobos' && role === 'nina' && d.t === 'peek' && !(secret.peek && secret.peek.n === S.night)) {
+    const r = Math.random(), wolves = living().filter(id => secret.roles[id] === 'lobo');
+    secret.peek = { n: S.night, saw: r < .5 ? C.pick(wolves) : null };
+    if (r >= .75) { secret.caught = from; living().filter(id => secret.roles[id] === 'lobo').forEach(sendPriv); }
+    keep(); sendPriv(from); return;
+  }
+  if (step === 'bruja' && role === 'bruja' && d.t === 'witch') {
+    if (d.save && secret.potions.save && secret.victim) { secret.saved = true; secret.potions.save = 0; }
+    if (d.kill && secret.potions.kill && alive(d.kill)) { secret.wkill = d.kill; secret.potions.kill = 0; }
+    return nextStep();
+  }
+}
+function newGame() { secret = null; C.set('lobo.secret.' + room.code, null); S = { game: 'lobo', phase: 'lobby', names: S.names, order: [], night: 0 }; ME = {}; hostSync(); pub({}); room.players.forEach(p => p.id !== room.me && room.send({ t: 'priv' }, p.id)); }
+
+function onTick() {
+  if (!room || !S) return;
+  if (room.isHost && secret) {
+    if (S.phase === 'night' && S.fake && now() > S.ends) nextStep();
+    if (S.phase === 'day' && !S.hunter && S.ends && now() > S.ends) startVote();
+  }
+  const t = C.$('#timer'); if (t && S.ends) { const s = Math.max(0, Math.ceil((S.ends - now()) / 1000)); t.textContent = `${s / 60 | 0}:${String(s % 60).padStart(2, '0')}`; }
+}
+
+// ---------- Pintado ----------
+const btnList = (ids, act, mark) => `<div class="list">${ids.map(id => `<button class="pl ${mark && mark(id) ? 'sel' : ''}" data-${act}="${id}">${C.avatar(nameOf(id), 26)} ${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''}<small>${mark && mark(id) || ''}</small></button>`).join('')}</div>`;
+function render() {
+  if (!room) return;
+  if (!S || S.phase === 'lobby') return renderLobby();
+  const me = room.me, inGame = S.order.includes(me);
+  C.show('play');
+  if (inGame) C.saveGame({ sala: room.code });
+  if (S.phase === 'end' && S.all) endStats();
+  const body = C.$('#pBody'), play = C.$('#play');
+  const night = S.phase === 'night';
+  play.classList.toggle('night', night);
+  C.$('#mineBtn').hidden = !ME.role || S.phase === 'end';
+  let h = '';
+  if (room.isHost && !secret) h = `<div class="emo">🕯️</div><div class="big">El narrador se ha ido</div><p class="sub">Los roles estaban en su móvil. Que vuelva a entrar con el mismo navegador para seguir, o empezad otra partida.</p><div class="dock"><button class="btn" data-new>Nueva partida</button></div>`;
+  else if (!inGame) h = `<div class="emo">👀</div><div class="big">Partida en curso</div><p class="sub">Has llegado tarde: miras como espectador hasta la próxima.</p>${status()}`;
+  else if (showRole && ME.role) h = roleCard();
+  else if (S.phase === 'end') h = endView();
+  else if (!alive(me) && night) h = `<div class="emo">👻</div><div class="big">Estás muerto</div><p class="sub">Noche ${S.night} · ${stepName()}</p>${allRoles()}`;
+  else if (night) h = nightView();
+  else if (S.phase === 'day') h = dayView();
+  else if (S.phase === 'vote') h = voteView();
+  else if (S.phase === 'reveal') h = revealView();
+  body.innerHTML = h;
+  if (S.phase === 'end') C.shareButton?.('#pBody .dock', () => ({ game: 'lobo', subtitle: { aldea: '🏡 ¡Gana la aldea!', lobos: '🐺 ¡Ganan los lobos!', amantes: '💘 ¡Gana el amor!' }[S.winner],
+    highlight: '', rows: S.order.slice().sort((a, b) => won(b) - won(a)).map(id => ({ name: nameOf(id), value: (won(id) ? '🏆 ' : '') + rn(S.all[id]) })) }));
+  bind();
+  onTick();
+}
+let statsDone = null;
+const won = id => S.winner === 'lobos' ? S.all[id] === 'lobo' : S.winner === 'aldea' ? S.all[id] !== 'lobo' : (S.lovers || []).includes(id);
+function endStats() {
+  const key = S.order.join() + S.night + S.winner;
+  if (statsDone === key) return; statsDone = key;
+  C.stat('lobo', 'partidas'); C.stat('lobo', 'gana_' + S.winner);
+  const me = room.me;
+  if (S.order.includes(me)) {
+    if (S.all[me] === 'lobo') { C.stat('lobo', 'vecesLobo'); C.statPlayer('lobo', C.myName(), 'lobo'); }
+    if (won(me)) C.statPlayer('lobo', C.myName(), 'gana');
+  }
+}
+function renderLobby() {
+  C.show('lobby'); C.$('#play').classList.remove('night');
+  const ps = room.players, on = ps.filter(p => p.online), host = room.isHost;
+  C.$('#lCount').textContent = on.length;
+  C.$('#lPlayers').innerHTML = ps.map(p => `<div class="pl ${p.online ? '' : 'off'}"><span class="dot"></span>${C.avatar(p.name, 26)} ${C.esc(p.name)}${p.id === room.me ? ' (tú)' : ''}${p.id === room.host ? '<span class="tag">narrador</span>' : ''}</div>`).join('');
+  const c = S && S.cfg ? S.cfg.counts : counts(on.length);
+  if (host) {
+    C.$('#cfg').innerHTML = `<div class="lbl">Roles</div>
+      <div class="tog"><span>Reparto automático</span><input type="checkbox" id="cAuto" ${cfg.auto ? 'checked' : ''}></div>
+      ${ORDER.map(r => r === 'aldeano' ? `<div class="cnt"><span>${rn(r)}</span><b>${c[r]}</b></div>` :
+        `<div class="cnt"><span>${rn(r)}</span><button data-dec="${r}">−</button><b>${c[r] || 0}</b><button data-inc="${r}">+</button></div>`).join('')}
+      <div class="tog"><span>🗣️ Narración por voz</span><input type="checkbox" id="cNarr" ${cfg.narr ? 'checked' : ''}></div>
+      <div class="tog"><span>⏱️ Debate</span><select class="chip" id="cDeb">${[60, 120, 180, 300].map(s => `<option value="${s}" ${cfg.debate === s ? 'selected' : ''}>${s / 60} min</option>`).join('')}</select></div>`;
+    C.$('#cAuto').onchange = e => { if (!e.target.checked) cfg.counts = counts(on.length); cfg.auto = e.target.checked; saveCfg(); hostSync(); render(); };
+    C.$$('[data-inc],[data-dec]').forEach(b => b.onclick = () => {
+      const r = b.dataset.inc || b.dataset.dec, d = b.dataset.inc ? 1 : -1;
+      if (cfg.auto) cfg.counts = counts(on.length); cfg.auto = false;
+      const lim = r === 'lobo' ? 6 : 1;
+      cfg.counts[r] = Math.max(r === 'lobo' ? 1 : 0, Math.min(lim, (cfg.counts[r] || 0) + d));
+      saveCfg(); hostSync(); render();
+    });
+    C.$('#cNarr').onchange = e => { cfg.narr = e.target.checked; saveCfg(); hostSync(); };
+    C.$('#cDeb').onchange = e => { cfg.debate = +e.target.value; saveCfg(); hostSync(); };
+    C.$('#lDock').innerHTML = `<button class="btn" id="startBtn" ${on.length < 6 || on.length > 18 ? 'disabled' : ''}>${on.length < 6 ? `Faltan ${6 - on.length} jugadores` : on.length > 18 ? 'Máximo 18' : '🌙 Empezar'}</button>`;
+    C.$('#startBtn').onclick = startGame;
+  } else {
+    C.$('#cfg').innerHTML = `<div class="lbl">Roles</div><div class="chips">${ORDER.filter(r => c[r]).map(r => `<span class="chip">${rn(r)} × ${c[r]}</span>`).join('')}</div>`;
+    C.$('#lDock').innerHTML = `<p class="sub" style="text-align:center">Esperando a que el narrador empiece…</p>`;
+  }
+}
+function stepName() { return S.step ? { cupido: '💘 Cupido', vidente: '🔮 Vidente', lobos: '🐺 Lobos', bruja: '🧪 Bruja' }[S.step] : ''; }
+function roleCard() {
+  const r = R[ME.role];
+  let x = '';
+  if (ME.wolves) x += `<p class="sub">Tu manada: ${ME.wolves.map(id => C.esc(nameOf(id))).join(', ')}</p>`;
+  if (ME.lover) x += `<p class="sub">💘 Estás enamorado de <b>${C.esc(nameOf(ME.lover))}</b>. Si muere, mueres.</p>`;
+  if (ME.seen && Object.keys(ME.seen).length) x += `<p class="sub">Visiones: ${Object.keys(ME.seen).map(id => `${C.esc(nameOf(id))} → ${rn(ME.seen[id].role)}`).join(' · ')}</p>`;
+  if (ME.potions) x += `<p class="sub">Pociones: ${ME.potions.save ? '💚 vida' : ''} ${ME.potions.kill ? '💀 muerte' : ''}${!ME.potions.save && !ME.potions.kill ? 'ninguna' : ''}</p>`;
+  return `<div class="card rolecard"><p class="sub">Tu rol secreto</p><div class="emo">${r.emoji}</div><div class="big">${r.nombre}</div><p class="sub">${r.desc}</p>${x}</div>
+    <div class="dock"><button class="btn sec" id="hideRole">Ocultar</button></div>`;
+}
+function allRoles() {
+  if (!ME.all) return '';
+  return `<div class="lbl">Todos los roles</div><div class="list">${S.order.map(id => `<div class="pl ${alive(id) ? '' : 'dead'}">${C.esc(nameOf(id))}${(ME.lovers || []).includes(id) ? ' 💘' : ''}<small>${rn(ME.all[id])}</small></div>`).join('')}</div>`;
+}
+function status() {
+  return `<div class="lbl">Aldea</div><div class="list">${S.order.map(id => `<div class="pl ${alive(id) ? '' : 'dead'}">${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''}<small>${alive(id) ? '' : rn(S.revealed[id])}</small></div>`).join('')}</div>`;
+}
+function closed(msg) { return `<div class="moon">🌙</div><div class="big" style="text-align:center">Cierra los ojos</div><p class="sub" style="text-align:center">${msg || 'Noche ' + S.night + '. Deja el móvil boca abajo y espera.'}</p>`; }
+function nightView() {
+  const role = ME.role, me = room.me;
+  if (!role) return closed('Recibiendo tu rol…');
+  const others = living().filter(id => id !== me);
+  if (S.step === 'cupido' && role === 'cupido' && !S.fake)
+    return `<div class="big">💘 Elige a dos enamorados</div><p class="sub">Puedes incluirte. Toca dos nombres.</p>${btnList(S.order, 'pick', id => sel.includes(id) ? '💘' : '')}<div class="dock"><button class="btn" id="cupOk" ${sel.length === 2 ? '' : 'disabled'}>Lanzar flechas</button></div>`;
+  if (S.step === 'vidente' && role === 'vidente' && !S.fake) {
+    const today = Object.keys(ME.seen || {}).find(k => ME.seen[k].n === S.night);
+    if (today) return `<div class="big">🔮 La bola revela…</div><div class="card rolecard"><div class="big">${C.esc(nameOf(today))}</div><div class="emo">${R[ME.seen[today].role].emoji}</div><b>${R[ME.seen[today].role].nombre}</b></div><div class="dock"><button class="btn" id="seerOk">Entendido, a dormir</button></div>`;
+    return `<div class="big">🔮 ¿A quién quieres mirar?</div>${btnList(others, 'seer', id => ME.seen && ME.seen[id] ? rn(ME.seen[id].role) : '')}`;
+  }
+  if (S.step === 'lobos' && role === 'lobo' && !S.fake) {
+    const wv = ME.wv || {}, mark = id => { const n = Object.keys(wv).filter(w => wv[w] === id).map(nameOf); return n.length ? '🐺 ' + n.join(', ') : ''; };
+    return `<div class="big">🐺 ¿A quién devoráis?</div><p class="sub">Tenéis que coincidir todos los lobos.${ME.caught ? ` 👀 Habéis pillado a <b>${C.esc(nameOf(ME.caught))}</b> espiando.` : ''}</p>${btnList(living().filter(id => !(ME.wolves || []).includes(id)), 'wolf', mark)}`;
+  }
+  if (S.step === 'lobos' && role === 'nina') {
+    if (ME.peek) return closed(ME.peek.saw ? `👧 Entre los dedos has visto a <b>${C.esc(nameOf(ME.peek.saw))}</b> con colmillos.` : '👧 No has visto nada… ojalá no te hayan visto a ti.');
+    return closed() + `<div class="dock"><button class="btn sec" id="peek">👀 Espiar entre los dedos</button></div>`;
+  }
+  if (S.step === 'bruja' && role === 'bruja' && !S.fake && ME.potions) {
+    const p = ME.potions, v = ME.victim;
+    return `<div class="big">🧪 Tus pociones</div><p class="sub">${v ? `Los lobos han atacado a <b>${C.esc(nameOf(v))}</b>.` : 'Esta noche los lobos no han atacado.'}</p>
+      ${p.save && v ? `<div class="tog"><span>💚 Usar la poción de vida</span><input type="checkbox" id="wSave"></div>` : ''}
+      ${p.kill ? `<div class="lbl">💀 Poción de muerte (opcional)</div>${btnList(others, 'wkill', id => sel[0] === id ? '💀' : '')}` : ''}
+      <div class="dock"><button class="btn" id="witchOk">Hecho</button></div>`;
+  }
+  return closed();
+}
+function hunterBox() {
+  if (!S.hunter) return '';
+  if (S.hunter === room.me) return `<div class="card" style="margin:10px 0"><b>🏹 Has caído. Dispara tu última flecha:</b></div>${btnList(living(), 'shoot')}`;
+  return `<p class="sub">🏹 ${C.esc(nameOf(S.hunter))} apunta con su última flecha…</p>`;
+}
+function deathsTxt() {
+  return S.deaths.length ? S.deaths.map(id => `<div class="pl dead">${C.esc(nameOf(id))}<small>${rn(S.revealed[id])}</small></div>`).join('') : '<p class="sub">Nadie ha muerto.</p>';
+}
+function dayView() {
+  return `<div class="big">☀️ Día ${S.night}</div><div class="lbl">Esta noche…</div><div class="list">${deathsTxt()}</div>${hunterBox()}
+    ${S.hunter ? '' : `<div class="lbl" style="text-align:center">Debate</div><div class="timer" id="timer"></div>`}
+    ${!alive(room.me) ? allRoles() : ''}
+    <div class="dock">${room.isHost ? `<button class="btn" id="toVote" ${S.hunter ? 'disabled' : ''}>🗳️ Votar ya</button>` : ''}</div>`;
+}
+function voteView() {
+  const mine = S.votes[room.me], n = Object.keys(S.votes).length, tot = living().length;
+  const cnt = id => { const v = Object.values(S.votes).filter(t => t === id).length; return v ? '🗳️'.repeat(v) : ''; };
+  const head = `<div class="big">🗳️ ¿A quién linchamos?</div><p class="sub">${n}/${tot} votos. Si hay empate, nadie muere.</p>`;
+  if (!alive(room.me)) return head + btnList(living(), 'none', cnt) + allRoles();
+  return head + btnList(living().filter(id => id !== room.me), 'vote', id => (mine === id ? '✔ ' : '') + cnt(id)) +
+    (room.isHost ? `<div class="dock"><button class="btn sec" id="forceTally">Cerrar votación</button></div>` : '');
+}
+function revealView() {
+  const l = S.lynched;
+  return `<div class="big">${l ? `⚖️ ${C.esc(nameOf(l))}` : '⚖️ Empate'}</div>
+    ${l ? `<div class="card rolecard"><p class="sub">Era…</p><div class="emo">${R[S.revealed[l]].emoji}</div><b>${R[S.revealed[l]].nombre}</b></div>` : '<p class="sub">Hoy nadie sube al cadalso.</p>'}
+    ${S.deaths.length > 1 ? `<div class="lbl">También caen</div><div class="list">${S.deaths.filter(id => id !== l).map(id => `<div class="pl dead">${C.esc(nameOf(id))}<small>${rn(S.revealed[id])}</small></div>`).join('')}</div>` : ''}
+    ${hunterBox()}${!alive(room.me) ? allRoles() : status()}
+    <div class="dock">${room.isHost ? `<button class="btn" id="toNight" ${S.hunter ? 'disabled' : ''}>🌙 Cae la noche</button>` : ''}</div>`;
+}
+function endView() {
+  const w = { aldea: ['🏡', '¡Gana la aldea!'], lobos: ['🐺', '¡Ganan los lobos!'], amantes: ['💘', '¡Gana el amor!'] }[S.winner];
+  return `<div class="emo">${w[0]}</div><div class="big" style="text-align:center">${w[1]}</div>
+    <div class="list">${S.order.map(id => `<div class="pl ${alive(id) ? '' : 'dead'}">${C.avatar(nameOf(id), 26)} ${C.esc(nameOf(id))}${(S.lovers || []).includes(id) ? ' 💘' : ''}<small>${rn(S.all[id])}</small></div>`).join('')}</div>
+    <div class="dock">${room.isHost ? '<button class="btn" data-new>Otra partida</button>' : '<p class="sub" style="text-align:center">Esperando al narrador…</p>'}</div>`;
+}
+function bind() {
+  const on = (q, f) => C.$$(q).forEach(b => b.onclick = () => f(b));
+  on('#hideRole', () => { showRole = false; render(); });
+  on('[data-new]', newGame);
+  on('[data-pick]', b => { const id = b.dataset.pick; sel = sel.includes(id) ? sel.filter(x => x !== id) : [...sel.slice(-1), id]; render(); });
+  const act = d => room.isHost ? hostMsg(d, room.me) : room.send(d);
+  on('#cupOk', () => { act({ t: 'cupid', a: sel[0], b: sel[1] }); sel = []; });
+  on('[data-seer]', b => act({ t: 'seer', id: b.dataset.seer }));
+  on('#seerOk', () => act({ t: 'ok' }));
+  on('[data-wolf]', b => { C.vibrate(30); act({ t: 'wolf', id: b.dataset.wolf }); });
+  on('#peek', () => act({ t: 'peek' }));
+  on('[data-wkill]', b => { const id = b.dataset.wkill; sel = sel[0] === id ? [] : [id]; render(); });
+  on('#witchOk', () => { const s = C.$('#wSave'); act({ t: 'witch', save: !!(s && s.checked), kill: sel[0] || null }); sel = []; });
+  on('[data-shoot]', b => confirm(`¿Disparar a ${nameOf(b.dataset.shoot)}?`) && act({ t: 'shoot', id: b.dataset.shoot }));
+  on('[data-vote]', b => act({ t: 'vote', id: b.dataset.vote }));
+  on('#toVote', startVote);
+  on('#forceTally', tally);
+  on('#toNight', beginNight);
+}
+
+Promise.all([C.json('roles.json')]).then(([d]) => {
+  R = d.roles; NARR = d.narr;
+  const code = new URLSearchParams(location.search).get('sala');
+  if (code) enter(code.toUpperCase());
+  else C.ready.then(() => C.resumePrompt({ onResume: s => s.sala && enter(s.sala), onNew: () => {} }));
+});
+</script>
+</body>
+</html>

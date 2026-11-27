@@ -1,0 +1,48 @@
+{
+  "castigos": [
+    { "e": "🍺", "t": "Bebe 1", "k": "yo", "n": 1, "d": "Un trago para ti, sin excusas." },
+    { "e": "🍻", "t": "Bebe 2", "k": "yo", "n": 2, "d": "Dos tragos para ti." },
+    { "e": "🎁", "t": "Reparte 3", "k": "reparte", "n": 3, "d": "Reparte 3 tragos como quieras: toca a quién." },
+    { "e": "🥂", "t": "Todos beben", "k": "todos", "n": 1, "d": "¡Salud! Todo el mundo bebe 1." },
+    { "e": "↔️", "t": "Tus vecinos", "k": "vecinos", "n": 1, "d": "Beben 1 los de tu izquierda y tu derecha." },
+    { "e": "🌊", "t": "Cascada", "k": "todos", "n": 1, "d": "Empiezas a beber tú y sigue el de tu izquierda; nadie para hasta que pare el de antes. Cuenta 1 para todos." },
+    { "e": "🙊", "t": "Verdad", "k": "verdad", "n": 2, "d": "Contesta con sinceridad o bebe 2." },
+    { "e": "⚡", "t": "Reto rápido", "k": "reto", "n": 2, "d": "Haz el reto o bebe 2." },
+    { "e": "📜", "t": "Inventa una regla", "k": "regla", "n": 0, "d": "Pon una regla para el resto de la partida. Quien la rompa, bebe." },
+    { "e": "😇", "t": "Salvado", "k": "nada", "n": 0, "d": "Esta vez te libras. Disfrútalo." },
+    { "e": "🃏", "t": "Comodín", "k": "comodin", "n": 0, "d": "Guárdalo: te libra de tu próximo castigo de beber." },
+    { "e": "👉", "t": "Elige a alguien", "k": "elige", "n": 2, "d": "Elige a quien beba 2." },
+    { "e": "👃", "t": "Tócate la nariz", "k": "pierde", "n": 1, "d": "Todo el mundo a tocarse la nariz: el último bebe 1." },
+    { "e": "🔁", "t": "Gira otra vez", "k": "otra", "n": 0, "d": "Vuelves a girar tú." },
+    { "e": "🤝", "t": "Brindis por ti", "k": "brindis", "n": 1, "d": "Todos menos tú beben 1 a tu salud." },
+    { "e": "🧊", "t": "Ronda de agua", "k": "nada", "n": 0, "d": "Vaso de agua para todo el mundo. Hidratarse también es de valientes." }
+  ],
+  "verdades": [
+    "¿Cuál es la peor excusa que has puesto para no quedar?",
+    "¿A quién de esta mesa llamarías a las 4 de la mañana?",
+    "¿Qué es lo más vergonzoso que llevas en el móvil?",
+    "¿Cuál ha sido tu peor cita?",
+    "¿Qué canción te sabes entera y no lo admitirías?",
+    "¿Qué mentira piadosa has dicho esta semana?",
+    "¿De quién de aquí copiarías el armario?",
+    "¿Qué es lo más raro que has buscado en internet?",
+    "¿Cuál es tu mayor manía en casa?",
+    "¿Qué serie has visto entera a escondidas?",
+    "¿Qué mensaje te arrepientes de haber mandado?",
+    "¿Quién de aquí crees que liga más?"
+  ],
+  "retos": [
+    "Habla con acento andaluz hasta tu próximo turno.",
+    "Haz 10 sentadillas.",
+    "Imita a alguien de la mesa hasta que lo adivinen.",
+    "Canta el estribillo de la última canción que escuchaste.",
+    "Pon voz de locutor de radio y presenta al de tu derecha.",
+    "Aguanta 20 segundos a la pata coja.",
+    "Cuenta un chiste malo. Si nadie se ríe, otro reto.",
+    "Haz una declaración de amor dramática a una silla.",
+    "Di tres trabalenguas seguidos sin fallar.",
+    "Baila 15 segundos sin música.",
+    "Deja que el grupo elija tu foto de perfil hasta mañana.",
+    "Habla sin usar la letra «e» durante 30 segundos."
+  ]
+}

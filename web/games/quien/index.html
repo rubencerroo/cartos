@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#5E35B1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>¿Quién es más probable?</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.q{font-size:14px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:8px}
+.phrase{font-size:min(7.5vw,32px);font-weight:900;line-height:1.2;margin:8px 0 16px}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:600;color:var(--fg);text-align:left;width:100%}
+.pl .x{margin-left:auto;border:0;background:none;color:var(--muted);font-size:20px}
+.pl.off{opacity:.45}
+.pl.sel{background:var(--primary);color:#fff;border-color:var(--primary)}
+.pl small{margin-left:auto;color:var(--muted);font-weight:500}
+.pl.sel small{color:#fff}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.off .dot{background:var(--muted)}
+.bar{position:relative;border-radius:14px;background:var(--card);border:1px solid var(--line);overflow:hidden;padding:12px 14px;display:flex;font-weight:700}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--primary);opacity:.25;transition:width .6s}
+.bar span{position:relative}.bar b{position:relative;margin-left:auto}
+.bar.win{border-color:var(--primary)}
+.win-name{font-size:30px;font-weight:900;color:var(--primary);text-align:center;margin:6px 0 2px}
+.timer{font-size:15px;font-weight:800;color:var(--primary);text-align:right}
+.big{font-size:64px;text-align:center}
+.center{text-align:center}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:16px}
+.tog input{width:22px;height:22px}
+.tog[hidden]{display:none}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Quién es más probable?</h1>
+  <p class="sub">Leed la frase y señalad todos a la vez. Elige categorías:</p>
+  <div class="chips" id="cats"></div>
+  <div class="lbl">Vuestras frases <small class="sub" id="cuN"></small></div>
+  <div class="row"><input class="field" id="cuIn" maxlength="120" placeholder="…se coma la tarta a escondidas"><button class="btn sec" id="cuAdd" style="height:50px;flex:none;width:70px">+</button></div>
+  <div class="chips" id="cuList" style="margin-top:8px"></div>
+  <label class="tog" id="beberRow" hidden><span>🍻 Modo beber <small class="sub">(el más votado bebe 2)</small></span><input type="checkbox" id="optBeber"></label>
+  <div class="lbl">Sala multi-móvil</div>
+  <div class="tog"><span>Tiempo para votar</span><select class="chip" id="optTime"><option value="0">Sin límite</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option></select></div>
+  <div class="row" style="margin-top:6px"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+    <button class="btn sec" id="localBtn">📱 Jugar con un móvil</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Así te verán los demás en la sala.</p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre">
+  <div class="dock">
+    <button class="btn" id="nameOk">Entrar</button>
+    <button class="btn sec" data-go="menu">Cancelar</button>
+  </div>
+</section>
+
+<!-- Un móvil -->
+<section class="screen" id="lplayers">
+  <a class="home" href="#" data-go="menu">‹ Atrás</a>
+  <h1>Jugadores</h1>
+  <p class="sub">Mínimo 2. Vale señalarse a uno mismo.</p>
+  <div id="lpPick"></div>
+  <div class="dock"><button class="btn" id="lpGo">Empezar</button></div>
+</section>
+
+<section class="screen" id="lgame">
+  <div class="row" style="flex:none"><a class="home" href="#" id="lQuit">‹ Salir</a><div class="timer" id="lRound"></div></div>
+  <div class="q">¿Quién es más probable que…</div>
+  <div class="phrase pop" id="lText"></div>
+  <p class="sub" id="lHint">A la de tres, todos señalan. Toca a quien haya señalado la mayoría: se lleva el punto (o bebe 🍻).</p>
+  <div class="list" id="lVote"></div>
+  <div class="dock">
+    <button class="btn sec" id="lSkip">Saltar frase</button>
+  </div>
+</section>
+
+<section class="screen" id="lscore">
+  <h1 class="center" id="lTitle">Marcador</h1>
+  <div class="win-name pop" id="lWin"></div>
+  <div class="list" id="lScore" style="margin-top:12px"></div>
+  <div class="dock">
+    <button class="btn" id="lNext">Siguiente frase</button>
+    <button class="btn sec" id="lEnd">Terminar</button>
+  </div>
+</section>
+
+<!-- Sala -->
+<section class="screen" id="lobby">
+  <div class="row" style="flex:none"><a class="home" href="#" data-quit>‹ Salir</a><div class="timer" id="status"></div></div>
+  <p class="sub center">Código de la sala</p>
+  <div class="code" id="code"></div>
+  <p class="sub center">Entrad desde Cartos → «Unirme a una sala»</p>
+  <div class="lbl">Conectados</div>
+  <div class="list" id="lobbyList"></div>
+  <div class="dock"><button class="btn" id="startBtn">Empezar</button><p class="sub center" id="waitHost">Esperando a que el anfitrión empiece…</p></div>
+</section>
+
+<section class="screen" id="vote">
+  <div class="row" style="flex:none"><a class="home" href="#" data-quit>‹ Salir</a><div class="timer" id="vTimer"></div></div>
+  <div class="q">¿Quién es más probable que…</div>
+  <div class="phrase pop" id="vText"></div>
+  <div class="list" id="vList"></div>
+  <div class="dock"><p class="sub center" id="vInfo"></p><button class="btn sec" id="vForce">Cerrar votación</button></div>
+</section>
+
+<section class="screen" id="result">
+  <div class="row" style="flex:none"><a class="home" href="#" data-quit>‹ Salir</a><div class="timer" id="rRound"></div></div>
+  <div class="q" id="rText"></div>
+  <div class="big pop">👉</div>
+  <div class="win-name pop" id="rWin"></div>
+  <div class="list" id="rBars" style="margin-top:10px"></div>
+  <div class="lbl" id="rLbl">Marcador</div>
+  <div class="list" id="rScore"></div>
+  <div class="dock"><button class="btn" id="nextBtn">Siguiente frase</button><p class="sub center" id="rWait">Esperando al anfitrión…</p></div>
+</section>
+
+<section class="screen" id="tragos">
+  <h1 class="center">🍻 Ranking de tragos</h1>
+  <div class="list" id="tList" style="margin-top:12px"></div>
+  <p class="sub center">Bebed con moderación: el agua también cuenta.</p>
+  <div class="dock"><button class="btn" data-go="menu">Volver</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const ALLCATS = ['propias', 'suave', 'fiesta', 'amigos', 'familia', 'amor', 'trabajo', 'viajes', 'dinero', 'redes', 'deporte', 'absurdas', 'futuro', 'picante'];
+const cats = () => ALLCATS.filter(c => c !== 'picante' || C.setting('adult'));
+let DATA = null, deck = [], used = new Set(), sel = C.get('quien.cats', ['suave', 'fiesta', 'absurdas']);
+const optTime = C.$('#optTime');
+optTime.value = C.get('quien.time', 30);
+optTime.onchange = () => C.set('quien.time', +optTime.value);
+// Modo beber (solo con +18): el más votado bebe TRAGOS por ronda (tope fijo, también en empates)
+const TRAGOS = 2, optBeber = C.$('#optBeber');
+let beber = false;
+optBeber.onchange = () => {
+  if (optBeber.checked && !C.get('beber.aviso') && !confirm('🔞 Modo beber: solo para mayores de 18. Bebed con moderación; nadie tiene que beber y vale con agua o refresco.')) optBeber.checked = false;
+  else if (optBeber.checked) C.set('beber.aviso', 1);
+  beber = optBeber.checked;
+};
+const unit = () => beber ? '🍻' : 'pts';
+C.$$('[data-go]').forEach(b => b.onclick = e => { e.preventDefault(); C.show(b.dataset.go); });
+
+function renderCats() {
+  C.$('#cats').innerHTML = cats().filter(c => DATA[c]).map(c => `<button class="chip ${sel.includes(c) ? 'sel' : ''}" data-c="${c}">${DATA[c].emoji} ${DATA[c].nombre} <small>${DATA[c].frases.length}</small></button>`).join('');
+  C.$$('#cats .chip').forEach(b => b.onclick = () => {
+    const c = b.dataset.c; sel = sel.includes(c) ? sel.filter(x => x !== c) : [...sel, c];
+    C.set('quien.cats', sel); deck = []; renderCats();
+  });
+}
+// Frases propias del grupo, guardadas en el móvil
+function renderCustom() {
+  const cu = DATA.propias.frases = C.get('quien.custom', []);
+  C.$('#cuN').textContent = cu.length ? `(${cu.length})` : '';
+  C.$('#cuList').innerHTML = cu.map((t, i) => `<button class="chip" data-i="${i}">${C.esc(t)} ✕</button>`).join('');
+  C.$$('#cuList .chip').forEach(b => b.onclick = () => { cu.splice(+b.dataset.i, 1); C.set('quien.custom', cu); deck = []; renderCustom(); });
+  renderCats();
+}
+const addCustom = () => {
+  const t = C.$('#cuIn').value.trim().replace(/^¿?quién es más probable que\s*/i, '').replace(/[?¿.]+$/, '');
+  if (!t) return;
+  const cu = C.get('quien.custom', []); if (cu.includes(t)) return C.toast('Ya la tenéis');
+  cu.push(t); C.set('quien.custom', cu); C.$('#cuIn').value = '';
+  if (!sel.includes('propias')) { sel.push('propias'); C.set('quien.cats', sel); }
+  deck = []; renderCustom();
+};
+C.$('#cuAdd').onclick = addCustom;
+C.$('#cuIn').onkeydown = e => { if (e.key === 'Enter') addCustom(); };
+// Mazo sin repeticiones: no vuelve a salir una frase hasta agotar todas las elegidas
+function nextPhrase() {
+  if (!deck.length) {
+    const cs = sel.filter(c => cats().includes(c) && DATA[c] && DATA[c].frases.length);
+    const all = (cs.length ? cs : ['suave']).flatMap(c => DATA[c].frases.map(t => ({ t, c })));
+    let left = all.filter(p => !used.has(p.t));
+    if (!left.length) { used.clear(); left = all; }
+    deck = C.shuffle(left);
+  }
+  const p = deck.pop(); used.add(p.t); return p;
+}
+const label = c => DATA && DATA[c] ? `${DATA[c].emoji} ${DATA[c].nombre}` : '';
+
+// ---------- Un móvil ----------
+let L = { players: [], score: {}, round: 0, cur: null }, picker = null, F = null;
+const av = n => C.avatar ? C.avatar(n, 28) + ' ' : '';
+const lSave = screen => C.saveGame({ ...L, screen, used: [...used], sel, beber });
+C.$('#localBtn').onclick = () => {
+  picker ||= C.playerPicker(C.$('#lpPick'), { min: 2, onChange: a => C.$('#lpGo').disabled = a.length < 2 });
+  picker.refresh(); C.$('#lpGo').disabled = C.players().length < 2; C.show('lplayers');
+};
+C.$('#lpGo').onclick = () => { C.clearGame(); L = { players: C.players(), score: {}, round: 0 }; lRound(); };
+function lRound(again) {
+  if (beber) C.$('#lHint').textContent = `A la de tres, todos señalan. Toca a quien haya señalado la mayoría: bebe ${TRAGOS} 🍻.`;
+  if (!again) { L.round++; L.cur = nextPhrase(); C.stat('quien', 'rondas'); }
+  C.$('#lRound').textContent = `Ronda ${L.round} · ${label(L.cur.c)}`;
+  const t = C.$('#lText'); t.textContent = L.cur.t + '?'; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop');
+  C.$('#lVote').innerHTML = L.players.map((n, i) => `<button class="pl" data-i="${i}">${av(n)}${C.esc(n)}<small>${L.score[n] || 0} ${unit()}</small></button>`).join('');
+  C.$$('#lVote .pl').forEach(b => b.onclick = () => {
+    const n = L.players[+b.dataset.i]; L.score[n] = (L.score[n] || 0) + (beber ? TRAGOS : 1); C.vibrate(30); C.beep(880);
+    C.statPlayer('quien', n, 'votos'); L.last = n;
+    lShowScore();
+    if (F && L.round >= F.preguntas) { C.clearGame(); C.fiesta.roundDone(L.score); }
+  });
+  lSave('lgame'); C.show('lgame');
+}
+function lShowScore() { C.$('#lWin').textContent = beber ? `${L.last} bebe ${TRAGOS} 🍻` : `${L.last} 🍻`; C.$('#lTitle').textContent = beber ? 'Tragos' : 'Marcador'; renderLScore(); lSave('lscore');
+  C.shareButton?.('#lscore .dock', () => ({ game: 'quien', subtitle: beber ? '🍻 Tragos' : 'Votos recibidos', highlight: '', rows: [...L.players].sort((a, b) => (L.score[b] || 0) - (L.score[a] || 0)).map(n => ({ name: n, value: L.score[n] || 0, label: beber ? '🍻' : 'votos' })) }));
+  C.show('lscore'); }
+function renderLScore() {
+  const max = Math.max(1, ...Object.values(L.score));
+  C.$('#lScore').innerHTML = [...L.players].sort((a, b) => (L.score[b] || 0) - (L.score[a] || 0))
+    .map(n => `<div class="bar"><i style="width:${(L.score[n] || 0) / max * 100}%"></i><span>${av(n)}${C.esc(n)}</span><b>${L.score[n] || 0}</b></div>`).join('');
+}
+C.$('#lSkip').onclick = () => lRound();
+C.$('#lNext').onclick = () => lRound();
+C.$('#lQuit').onclick = e => { e.preventDefault(); C.show('menu'); };
+C.$('#lEnd').onclick = () => {
+  const max = Math.max(0, ...Object.values(L.score));
+  if (max) {
+    C.stat('quien', 'partidas');
+    L.players.filter(n => L.score[n] === max).forEach(n => C.statPlayer('quien', n, 'gana'));
+  }
+  C.clearGame();
+  if (!beber) return C.show('menu');
+  C.$('#tList').innerHTML = [...L.players].sort((a, b) => (L.score[b] || 0) - (L.score[a] || 0))
+    .map(n => `<div class="bar"><span>${av(n)}${C.esc(n)}</span><b>${L.score[n] || 0} 🍻</b></div>`).join('');
+  C.show('tragos');
+};
+
+// ---------- Sala ----------
+// state: { game, phase:'lobby'|'vote'|'result', round, text, cat, secs, ends, names:{id:name},
+//          votes:{voter:target}, score:{id:pts}, winners:[ids] }
+let room = null, S = null, myVote = null, tick = null;
+const online = () => room.players.filter(p => p.online);
+const nameOf = id => (S && S.names && S.names[id]) || (room.players.find(p => p.id === id) || {}).name || '¿?';
+
+function askName(then) {
+  C.$('#nameIn').value = C.myName();
+  C.$('#nameOk').onclick = () => {
+    const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+    C.setMyName(n); then(n);
+  };
+  C.show('name'); setTimeout(() => C.$('#nameIn').focus(), 50);
+}
+function enter(code, hosting) {
+  const go = n => {
+    room = Room.join(code, n, {
+      onPlayers() { if (room.isHost) hostSync(); render(); },
+      onState(s) { if (s && s.game && s.game !== 'quien') { location.href = `../${s.game}/?sala=${room.code}`; return; } S = s; render(); },
+      onMsg(d, from) { if (room.isHost) hostMsg(d, from); },
+      onStatus(s) { C.$('#status').textContent = s === 'open' ? '' : 'Reconectando…'; },
+    });
+    history.replaceState(null, '', `?sala=${code}`); C.saveGame({ sala: code });
+    C.$('#code').textContent = code; S = null; myVote = null; render();
+    clearInterval(tick); tick = setInterval(onTick, 500);
+  };
+  hosting && C.myName() ? go(C.myName()) : askName(go);
+}
+C.$('#hostBtn').onclick = () => { if (!sel.length) return C.toast('Elige al menos una categoría'); enter(Room.newCode(), true); };
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('El código tiene 4 letras'); enter(c); };
+C.$$('[data-quit]').forEach(b => b.onclick = e => {
+  e.preventDefault(); if (!confirm('¿Salir de la sala?')) return;
+  room && room.leave(); room = null; clearInterval(tick); C.clearGame(); history.replaceState(null, '', location.pathname); C.show('menu');
+});
+
+// Host: publica el estado (el relé lo guarda; si el host se va, el siguiente lo hereda)
+function pub(patch) { S = { ...S, ...patch }; room.setState(S); render(); }
+function hostSync() {
+  if (!S) S = { game: 'quien', phase: 'lobby', round: 0, names: {}, votes: {}, score: {}, secs: +optTime.value, beber };
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  if (JSON.stringify(names) !== JSON.stringify(S.names) || !room.state) pub({ names });
+}
+function hostMsg(d, from) {
+  if (!S || S.phase !== 'vote' || d.r !== S.round || !S.names[d.to]) return;
+  pub({ votes: { ...S.votes, [from]: d.to } });
+}
+function startRound() {
+  const p = nextPhrase();
+  const names = { ...S.names }; room.players.forEach(x => names[x.id] = x.name);
+  myVote = null;
+  pub({ phase: 'vote', round: S.round + 1, text: p.t, cat: p.c, votes: {}, winners: [], names, active: online().map(x => x.id),
+        ends: S.secs ? Date.now() + S.secs * 1000 : 0 });
+}
+function closeVote() {
+  const n = {}; Object.values(S.votes).forEach(t => n[t] = (n[t] || 0) + 1);
+  const max = Math.max(0, ...Object.values(n));
+  const winners = max ? Object.keys(n).filter(k => n[k] === max) : [];
+  const score = { ...S.score }; winners.forEach(w => score[w] = (score[w] || 0) + (S.beber ? TRAGOS : 1));
+  C.stat('quien', 'rondas');
+  Object.keys(n).forEach(id => C.statPlayer('quien', S.names[id], 'votos', n[id]));
+  pub({ phase: 'result', winners, score, ends: 0 });
+  C.beep(660, .2);
+}
+function onTick() {
+  if (!room || !S) return;
+  if (S.phase === 'vote') {
+    if (S.ends) C.$('#vTimer').textContent = `⏱ ${Math.max(0, Math.ceil((S.ends - Date.now()) / 1000))} s`;
+    if (room.isHost) {
+      const on = online(), done = on.length && on.every(p => S.votes[p.id]);
+      if (done || (S.ends && Date.now() > S.ends)) closeVote();
+    }
+  }
+}
+C.$('#startBtn').onclick = () => { if (online().length < 2) return C.toast('Hacen falta al menos 2 móviles'); startRound(); };
+C.$('#nextBtn').onclick = startRound;
+C.$('#vForce').onclick = closeVote;
+
+function render() {
+  if (!room) return;
+  const host = room.isHost;
+  if (!S || S.phase === 'lobby') {
+    C.$('#lobbyList').innerHTML = room.players.map(p => `<div class="pl ${p.online ? '' : 'off'}"><span class="dot"></span>${av(p.name)}${C.esc(p.name)}${p.id === room.host ? '<small>👑 anfitrión</small>' : ''}${p.id === room.me ? '<small>tú</small>' : ''}</div>`).join('');
+    C.$('#startBtn').hidden = !host; C.$('#waitHost').hidden = host;
+    return C.show('lobby');
+  }
+  if (S.phase === 'vote') {
+    const t = C.$('#vText'); if (t.dataset.r != S.round) { t.dataset.r = S.round; t.textContent = S.text + '?'; myVote = S.votes[room.me] || null; C.vibrate(40); }
+    if (!S.ends) C.$('#vTimer').textContent = `Ronda ${S.round}`;
+    const ids = (S.active || Object.keys(S.names)).filter(id => S.names[id]);
+    C.$('#vList').innerHTML = ids.map(id => `<button class="pl ${myVote === id ? 'sel' : ''}" data-id="${id}">${av(S.names[id])}${C.esc(S.names[id])}</button>`).join('');
+    C.$$('#vList .pl').forEach(b => b.onclick = () => {
+      myVote = b.dataset.id; C.vibrate(20);
+      if (host) hostMsg({ r: S.round, to: myVote }, room.me); else room.send({ r: S.round, to: myVote });
+      render();
+    });
+    const on = online(), n = on.filter(p => S.votes[p.id]).length;
+    C.$('#vInfo').textContent = `Han votado ${n} de ${on.length}` + (myVote ? ' · puedes cambiar tu voto' : '');
+    C.$('#vForce').hidden = !host;
+    return C.show('vote');
+  }
+  // result
+  const n = {}; Object.values(S.votes).forEach(t => n[t] = (n[t] || 0) + 1);
+  const max = Math.max(1, ...Object.values(n));
+  C.$('#rRound').textContent = `Ronda ${S.round} · ${label(S.cat)}`;
+  C.$('#rText').textContent = `¿Quién es más probable que ${S.text}?`;
+  C.$('#rWin').textContent = S.winners.length ? S.winners.map(nameOf).join(' y ') + (S.beber ? (S.winners.length > 1 ? ' beben ' : ' bebe ') + TRAGOS : '') + ' 🍻' : 'Nadie ha votado';
+  C.$('#rBars').innerHTML = Object.keys(n).sort((a, b) => n[b] - n[a]).map(id =>
+    `<div class="bar ${S.winners.includes(id) ? 'win' : ''}"><i style="width:${n[id] / max * 100}%"></i><span>${av(nameOf(id))}${C.esc(nameOf(id))}</span><b>${n[id]} 🗳️</b></div>`).join('');
+  C.$('#rLbl').textContent = S.beber ? '🍻 Ranking de tragos' : 'Marcador';
+  const smax = Math.max(1, ...Object.values(S.score));
+  C.$('#rScore').innerHTML = Object.keys(S.names).sort((a, b) => (S.score[b] || 0) - (S.score[a] || 0)).map(id =>
+    `<div class="bar"><i style="width:${(S.score[id] || 0) / smax * 100}%"></i><span>${av(nameOf(id))}${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''}</span><b>${S.score[id] || 0}${S.beber ? ' 🍻' : ''}</b></div>`).join('');
+  C.$('#nextBtn').hidden = !host; C.$('#rWait').hidden = host;
+  C.show('result');
+}
+
+Promise.all([C.json('frases.json'), C.ready]).then(([d]) => {
+  DATA = d; DATA.propias = { nombre: 'Propias', emoji: '✍️', frases: [] };
+  sel = sel.filter(c => DATA[c]); renderCustom();
+  C.$('#beberRow').hidden = !C.setting('adult');
+  const code = new URLSearchParams(location.search).get('sala');
+  if (code) return enter(code.toUpperCase());
+  C.ready.then(() => (F = C.fiesta.active() && C.fiesta.config('quien'))
+    ? (C.clearGame(), beber = !!F.beber, L = { players: F.players, score: {}, round: 0 }, lRound()) : C.resumePrompt({
+    onResume: s => {
+      if (s.sala) return enter(s.sala);
+      used = new Set(s.used || []); if (s.sel) sel = s.sel;
+      L = { players: s.players, score: s.score, round: s.round, cur: s.cur, last: s.last }; beber = optBeber.checked = !!s.beber;
+      s.screen === 'lscore' ? lShowScore() : lRound(true);
+    },
+    onNew() {},
+  }));
+});
+</script>
+</body>
+</html>

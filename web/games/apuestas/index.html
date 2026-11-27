@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#2E7D32">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>Apuestas</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+#aviso,#pass{align-items:center;justify-content:center;text-align:center}
+#aviso .big,#pass .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px;font-weight:600;color:var(--fg);text-align:left;width:100%}
+.pl small{margin-left:auto;color:var(--muted);font-weight:500;white-space:nowrap}
+.pl.off{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.off .dot{background:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.bet{background:#2E7D32;color:#fff;border-radius:18px;padding:18px;margin:8px 0}
+.bet small{opacity:.8;font-weight:700;letter-spacing:.5px}
+.bet .q{font-size:22px;font-weight:800;line-height:1.25;margin-top:6px}
+.opt{display:block;width:100%;text-align:left;padding:12px 14px;margin:6px 0;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:17px;font-weight:600}
+.opt.sel{border:2px solid #2E7D32;background:#2E7D3222}
+.opt small{float:right;color:var(--muted);font-weight:500}
+.stakes{display:flex;gap:8px;margin:10px 0}
+.stakes .chip{flex:1;justify-content:center;font-size:18px}
+.res{border:2px solid #2E7D32;border-radius:14px;padding:12px;margin:8px 0;background:var(--card);font-size:15px;line-height:1.5}
+.hist{font-size:14px;color:var(--muted);line-height:1.5;margin:0;padding-left:18px}
+.emo{font-size:64px;text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Se puede jugar con agua, refresco o <b>con fichas</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section class="screen" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🎰 Apuestas</h1>
+  <p class="sub">La casa de apuestas de la noche. Acompaña a cualquier otro juego o situación.</p>
+  <div class="card"><b>Cómo se juega</b><p class="sub" style="margin:6px 0 0">Se lanza una apuesta («¿Quién irá antes al baño?»). Cada uno apuesta en secreto de 1 a 3 tragos a una opción. Cuando se sabe el resultado: los que fallan beben lo apostado y los que aciertan lo reparten, multiplicado si pocos acertaron.</p></div>
+  <div class="lbl">Unirme a una sala</div>
+  <div class="row"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+    <button class="btn sec" id="localBtn">📱 Un solo móvil</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Así te verán los demás.</p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre">
+  <div class="dock">
+    <button class="btn" id="nameOk">Entrar</button>
+    <button class="btn sec" id="nameCancel">Cancelar</button>
+  </div>
+</section>
+
+<section class="screen" id="setup">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>📱 Un solo móvil</h1>
+  <p class="sub">Os pasáis el móvil para apostar en secreto.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="sModes"></div>
+  <div class="dock"><button class="btn" id="localGo">🎰 Abrir la casa</button><button class="btn sec" id="setupBack">Volver</button></div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <p class="sub" style="text-align:center;margin-bottom:0">Código de la sala</p>
+  <div class="code" id="code">····</div>
+  <p class="sub" style="text-align:center">Entrad desde Cartos → «Unirme a una sala» <span class="st"></span></p>
+  <div class="lbl">Jugadores (<span id="lCount">0</span>)</div>
+  <div class="list" id="lPlayers"></div>
+  <div id="lOpts"></div>
+  <div class="dock" id="lDock"></div>
+</section>
+
+<section class="screen" id="pass">
+  <div class="big">🤫</div>
+  <h1>Pasa el móvil a <span id="passWho"></span></h1>
+  <p class="sub">Que nadie más mire: su apuesta es secreta.</p>
+  <div class="dock" style="width:100%"><button class="btn" id="passOk">Soy <span id="passWho2"></span>, a apostar</button></div>
+</section>
+
+<section class="screen" id="play">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="pBody"></div>
+</section>
+
+<section class="screen" id="end">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="eBody"></div>
+  <div class="dock" id="eDock"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const ID = 'apuestas';
+const MAX = 3, TOPE = 6, CUOTA_MAX = 3;
+const JUEGOS = ['Tabú', 'Mímica', 'la bomba', 'Yo nunca', '¿Quién soy?', 'cartas', 'Trivial', 'Mayor o menor', 'la ruleta', 'Heads up'];
+const KINDS = { p: '👥 Jugadores', s: '✅ Sí / no', l: '📝 Lista libre' };
+let room = null, local = false, S = null, bets = null, myBet = null, TPL = [], form = null, sel = null, seen = false, picker = null, players = [];
+const tpls = C.json('plantillas.json').then(d => TPL = d).catch(() => {});
+const nameOf = id => local ? id : (S && S.names && S.names[id]) || (room && room.players.find(p => p.id === id) || {}).name || '¿?';
+const online = id => local || !!(room && room.players.find(p => p.id === id && p.online));
+const pts = () => S.mode === 'pts';
+const isBank = () => local || (room && room.isHost);
+const unit = n => pts() ? `${n} ficha${n > 1 ? 's' : ''}` : `${n} trago${n > 1 ? 's' : ''}`;
+const score = id => { const s = S.sc[id] || {}; return (s.r || 0) - (s.b || 0); };
+
+// ---------- Sala ----------
+function askName(then) {
+  C.$('#nameIn').value = C.myName();
+  C.$('#nameOk').onclick = () => {
+    const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+    C.setMyName(n); then(n);
+  };
+  C.show('name'); setTimeout(() => C.$('#nameIn').focus(), 50);
+}
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+C.$('#nameCancel').onclick = () => { history.replaceState(null, '', location.pathname); C.show('menu'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+function enter(code) {
+  const go = n => {
+    local = false;
+    bets = C.get('apuestas.bets.' + code, null);
+    myBet = C.get('apuestas.mine.' + code, null);
+    room = Room.join(code, n, {
+      onPlayers() { if (room.isHost) hostSync(); render(); },
+      onState(s) {
+        if (s && s.game && s.game !== ID) { location.href = `../${s.game}/?sala=${room.code}`; return; }
+        S = s; if (room.isHost) hostSync(); render();
+      },
+      onMsg(d, from) {
+        if (d.t === 'who') hi();
+        else if (room.isHost) hostMsg(d, from);
+      },
+      onStatus(s) { C.$$('.st').forEach(e => e.textContent = s === 'open' ? '' : '· Reconectando…'); if (s === 'open') hi(); },
+    });
+    history.replaceState(null, '', `?sala=${code}`);
+    C.$('#code').textContent = code; S = null; render();
+    C.ready.then(() => C.saveGame({ sala: code }));
+  };
+  C.myName() ? go(C.myName()) : askName(go);
+}
+function hi() { if (room && !room.isHost) room.send({ t: 'hi', bet: myBet }); }
+C.$('#hostBtn').onclick = () => enter(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('El código tiene 4 letras'); enter(c); };
+C.$$('[data-quit]').forEach(b => b.onclick = e => {
+  e.preventDefault(); if (!confirm('¿Salir de la casa de apuestas?')) return;
+  C.clearGame(); room && room.leave(); room = null; local = false; S = null;
+  history.replaceState(null, '', location.pathname); C.show('menu');
+});
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && room) { room.isHost ? hostSync() : hi(); render(); } });
+
+function hostSync() {
+  if (!S) return pub({ game: ID, phase: 'lobby', mode: 'alc', names: {}, order: [], bet: null, voted: [], reveal: null, sc: {}, hist: [], last: null }), hostSync();
+  if (!bets) { bets = {}; keep(); room.send({ t: 'who' }); }
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  if (JSON.stringify(names) !== JSON.stringify(S.names)) pub({ names });
+  if (S.phase !== 'play') return;
+  const fresh = room.players.filter(p => p.online && !S.order.includes(p.id)).map(p => p.id);
+  if (fresh.length) pub({ order: [...S.order, ...fresh] });
+}
+function hostMsg(d, from) {
+  if (!S || S.phase !== 'play' || !S.order.includes(from)) return;
+  if (d.t === 'hi') { if (d.bet && S.bet && d.bet.bid === S.bet.id) place(from, d.bet.o, d.bet.n); return; }
+  if (d.t === 'bet' && S.bet && d.bid === S.bet.id) place(from, d.o, d.n);
+}
+function startRoom() {
+  const ids = room.players.filter(p => p.online).map(p => p.id);
+  if (ids.length < 2) return C.toast('Hacen falta 2 jugadores');
+  bets = {}; keep();
+  pub({ phase: 'play', order: ids, sc: {}, hist: [], last: null, bet: null, voted: [], reveal: null });
+}
+
+// ---------- Banca (anfitrión o móvil único) ----------
+function pub(patch) { S = { ...S, ...patch }; if (room) room.setState(S); else C.saveGame({ local: S, bets }); render(); }
+function keep() { if (room) C.set('apuestas.bets.' + room.code, bets); }
+function fill(t) {
+  const ns = S.order.map(nameOf), x = C.pick(ns), y = C.pick(ns.filter(n => n !== x)) || x;
+  return t.replace(/\{X\}/g, x).replace(/\{Y\}/g, y).replace(/\{J\}/g, C.pick(JUEGOS));
+}
+function newForm() {
+  const all = TPL.length ? TPL : ['p|¿Quién gana la próxima ronda?'];
+  const [k, q, ...opts] = C.pick(all).split('|');
+  form = { k, q: fill(q), opts: opts.map(fill).join(', ') };
+}
+function optsOf(f) {
+  if (f.k === 'p') return S.order.map(nameOf);
+  if (f.k === 's') return ['Sí', 'No'];
+  return [...new Set(f.opts.split(',').map(s => s.trim()).filter(Boolean))].slice(0, 8);
+}
+function openBet() {
+  const q = C.$('#qIn').value.trim(), opts = optsOf({ ...form, opts: C.$('#optIn').value });
+  if (!q) return C.toast('Escribe la apuesta');
+  if (opts.length < 2) return C.toast('Pon al menos 2 opciones, separadas por comas');
+  bets = {}; keep(); form = null; sel = null; seen = false;
+  C.stat(ID, 'apuestas');
+  pub({ bet: { id: Date.now().toString(36), q, opts, st: 'open' }, voted: [], reveal: null, last: null, turn: 0 });
+}
+function place(from, o, n) {
+  if (!S.bet || S.bet.st !== 'open' || S.voted.includes(from)) return;
+  n = Math.round(+n);
+  if (n !== 0 && (!S.bet.opts.includes(o) || !(n >= 1 && n <= MAX))) return;
+  bets[from] = n ? { o, n } : null; keep();
+  const voted = [...S.voted, from];
+  if (local) { seen = false; sel = null; const turn = S.turn + 1; return turn >= S.order.length ? (pub({ voted, turn }), closeBet()) : pub({ voted, turn }); }
+  pub({ voted });
+}
+function closeBet() { pub({ bet: { ...S.bet, st: 'closed' }, reveal: { ...bets } }); }
+function resolve(win) {
+  const all = Object.entries(S.reveal || {}).filter(([, b]) => b), sc = JSON.parse(JSON.stringify(S.sc)), lines = [];
+  if (win === null) {
+    lines.push('Apuesta anulada: nadie bebe');
+  } else {
+    const hits = all.filter(([, b]) => b.o === win).length;
+    const cuota = hits ? Math.min(CUOTA_MAX, Math.max(1, Math.round(all.length / hits))) : 0;
+    all.forEach(([id, b]) => {
+      const s = sc[id] ||= { b: 0, r: 0, a: 0, f: 0 }, nm = nameOf(id);
+      if (b.o === win) {
+        const r = Math.min(TOPE, b.n * cuota); s.r += r; s.a++;
+        C.statPlayer(ID, nm, 'acierta');
+        lines.push(`✅ ${nm} acierta (${unit(b.n)} ×${cuota}) → ${pts() ? 'gana ' + unit(r) : 'reparte ' + unit(r)}`);
+      } else {
+        s.b += b.n; s.f++;
+        C.statPlayer(ID, nm, 'bebe', b.n);
+        lines.push(`❌ ${nm} falla (${C.esc(b.o)}) → ${pts() ? 'pierde ' + unit(b.n) : 'bebe ' + unit(b.n)}`);
+      }
+    });
+    if (!all.length) lines.push('Nadie había apostado');
+  }
+  const last = { q: S.bet.q, win, lines };
+  bets = {}; keep();
+  pub({ bet: null, reveal: null, voted: [], sc, last, hist: [...S.hist, last].slice(-40) });
+}
+function finish() {
+  if (!confirm('¿Cerrar la casa de apuestas?')) return;
+  const best = S.order.slice().sort((a, b) => score(b) - score(a))[0];
+  C.stat(ID, 'partidas'); if (best && score(best) > 0) C.statPlayer(ID, nameOf(best), 'gana');
+  pub({ phase: 'end', bet: null, reveal: null });
+}
+function again() { bets = {}; keep(); pub({ phase: room ? 'lobby' : 'play', sc: {}, hist: [], last: null, bet: null, voted: [], reveal: null }); }
+
+// ---------- Un móvil ----------
+let sMode = 'alc';
+function setupLocal(F) {
+  C.show('setup');
+  picker ||= C.playerPicker(C.$('#plist'), { min: 2, onChange: n => players = n.slice() });
+  if (F && F.players) { C.setPlayers(F.players); picker.refresh(); }
+  players = picker.names();
+  const modes = () => { C.$('#sModes').innerHTML = `<button class="chip${sMode === 'alc' ? ' sel' : ''}" data-k="alc">🍺 Con tragos</button><button class="chip${sMode === 'pts' ? ' sel' : ''}" data-k="pts">🪙 Sin alcohol (fichas)</button>`; C.$$('#sModes .chip').forEach(b => b.onclick = () => { sMode = b.dataset.k; modes(); }); };
+  modes();
+}
+C.$('#localBtn').onclick = () => setupLocal();
+C.$('#setupBack').onclick = () => C.show('menu');
+C.$('#localGo').onclick = () => {
+  if (players.length < 2) return C.toast('Hacen falta 2 jugadores');
+  local = true; room = null; bets = {};
+  S = { game: ID, phase: 'play', mode: sMode, order: players.slice(), bet: null, voted: [], reveal: null, sc: {}, hist: [], last: null, turn: 0 };
+  pub({});
+};
+C.$('#passOk').onclick = () => { seen = true; render(); };
+
+// ---------- Pintar ----------
+function board(ids) {
+  const sorted = ids.slice().sort((a, b) => score(b) - score(a));
+  return sorted.map(id => { const s = S.sc[id] || {}; return `<div class="pl${online(id) ? '' : ' off'}"><span class="dot"></span>${C.esc(nameOf(id))}${room && id === room.me ? ' (tú)' : ''}<small>✅ ${s.a || 0} · ${pts() ? `🪙 ${score(id) > 0 ? '+' : ''}${score(id)}` : `🍺 ${s.b || 0} · 🫴 ${s.r || 0}`}</small></div>`; }).join('');
+}
+function render() {
+  if (!S) return room ? renderLobby() : null;
+  if (S.phase === 'lobby' || (room && S.phase === 'play' && !S.order.includes(room.me))) return renderLobby();
+  if (S.phase === 'end') return renderEnd();
+  if (local && S.bet && S.bet.st === 'open' && !seen) {
+    const w = S.order[S.turn];
+    C.$('#passWho').textContent = w; C.$('#passWho2').textContent = w;
+    return C.show('pass');
+  }
+  renderPlay();
+}
+function renderLobby() {
+  C.show('lobby');
+  const ps = room.players;
+  C.$('#lCount').textContent = ps.filter(p => p.online).length;
+  C.$('#lPlayers').innerHTML = ps.map(p => `<div class="pl${p.online ? '' : ' off'}"><span class="dot"></span>${C.esc(p.name)}${p.id === room.host ? ' 👑' : ''}${p.id === room.me ? ' (tú)' : ''}</div>`).join('');
+  if (!S) { C.$('#lOpts').innerHTML = ''; C.$('#lDock').innerHTML = ''; return; }
+  if (S.phase === 'play') { C.$('#lOpts').innerHTML = '<p class="sub">Entrando…</p>'; C.$('#lDock').innerHTML = ''; return; }
+  if (!room.isHost) {
+    C.$('#lOpts').innerHTML = `<p class="sub">Modo: ${pts() ? 'sin alcohol (fichas)' : 'con tragos'}</p>`;
+    C.$('#lDock').innerHTML = '<p class="sub" style="text-align:center">Esperando a que el anfitrión abra la casa…</p>'; return;
+  }
+  C.$('#lOpts').innerHTML = `<div class="lbl">Modo</div><div class="chips">
+    <button class="chip${pts() ? '' : ' sel'}" data-mode="alc">🍺 Con tragos</button><button class="chip${pts() ? ' sel' : ''}" data-mode="pts">🪙 Sin alcohol (fichas)</button></div>`;
+  C.$$('[data-mode]').forEach(b => b.onclick = () => pub({ mode: b.dataset.mode }));
+  C.$('#lDock').innerHTML = '<button class="btn" id="startBtn">🎰 Abrir la casa</button>';
+  C.$('#startBtn').onclick = startRoom;
+}
+function betBox(tag) { return `<div class="bet"><small>${tag}</small><div class="q" id="betQ">${C.esc(S.bet.q)}</div></div>`; }
+function renderPlay() {
+  C.show('play');
+  const me = local ? S.order[S.turn] : room.me, bank = isBank();
+  let h = '';
+  if (S.last) h += `<div class="res" id="last"><b>${C.esc(S.last.q)}</b><br>${S.last.win === null ? '' : `Resultado: <b>${C.esc(S.last.win)}</b><br>`}${S.last.lines.join('<br>')}</div>`;
+  if (!S.bet) {
+    if (bank) {
+      if (!form) newForm();
+      h += `<div class="lbl">Nueva apuesta</div><input class="field" id="qIn" maxlength="120" placeholder="¿Quién…?">
+        <div class="chips" id="kinds" style="margin:10px 0">${Object.keys(KINDS).map(k => `<button class="chip${form.k === k ? ' sel' : ''}" data-k="${k}">${KINDS[k]}</button>`).join('')}</div>
+        <input class="field" id="optIn" maxlength="160" placeholder="Opciones separadas por comas" style="${form.k === 'l' ? '' : 'display:none'}">
+        <div class="btns row" style="margin-top:10px"><button class="btn sec" id="tplBtn">🎲 Otra plantilla</button><button class="btn" id="openBtn">🎰 Abrir apuestas</button></div>`;
+    } else h += `<p class="sub" id="waitBet">⏳ Esperando a que la banca lance una apuesta…</p>`;
+  } else if (S.bet.st === 'open') {
+    const done = S.voted.includes(me);
+    if (!local && done) h += betBox('APUESTAS ABIERTAS') + `<p class="sub" id="betDone">🤫 Apuesta hecha${myBet && myBet.bid === S.bet.id ? `: ${unit(myBet.n)} a «${C.esc(myBet.o)}»` : ''}. Nadie más la ve.</p>`;
+    else {
+      h += betBox(local ? `APUESTA DE ${C.esc(me).toUpperCase()}` : 'APUESTA EN SECRETO');
+      h += `<div id="opts">${S.bet.opts.map((o, i) => `<button class="opt${sel && sel.o === o ? ' sel' : ''}" data-i="${i}">${C.esc(o)}</button>`).join('')}</div>
+        <div class="stakes" id="stakes">${[1, 2, 3].slice(0, MAX).map(n => `<button class="chip${(sel && sel.n || 1) === n ? ' sel' : ''}" data-n="${n}">${pts() ? '🪙' : '🍺'} ${n}</button>`).join('')}</div>
+        <div class="btns row"><button class="btn" id="betBtn">Apostar</button><button class="btn sec" id="noBet">Paso</button></div>`;
+    }
+    if (!local) h += `<p class="sub" id="votedCount">Han apostado ${S.voted.length} de ${S.order.filter(online).length}</p>`;
+    if (bank && !local) h += `<button class="btn sec" id="closeBtn" style="width:100%">🔒 Cerrar apuestas</button>`;
+  } else {
+    h += betBox('APUESTAS CERRADAS');
+    const rv = Object.entries(S.reveal || {}).filter(([, b]) => b);
+    h += `<div class="list" id="reveal">${S.bet.opts.map(o => { const who = rv.filter(([, b]) => b.o === o); return `<div class="pl">${C.esc(o)}<small>${who.length ? who.map(([id, b]) => C.esc(nameOf(id)) + ' ' + b.n).join(' · ') : '—'}</small></div>`; }).join('')}</div>`;
+    if (bank) h += `<div class="lbl">¿Qué ha pasado?</div><div id="wins">${S.bet.opts.map((o, i) => `<button class="opt win" data-i="${i}">🏁 ${C.esc(o)}</button>`).join('')}</div><button class="btn sec" id="voidBtn" style="width:100%">Anular apuesta</button>`;
+    else h += `<p class="sub" id="waitRes">⏳ La banca marcará el resultado cuando se sepa.</p>`;
+  }
+  h += `<div class="lbl">Marcador <span class="st" style="font-weight:400;color:var(--muted)"></span></div><div class="list" id="board">${board(S.order)}</div>`;
+  if (S.hist.length) h += `<div class="lbl">Historial</div><ul class="hist" id="hist">${S.hist.slice(-10).reverse().map(x => `<li>${C.esc(x.q)} → ${x.win === null ? 'anulada' : C.esc(x.win)}</li>`).join('')}</ul>`;
+  if (bank && !(local && S.bet)) h += `<button class="btn sec" id="endBtn" style="width:100%;margin:16px 0">🏁 Cerrar la casa</button>`;
+  C.$('#pBody').innerHTML = h;
+  const on = (s, fn) => C.$$(s).forEach(b => b.onclick = () => fn(b));
+  if (C.$('#qIn')) {
+    C.$('#qIn').value = form.q; C.$('#optIn').value = form.opts;
+    C.$('#qIn').oninput = () => form.q = C.$('#qIn').value;
+    C.$('#optIn').oninput = () => form.opts = C.$('#optIn').value;
+    C.$('#optIn').onkeydown = e => { if (e.key === 'Enter') openBet(); };
+  }
+  on('#kinds .chip', b => { form.k = b.dataset.k; render(); });
+  on('#tplBtn', () => { newForm(); render(); });
+  on('#openBtn', openBet);
+  on('#opts .opt', b => { sel = { n: 1, ...sel, o: S.bet.opts[+b.dataset.i] }; render(); });
+  on('#stakes .chip', b => { sel = { ...sel, n: +b.dataset.n }; render(); });
+  on('#betBtn', () => { if (!sel || !sel.o) return C.toast('Elige una opción'); bet(sel.o, sel.n || 1); });
+  on('#noBet', () => bet(null, 0));
+  on('#closeBtn', () => { if (!S.voted.length && !confirm('Nadie ha apostado todavía. ¿Cerrar igualmente?')) return; closeBet(); });
+  on('.win', b => resolve(S.bet.opts[+b.dataset.i]));
+  on('#voidBtn', () => confirm('¿Anular la apuesta? Nadie bebe.') && resolve(null));
+  on('#endBtn', finish);
+}
+function bet(o, n) {
+  const s = sel; sel = null;
+  if (local) return place(S.order[S.turn], o, n);
+  myBet = n ? { bid: S.bet.id, o, n } : { bid: S.bet.id, o: null, n: 0 };
+  C.set('apuestas.mine.' + room.code, myBet);
+  room.isHost ? place(room.me, o, n) : room.send({ t: 'bet', bid: S.bet.id, o, n });
+  if (!room.isHost) { S = { ...S, voted: [...S.voted, room.me] }; render(); }
+  return s;
+}
+function renderEnd() {
+  C.show('end');
+  const ids = S.order.slice().sort((a, b) => score(b) - score(a));
+  const most = S.order.slice().sort((a, b) => ((S.sc[b] || {}).b || 0) - ((S.sc[a] || {}).b || 0))[0];
+  C.$('#eBody').innerHTML = `<div class="emo">🏆</div><h1 style="text-align:center" id="winner">${ids[0] && score(ids[0]) > 0 ? C.esc(nameOf(ids[0])) + ' gana' : 'Empate'}</h1>
+    <p class="sub" style="text-align:center">${S.hist.length} apuestas${most && (S.sc[most] || {}).b ? ` · ${pts() ? 'más fichas perdidas' : 'el más bebido'}: ${C.esc(nameOf(most))}` : ''}</p>
+    <div class="list" id="board">${board(S.order)}</div>
+    <div class="lbl">Historial</div><ul class="hist">${S.hist.slice().reverse().map(x => `<li>${C.esc(x.q)} → ${x.win === null ? 'anulada' : C.esc(x.win)}</li>`).join('')}</ul>`;
+  C.$('#eDock').innerHTML = isBank() ? '<button class="btn" id="againBtn">🔁 Otra noche</button>' : '<p class="sub" style="text-align:center">El anfitrión puede empezar otra.</p>';
+  if (isBank()) C.$('#againBtn').onclick = again;
+  C.shareButton?.('#eDock', () => ({ game: ID, rows: ids.map(id => ({ name: nameOf(id), value: score(id) })) }));
+  C.ready.then(() => C.clearGame());
+}
+
+// ---------- Arranque ----------
+const q = new URLSearchParams(location.search).get('sala');
+C.$('#ageOk').onclick = () => {
+  if (q) return enter(q.toUpperCase());
+  const F = C.fiesta?.active() && C.fiesta.config(ID);
+  if (F) return setupLocal(F);
+  C.show('menu');
+  C.ready.then(() => C.resumePrompt({
+    onResume: s => { if (s.sala) return enter(s.sala); if (s.local) { local = true; S = s.local; bets = s.bets || {}; render(); } },
+    onNew: () => {},
+  }));
+};
+</script>
+</body>
+</html>

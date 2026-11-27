@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#00897B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Acento roulette</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00897B}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#4DD0C4}}
+:root[data-theme=dark]{--primary:#4DD0C4}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.who{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:800;min-height:36px;margin-top:6px}
+.cnt{color:var(--muted);font-size:13px;text-align:center}
+.mid{margin:auto 0;text-align:center}
+.big{font-size:88px;line-height:1}
+.wheel{position:relative;width:min(84vw,340px);aspect-ratio:1;margin:14px auto 6px}
+.wheel canvas{width:100%;height:100%;display:block}
+.wheel .pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid var(--fg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));z-index:1}
+.wheel .hub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--card);border:4px solid var(--fg);display:flex;align-items:center;justify-content:center;font-size:24px}
+.acc{text-align:center;min-height:96px}
+.acc .n{font-size:28px;font-weight:900;color:var(--primary)}
+.acc .t{color:var(--muted);font-size:15px;margin-top:4px}
+.pop-in{animation:ac-pop .35s ease-out}
+@keyframes ac-pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.fcard{margin:auto 0;padding:26px 18px;border-radius:26px;background:var(--card);border:2px solid var(--line);box-shadow:0 10px 30px rgb(0 0 0/.12);text-align:center}
+.fcard .tag{font-size:14px;font-weight:800;color:var(--primary)}
+.fcard .q{font-size:min(8vw,32px);font-weight:900;line-height:1.2;margin-top:12px}
+.rec{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:12px}
+.rec[hidden]{display:none}
+.rec .btn{width:auto;padding:0 20px}
+.rec .btn.on{background:#E53935;color:#fff}
+.rec .dot{width:12px;height:12px;border-radius:50%;background:#E53935;animation:ac-blink 1s infinite}
+@keyframes ac-blink{50%{opacity:.2}}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.opt{border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:18px;padding:14px 8px;font:inherit;font-weight:800;font-size:16px;cursor:pointer;min-height:92px}
+.opt .e{display:block;font-size:34px}
+.opt.ok{border-color:#43A047;background:rgb(67 160 71/.18)}
+.opt.ko{border-color:#E53935;background:rgb(229 57 53/.15)}
+.stars{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:16px}
+.stars button{border:0;border-radius:18px;background:var(--card);border:2px solid var(--line);color:var(--fg);font:inherit;font-size:30px;font-weight:900;padding:16px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stars button small{font-size:22px}
+.stars button:active{transform:scale(.94)}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow>span{flex:1;display:flex;align-items:center;gap:8px}
+.best{margin-top:18px;text-align:left}
+.clip{padding:12px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-top:8px}
+.clip .h{font-weight:800}
+.clip .s{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.clip audio{width:100%;height:40px}
+.clip .row{display:flex;gap:8px;margin-top:8px}
+.clip .row .btn{min-height:44px;font-size:15px}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🗣️ Acento roulette</h1>
+  <p class="sub">Gira la ruleta, lee la frase con el acento que toque y que el grupo te puntúe del 1 al 5. Caricaturas con cariño, nada de burlas.</p>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">Vueltas</div>
+  <div class="chips" id="laps"></div>
+  <div class="lbl">Grabar audio</div>
+  <div class="chips" id="recs"></div>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="dock"><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section id="pass" class="screen">
+  <a class="home" href="#" id="toSetup">‹ Ajustes</a>
+  <div class="mid">
+    <div class="cnt" id="pcnt"></div>
+    <div class="big" id="pava"></div>
+    <h1 id="pname"></h1>
+    <p class="sub" id="psub"></p>
+  </div>
+  <div class="dock"><button class="btn" id="toWheel">🎡 Girar la ruleta</button></div>
+</section>
+
+<section id="wheelS" class="screen">
+  <div class="who" id="wwho"></div>
+  <div class="wheel"><div class="pin"></div><canvas id="cv"></canvas><div class="hub">🗣️</div></div>
+  <div class="acc" id="acc"></div>
+  <div class="dock"><button class="btn" id="spin">Girar</button></div>
+</section>
+
+<section id="read" class="screen">
+  <div class="who" id="rwho"></div>
+  <div class="fcard"><div class="tag" id="rtag"></div><div class="q" id="q"></div></div>
+  <div class="rec" id="recBox"><button class="btn sec" id="recBtn">🎙️ Grabar</button></div>
+  <div class="dock"><button class="btn" id="readDone">✅ ¡Leída!</button><button class="btn sec" id="otherF">🔀 Otra frase</button></div>
+</section>
+
+<section id="guess" class="screen">
+  <div class="mid">
+    <h1>🤔 ¿Qué acento era?</h1>
+    <p class="sub" id="gsub"></p>
+    <div class="opts" id="opts"></div>
+  </div>
+  <div class="dock"><button class="btn" id="guessNext" hidden>Puntuar ➜</button></div>
+</section>
+
+<section id="rate" class="screen">
+  <div class="mid">
+    <div class="cnt" id="rcnt"></div>
+    <h1 id="rname"></h1>
+    <p class="sub">¿Qué tal la interpretación? El grupo decide.</p>
+    <div class="stars" id="stars"></div>
+  </div>
+</section>
+
+<section id="end" class="screen" style="text-align:center">
+  <div class="big">🏆</div>
+  <h1 id="winner"></h1>
+  <p class="sub" id="esub"></p>
+  <div class="score" id="rank"></div>
+  <div class="best" id="best"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const MODES = { normal: '👀 Normal', adivina: '🙈 Adivina el acento' };
+const LAPS = { 1: '1', 2: '2', 3: '3' };
+const RECS = { off: '🔇 No', on: '🎙️ Sí' };
+const EMO = ['😬', '🙂', '😄', '🤩', '🏆'];
+const COLS = ['#E53935', '#FB8C00', '#FDD835', '#43A047', '#00897B', '#1E88E5', '#5E35B1', '#D81B60', '#6D4C41', '#00ACC1', '#7CB342', '#8E24AA'];
+let cfg = Object.assign({ mode: 'normal', laps: '1', rec: 'off' }, C.get('acentos.cfg', {}));
+let data = null, players = C.players().slice(), picker = null, F = null, S = null;
+const clips = [];
+
+// --- Ajustes ---
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 2, onChange: n => { players = n.slice(); } });
+  const one = (el, opts, key) => {
+    el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+    el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = b.dataset.k; C.set('acentos.cfg', cfg); setup(); };
+  };
+  one(C.$('#modes'), MODES, 'mode'); one(C.$('#laps'), LAPS, 'laps'); one(C.$('#recs'), RECS, 'rec');
+}
+const idx = n => C.shuffle([...Array(n).keys()]);
+function newGame(o) {
+  clips.length = 0;
+  S = { ps: o.players.map(n => ({ n, pts: 0 })), turn: 0, total: o.players.length * o.laps, mode: o.mode, rec: o.rec,
+    ad: idx(data.acentos.length), fd: idx(data.frases.length), cur: null, screen: 'pass' };
+  C.stat('acentos', 'partidas');
+  showPass();
+}
+function save() { C.saveGame(S); }
+C.$('#go').onclick = () => {
+  if (players.length < 2) return C.toast('Añade al menos 2 jugadores');
+  newGame({ players, mode: cfg.mode, laps: +cfg.laps, rec: cfg.rec === 'on' });
+};
+C.$('#toSetup').onclick = e => { e.preventDefault(); C.clearGame(); setup(); C.show('setup'); };
+C.$('#again').onclick = () => { if (F) return; setup(); C.show('setup'); };
+
+// --- Turno ---
+const reader = () => S.ps[S.turn % S.ps.length];
+const draw1 = (k, n) => { if (!S[k].length) S[k] = idx(n); return S[k].pop(); };
+const acc = i => data.acentos[i];
+function showPass() {
+  const p = reader();
+  S.cur = null; S.screen = 'pass';
+  C.$('#pcnt').textContent = `Turno ${S.turn + 1} de ${S.total}`;
+  C.$('#pava').innerHTML = C.avatar(p.n, 96);
+  C.$('#pname').textContent = `Le toca a ${p.n}`;
+  C.$('#psub').textContent = S.mode === 'adivina' ? 'Solo tú miras la pantalla: los demás tienen que adivinar tu acento.' : 'Coge el móvil y gira la ruleta.';
+  C.$('#toSetup').style.display = F ? 'none' : '';
+  save(); C.show('pass');
+}
+C.$('#toWheel').onclick = () => {
+  const a = draw1('ad', data.acentos.length);
+  const others = C.shuffle([...data.acentos.keys()].filter(i => i !== a));
+  const wheel = C.shuffle([a, ...others.slice(0, 11)]);
+  S.cur = { a, f: draw1('fd', data.frases.length), wheel, opts: S.mode === 'adivina' ? C.shuffle([a, ...others.slice(11, 14)]) : null, guessed: null };
+  rot = 0; spun = false;
+  C.$('#wwho').innerHTML = `${C.avatar(reader().n, 28)} ${C.esc(reader().n)}`;
+  C.$('#acc').innerHTML = '<div class="t">Toca «Girar» y que decida el destino.</div>';
+  C.$('#spin').textContent = 'Girar'; C.$('#spin').disabled = false;
+  S.screen = 'wheelS'; save(); C.show('wheelS');
+  requestAnimationFrame(drawWheel);
+};
+
+// --- Ruleta ---
+const cv = C.$('#cv');
+let rot = 0, spun = false;
+function drawWheel() {
+  const w = S.cur.wheel, px = Math.round(cv.clientWidth * devicePixelRatio) || 600, R = px / 2, a = 2 * Math.PI / w.length;
+  if (cv.width !== px) cv.width = cv.height = px;
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, px, px);
+  ctx.save(); ctx.translate(R, R); ctx.rotate(rot - Math.PI / 2);
+  w.forEach((ai, i) => {
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R - 4, i * a, (i + 1) * a); ctx.closePath();
+    ctx.fillStyle = COLS[i % COLS.length]; ctx.fill(); ctx.lineWidth = px / 170; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.save(); ctx.rotate(i * a + a / 2); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = `${px / 13}px system-ui,sans-serif`; ctx.fillText(acc(ai).e, R * .72, 0);
+    ctx.restore();
+  });
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(R, R, R - 3, 0, 2 * Math.PI); ctx.lineWidth = px / 60; ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--fg') || '#222'; ctx.stroke();
+}
+C.$('#spin').onclick = () => {
+  if (spun) return toRead();
+  const w = S.cur.wheel, a = 2 * Math.PI / w.length, j = w.indexOf(S.cur.a);
+  const from = rot, to = 2 * Math.PI * 6 - (j * a + a / 2) + (Math.random() - .5) * a * .6;
+  const dur = C.setting('reduceMotion') ? 200 : 2800, t0 = performance.now();
+  let last = -1;
+  C.$('#spin').disabled = true; C.$('#acc').innerHTML = '';
+  const step = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    rot = from + (to - from) * e; drawWheel();
+    const seg = Math.floor((((-rot) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI) / a);
+    if (seg !== last) { last = seg; if (k < 1) C.beep(700, .02); }
+    if (k < 1) return requestAnimationFrame(step);
+    spun = true; C.vibrate(40); C.beep(1046, .2, 'triangle');
+    const x = acc(S.cur.a);
+    C.$('#acc').innerHTML = `<div class="pop-in"><div class="n">${x.e} ${C.esc(x.n)}</div><div class="t">${C.esc(x.t)}</div></div>`;
+    C.$('#spin').textContent = 'Ver la frase ➜'; C.$('#spin').disabled = false;
+  };
+  requestAnimationFrame(step);
+};
+
+// --- Lectura ---
+function toRead() {
+  const x = acc(S.cur.a);
+  C.$('#rwho').innerHTML = `${C.avatar(reader().n, 28)} ${C.esc(reader().n)}`;
+  C.$('#rtag').textContent = `${x.e} Léela como: ${x.n}`;
+  C.$('#q').textContent = data.frases[S.cur.f];
+  C.$('#recBox').hidden = !S.rec;
+  recUI();
+  S.screen = 'read'; save(); C.show('read');
+}
+C.$('#otherF').onclick = () => { S.cur.f = draw1('fd', data.frases.length); C.$('#q').textContent = data.frases[S.cur.f]; save(); };
+C.$('#readDone').onclick = async () => {
+  await stopRec();
+  C.stat('acentos', 'rondas');
+  if (S.mode === 'adivina') return showGuess();
+  showRate();
+};
+
+// --- Grabación ---
+let mr = null, chunks = [], recTimer = 0, recDone = null;
+function recUI() {
+  const b = C.$('#recBtn');
+  b.classList.toggle('on', !!mr);
+  b.innerHTML = mr ? '<span class="dot"></span> Parar' : (clips.some(c => c.turn === S.turn) ? '🎙️ Grabar otra vez' : '🎙️ Grabar');
+}
+async function startRec() {
+  let st;
+  try { st = await navigator.mediaDevices.getUserMedia({ audio: true, video: false }); }
+  catch { return C.toast('No hay acceso al micrófono'); }
+  chunks = [];
+  try { mr = new MediaRecorder(st); } catch { st.getTracks().forEach(t => t.stop()); return C.toast('Este móvil no puede grabar audio'); }
+  const turn = S.turn, who = reader().n, a = S.cur.a, f = S.cur.f, m = mr;
+  m.ondataavailable = e => e.data.size && chunks.push(e.data);
+  m.onstop = () => {
+    st.getTracks().forEach(t => t.stop());
+    if (chunks.length) {
+      const blob = new Blob(chunks, { type: m.mimeType || 'audio/webm' });
+      const i = clips.findIndex(c => c.turn === turn); if (i >= 0) { URL.revokeObjectURL(clips[i].url); clips.splice(i, 1); }
+      clips.push({ turn, who, a, f, blob, url: URL.createObjectURL(blob), score: 0 });
+    }
+    mr = null; clearTimeout(recTimer); recUI(); recDone?.(); recDone = null;
+  };
+  m.start(); recTimer = setTimeout(stopRec, 30000);
+  recUI();
+}
+function stopRec() {
+  if (!mr || mr.state === 'inactive') return Promise.resolve();
+  return new Promise(r => { recDone = r; mr.stop(); });
+}
+C.$('#recBtn').onclick = () => mr ? stopRec() : startRec();
+const ext = b => /mp4|aac/.test(b.type) ? 'm4a' : /ogg/.test(b.type) ? 'ogg' : 'webm';
+const clipName = c => `cartos-acento-${c.who.replace(/[^\wáéíóúñ-]+/gi, '')}-${c.turn + 1}.${ext(c.blob)}`;
+
+// --- Adivina ---
+function showGuess() {
+  S.screen = 'guess';
+  C.$('#gsub').textContent = `${reader().n} ha leído con un acento secreto. ¡Elegid uno!`;
+  C.$('#opts').innerHTML = S.cur.opts.map(i => `<button class="opt" data-i="${i}"><span class="e">${acc(i).e}</span>${C.esc(acc(i).n)}</button>`).join('');
+  C.$('#guessNext').hidden = true;
+  save(); C.show('guess');
+}
+C.$('#opts').onclick = e => {
+  const b = e.target.closest('.opt'); if (!b || S.cur.guessed !== null) return;
+  const ok = +b.dataset.i === S.cur.a;
+  S.cur.guessed = ok;
+  C.$$('#opts .opt').forEach(o => { if (+o.dataset.i === S.cur.a) o.classList.add('ok'); });
+  if (!ok) b.classList.add('ko');
+  if (ok) { reader().pts += 2; C.statPlayer('acentos', reader().n, 'adivinado'); }
+  C.toast(ok ? `¡Acertado! +2 para ${reader().n}` : `Era ${acc(S.cur.a).n}`);
+  C.vibrate(ok ? 60 : [40, 60, 40]);
+  C.$('#guessNext').hidden = false; save();
+};
+C.$('#guessNext').onclick = () => showRate();
+
+// --- Puntuar ---
+function showRate() {
+  S.screen = 'rate';
+  C.$('#rcnt').textContent = `${acc(S.cur.a).e} ${acc(S.cur.a).n}`;
+  C.$('#rname').textContent = reader().n;
+  C.$('#stars').innerHTML = [1, 2, 3, 4, 5].map(n => `<button data-n="${n}">${n}<small>${EMO[n - 1]}</small></button>`).join('');
+  save(); C.show('rate');
+}
+C.$('#stars').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const n = +b.dataset.n, p = reader();
+  p.pts += n; C.statPlayer('acentos', p.n, 'estrellas', n);
+  const c = clips.find(x => x.turn === S.turn); if (c) c.score = n;
+  C.beep(n >= 4 ? 1046 : 660, .12);
+  S.turn++;
+  if (S.turn >= S.total) return finish();
+  showPass();
+};
+
+// --- Final ---
+function finish() {
+  C.clearGame();
+  const r = S.ps.slice().sort((a, b) => b.pts - a.pts);
+  const pts = Object.fromEntries(S.ps.map(p => [p.n, p.pts]));
+  if (r[0].pts > (r[1]?.pts ?? -1)) C.statPlayer('acentos', r[0].n, 'gana');
+  if (F) return C.fiesta.roundDone(pts);
+  C.$('#winner').textContent = r[0].pts === r[1]?.pts ? '¡Empate en lo más alto!' : `¡${r[0].n} gana!`;
+  C.$('#esub').textContent = `${S.total} interpretaciones esta noche.`;
+  C.$('#rank').innerHTML = r.map((p, i) => `<div class="srow"><b>${i + 1}.</b><span>${C.avatar(p.n, 28)} ${C.esc(p.n)}</span><b>${p.pts} ⭐</b></div>`).join('');
+  const best = clips.slice().sort((a, b) => b.score - a.score);
+  C.$('#best').innerHTML = best.length ? '<div class="lbl">🎧 Lo mejor de la noche</div>' + best.map((c, i) =>
+    `<div class="clip"><div class="h">${i === 0 ? '🥇 ' : ''}${C.esc(c.who)} · ${acc(c.a).e} ${C.esc(acc(c.a).n)}${c.score ? ` · ${c.score} ⭐` : ''}</div>
+    <div class="s">«${C.esc(data.frases[c.f])}»</div><audio controls preload="metadata" src="${c.url}"></audio>
+    <div class="row"><button class="btn sec" data-save="${i}">💾 Guardar</button><button class="btn sec" data-share="${i}">📤 Compartir</button></div></div>`).join('') : '';
+  C.$('#best').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const c = best[b.dataset.save ?? b.dataset.share];
+    b.dataset.save != null ? C.saveFile(c.blob, clipName(c)) : C.shareFile(c.blob, clipName(c), 'Acento roulette');
+  };
+  C.$('#again').hidden = !!F;
+  C.shareButton?.('#end .dock', () => ({ game: 'acentos', rows: r.map(p => ({ name: p.n, value: p.pts, label: '⭐' })) }));
+  C.show('end');
+}
+
+addEventListener('pagehide', () => stopRec());
+
+const dataReady = C.json('frases.json').then(d => { data = d; });
+Promise.all([dataReady, C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config('acentos');
+  if (F) return newGame({ players: F.players, mode: 'normal', laps: 1, rec: false });
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { S = s; showPass(); }, onNew: () => {} });
+});
+</script>
+</body>
+</html>

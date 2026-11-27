@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#4E342E">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>El juego de los DNIs</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#6D4C41;--ok:#43A047}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#8D6E63}}
+:root[data-theme=dark]{--primary:#8D6E63}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;color:var(--fg);border-radius:9px;padding:8px 4px;font-size:14px;font-weight:600}
+.seg button.sel{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);font-weight:800}
+.hero{text-align:center;margin:8px 0 4px}
+.hero .em{font-size:64px;display:block}
+.pill{display:inline-block;background:var(--line);border-radius:10px;padding:5px 10px;font-size:14px;font-weight:700}
+.center{text-align:center}
+.big{font-size:26px;font-weight:900;margin:8px 0}
+.q{border-radius:24px;padding:20px;color:#fff;background:#6D4C41;font-size:min(6.5vw,26px);font-weight:800;line-height:1.25;margin:10px 0 12px;text-align:left}
+.q small{display:block;font-size:13px;opacity:.85;margin-bottom:6px;font-weight:700}
+.list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px;text-align:left}
+.pl b{margin-left:auto}.pl.off{opacity:.45}.pl .ok{color:var(--ok)}
+.delta{color:var(--ok);font-size:14px;margin-left:6px}
+.join{display:flex;gap:8px;margin-top:10px}.join .field{flex:1;text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center}.join .btn{width:auto}
+textarea.field{min-height:100px;resize:none;font-size:18px;width:100%;box-sizing:border-box}
+.flip{display:block;border:0;background:none;padding:0;font:inherit;color:inherit;perspective:1000px;width:100%;max-width:340px;height:230px;margin:14px auto;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;box-sizing:border-box}
+.front{background:linear-gradient(135deg,#6D4C41,#3E2723);color:#fff}
+.front .em{font-size:60px}
+.back{transform:rotateY(180deg);background:linear-gradient(135deg,#EFEBE9,#D7CCC8);color:#3E2723;border:2px solid #8D6E63;align-items:stretch;justify-content:flex-start;text-align:left}
+.dni-h{font-size:11px;font-weight:900;letter-spacing:1.5px;text-transform:uppercase;border-bottom:2px solid #8D6E63;padding-bottom:6px}
+.dni-b{display:flex;gap:14px;align-items:center;flex:1}
+.dni-b .who{font-size:30px;font-weight:900;line-height:1.1;word-break:break-word}
+.dni-b small{display:block;font-size:12px;font-weight:700;opacity:.7;text-transform:uppercase}
+.dni-f{font-family:monospace;font-size:12px;opacity:.6;letter-spacing:1px;word-break:break-all}
+.ans{margin-bottom:10px;text-align:left}
+.ans .h{display:flex;align-items:center;gap:8px;font-weight:800;margin-bottom:6px}
+.ans p{margin:4px 0;font-size:16px;line-height:1.3}
+.ans p i{color:var(--muted);font-style:normal;font-size:13px;display:block}
+.ans .chips{margin-top:8px}.ans .chip{font-size:14px;padding:7px 10px}
+.rev{perspective:900px;margin-bottom:12px;text-align:left}
+.rev .in{animation:flipin .7s ease both}
+@keyframes flipin{from{transform:rotateY(90deg) scale(.9);opacity:0}to{transform:none;opacity:1}}
+.rv{font-size:20px;font-weight:900;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.rv .arr{color:var(--primary)}
+.res{display:flex;flex-wrap:wrap;gap:6px;font-size:14px;margin-top:8px}
+.res span{border-radius:10px;padding:5px 9px;background:var(--line)}
+.res .ok{background:var(--ok);color:#fff}
+.shame{margin-top:10px;border:0;border-radius:12px;padding:9px 12px;font:inherit;font-weight:800;background:#F8BBD0;color:#880E4F}
+.shame[disabled]{opacity:.7}
+.ex{font-size:14px;color:var(--muted);line-height:1.45;text-align:left}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="setup">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="hero"><span class="em">🪪</span><h1>El juego de los DNIs</h1><p class="sub">A cada uno le toca en secreto el DNI de otro del grupo. Responded a las preguntas como si fuerais esa persona… y adivinad a quién imita cada uno.</p></div>
+  <div class="seg" id="modeSeg"><button data-m="local">📱 Un móvil</button><button data-m="sala">📡 Cada uno su móvil</button></div>
+  <div id="localBox">
+    <div class="lbl">Jugadores <span id="pcount"></span></div>
+    <div id="plist"></div>
+    <div class="lbl">Votación</div>
+    <div class="seg" id="voteSeg"><button data-v="grupo">👥 En grupo</button><button data-v="pasar">🔄 Pasando el móvil</button></div>
+  </div>
+  <div class="lbl">Temas</div>
+  <div class="chips" id="cats"></div>
+  <div class="lbl">Preguntas por ronda</div>
+  <div class="seg" id="qprSeg"><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
+  <div class="lbl">Rondas (un DNI nuevo cada ronda)</div>
+  <div class="seg" id="roundSeg"><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button></div>
+  <div class="dock"><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section class="screen" id="name">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="center">
+    <span style="font-size:56px">🪪</span>
+    <div class="big">¿Cómo te llamas?</div>
+    <p class="sub" id="nameSub">Así te verán los demás en la sala.</p>
+    <input class="field" id="myname" placeholder="Tu nombre" maxlength="16" autocomplete="off">
+  </div>
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button><button class="btn sec" id="nameBack">Volver</button></div>
+</section>
+
+<section class="screen" id="write">
+  <div class="row"><span class="pill" id="wTag"></span><span class="grow"></span><span class="pill" id="wCount"></span></div>
+  <div class="q" id="wQ"></div>
+  <div id="wForm">
+    <p class="sub" id="wAs"></p>
+    <textarea id="wText" class="field" maxlength="140" placeholder="Responde como lo haría tu DNI…"></textarea>
+    <div class="dock"><button class="btn" id="wSend">Enviar</button></div>
+  </div>
+  <div id="wDone" hidden class="center"><p style="font-size:56px;margin:14px 0 0">🤫</p><p class="sub">Respuesta enviada. Esperando al resto…</p></div>
+  <div class="dock" id="wHost" hidden><button class="btn sec" id="wClose">Cerrar respuestas ya</button></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="row"><a class="home" href="../../" id="playHome">‹ Cartos</a><span class="grow"></span><span class="pill" id="tag"></span></div>
+  <div id="pv" class="center"></div>
+  <div class="dock" id="pd"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const $ = C.$;
+const CATS = [['cotidianas', 'Cotidianas', '☕'], ['fiesta', 'Fiesta', '🎉'], ['amor', 'Amor', '💘'], ['trabajo', 'Trabajo y clase', '💼'], ['absurdas', 'Absurdas', '🦆'], ['picante', '+18 suave', '🌶️']];
+let O = Object.assign({ mode: 'local', vote: 'grupo', cats: ['cotidianas', 'fiesta', 'amor', 'trabajo', 'absurdas'], qpr: 3, rounds: 2 }, C.get('dnis.opts', {}));
+let Q = {}, names = C.players(), room = null, F = null;
+let S = null;   // estado público (en sala lo publica el host)
+let P = {};     // secretos del host: asg {imitador: imitado}, ans, votes, rev, delta
+let L = { seen: '', holding: false, guess: {}, gkey: '', need: '' };
+const dealKey = () => S.round + (sala() ? '' : ':' + S.turn);
+const catOk = c => c !== 'picante' || C.setting('adult');
+const saveO = () => C.set('dnis.opts', O);
+const sala = () => S && S.mode === 'sala';
+const isHost = () => !sala() || (room && room.isHost);
+const nm = id => C.esc((S && S.names && S.names[id]) || id || '¿?');
+const av = (id, s = 22) => C.avatar((S && S.names && S.names[id]) || id, s);
+const online = () => room ? room.players.filter(p => p.online !== false) : [];
+const active = () => sala() ? S.ids.filter(id => online().some(p => p.id === id)) : S.ids;
+
+/* ---------- Configuración ---------- */
+function drawSetup() {
+  C.$$('#modeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.m === O.mode));
+  C.$$('#voteSeg button').forEach(b => b.classList.toggle('sel', b.dataset.v === O.vote));
+  C.$$('#qprSeg button').forEach(b => b.classList.toggle('sel', +b.dataset.v === O.qpr));
+  C.$$('#roundSeg button').forEach(b => b.classList.toggle('sel', +b.dataset.v === O.rounds));
+  $('#localBox').hidden = O.mode !== 'local';
+  $('#pcount').textContent = `(${names.length})`;
+  $('#cats').innerHTML = CATS.filter(c => catOk(c[0])).map(c => `<button class="chip ${O.cats.includes(c[0]) ? 'sel' : ''}" data-c="${c[0]}">${c[2]} ${c[1]}</button>`).join('');
+  $('#go').textContent = O.mode === 'sala' ? '📡 Crear sala' : names.length < 3 ? 'Mínimo 3 jugadores (mejor 4+)' : 'Empezar';
+}
+$('#modeSeg').onclick = e => { const b = e.target.closest('button'); if (b) { O.mode = b.dataset.m; saveO(); drawSetup(); } };
+$('#voteSeg').onclick = e => { const b = e.target.closest('button'); if (b) { O.vote = b.dataset.v; saveO(); drawSetup(); } };
+$('#qprSeg').onclick = e => { const b = e.target.closest('button'); if (b) { O.qpr = +b.dataset.v; saveO(); drawSetup(); } };
+$('#roundSeg').onclick = e => { const b = e.target.closest('button'); if (b) { O.rounds = +b.dataset.v; saveO(); drawSetup(); } };
+$('#cats').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const c = b.dataset.c; O.cats = O.cats.includes(c) ? O.cats.filter(x => x !== c) : [...O.cats, c];
+  if (!O.cats.length) O.cats = ['cotidianas'];
+  saveO(); drawSetup();
+};
+document.addEventListener('cartos:settings', e => e.detail.key === 'adult' && drawSetup());
+const baseState = (mode, ids, nmap) => ({ game: 'dnis', mode, phase: 'lobby', round: 0, rounds: O.rounds, qpr: O.qpr, vote: O.vote,
+  cats: O.cats.filter(catOk), ids, names: nmap, scores: {}, used: [] });
+$('#go').onclick = () => {
+  if (O.mode === 'sala') return askName(n => enter(Room.newCode(), n), 'Vas a crear una sala nueva.');
+  if (names.length < 3) return C.toast('Hacen falta 3 jugadores');
+  if (!Object.keys(Q).length) return C.toast('Cargando preguntas…');
+  S = baseState('local', names.slice(), Object.fromEntries(names.map(n => [n, n])));
+  P = {};
+  newRound();
+};
+
+/* ---------- Nombre / sala ---------- */
+let nameCb = null;
+function askName(cb, sub) {
+  nameCb = cb; $('#nameSub').textContent = sub; $('#myname').value = C.myName();
+  C.show('name'); if (!C.myName()) $('#myname').focus();
+}
+$('#nameOk').onclick = () => {
+  const n = $('#myname').value.trim(); if (!n) { C.toast('Pon tu nombre'); return $('#myname').focus(); }
+  C.setMyName(n); nameCb && nameCb(n);
+};
+$('#myname').onkeydown = e => { if (e.key === 'Enter') $('#nameOk').click(); };
+$('#nameBack').onclick = () => { history.replaceState(null, '', location.pathname); C.show('setup'); };
+
+const pkey = () => 'dnis.p.' + room.code;
+const mkey = () => 'dnis.m.' + room.code + '.' + S.round;
+const roomNames = () => { const n = { ...(S && S.names || {}) }; room.players.forEach(p => n[p.id] = p.name); return n; };
+function enter(code, name) {
+  history.replaceState(null, '', '?sala=' + code);
+  room = Room.join(code, name, {
+    onPlayers() {
+      if (room.isHost) hostInit();
+      if (room.isHost && S && S.game === 'dnis') { S.names = roomNames(); if (S.phase === 'lobby' || S.phase === 'scores') S.ids = online().map(p => p.id); pub(); }
+      render();
+    },
+    onState(s) { if (room.isHost && P.mine) return; S = s; saveSala(); render(); },
+    onMsg(d, from) { if (room.isHost) hostMsg(d, from); else if (d.t === 'dni') { C.set('dnis.m.' + room.code + '.' + d.round, d.target); render(); } },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+  S = S && S.mode === 'sala' ? S : null;
+  C.show('play'); render();
+}
+function hostInit() {
+  if (P.mine) return;
+  const prev = C.get(pkey(), null);
+  if (!S || S.game !== 'dnis') {
+    S = { ...baseState('sala', online().map(p => p.id), roomNames()) };
+    P = { mine: true }; return pub();
+  }
+  if (prev && prev.round === S.round) { P = { ...prev, mine: true }; return; }
+  P = { mine: true };
+  if (S.phase !== 'lobby' && S.phase !== 'scores' && S.phase !== 'end') { S = { ...S, phase: 'lobby' }; C.toast('Ronda anulada (cambió el anfitrión)'); }
+  pub();
+}
+const saveSala = () => { if (room && S && S.round) C.saveGame({ sala: room.code }); };
+
+/* ---------- Lógica del anfitrión (o del móvil único) ---------- */
+function pub() {
+  if (sala()) { P.round = S.round; C.set(pkey(), P); room.setState(S); saveSala(); }
+  else if (S.round && S.phase !== 'deal' && S.phase !== 'end') C.saveGame({ S, P });
+  render();
+}
+function derange(ids) {
+  for (;;) { const s = C.shuffle(ids); if (s.every((x, i) => x !== ids[i])) return Object.fromEntries(ids.map((x, i) => [x, s[i]])); }
+}
+function pickQ() {
+  const pool = S.cats.filter(catOk).flatMap(c => (Q[c] || []).map(t => [c, t])).filter(x => !S.used.includes(x[1]));
+  if (!pool.length) { if (!S.used.length) return ['cotidianas', '¿Qué pides en un bar?']; S.used = []; return pickQ(); }
+  const x = C.pick(pool); S.used.push(x[1]); return x;
+}
+function newRound() {
+  const ids = sala() ? online().map(p => p.id) : S.ids;
+  if (ids.length < 3) return C.toast('Hacen falta 3 jugadores');
+  if (!Object.keys(Q).length) return C.toast('Cargando preguntas…');
+  S.round++;
+  P = { ...(sala() ? { mine: true } : {}), asg: derange(ids), ans: {}, votes: {}, round: S.round };
+  Object.assign(S, { phase: 'deal', ids, qi: 0, ready: [], hist: [], rev: null, shown: 0, voted: [], answered: [], delta: null, turn: 0 });
+  if (sala()) { S.names = roomNames(); ids.forEach(id => sendDni(id)); }
+  pub();
+}
+function sendDni(id) {
+  const m = { t: 'dni', round: S.round, target: P.asg[id] };
+  if (id === room.me) C.set('dnis.m.' + room.code + '.' + S.round, m.target); else room.send(m, id);
+}
+function nextQ() {
+  const [c, t] = pickQ(); const k = CATS.find(x => x[0] === c) || CATS[0];
+  S.qi++; P.ans = {};
+  Object.assign(S, { phase: sala() ? 'write' : 'ask', q: t, cat: k[2] + ' ' + k[1], answered: [] });
+  pub();
+}
+function closeWrite() {
+  S.hist.push({ q: S.q, ans: S.ids.filter(id => P.ans[id]).map(id => [id, P.ans[id]]) });
+  S.phase = 'answers'; pub();
+}
+function toVote() { P.votes = {}; Object.assign(S, { phase: 'vote', voted: [], turn: 0 }); L.guess = {}; pub(); }
+function closeVote() {
+  const delta = {}, add = (id, n) => delta[id] = (delta[id] || 0) + n;
+  S.ids.forEach(id => add(id, 0));
+  P.rev = C.shuffle(S.ids).map(imit => {
+    const target = P.asg[imit], right = [], wrong = {};
+    Object.entries(P.votes).forEach(([v, g]) => {
+      if (v === imit) return;
+      if (g[imit] === target) {
+        if (v === 'grupo') { right.push(v); add(imit, 2); } else { right.push(v); add(v, 1); add(imit, 1); }
+      } else wrong[v] = g[imit] || null;
+    });
+    return { imit, target, right, wrong, shame: 0 };
+  });
+  P.delta = delta;
+  Object.assign(S, { phase: 'reveal', shown: 0, rev: [], total: P.rev.length });
+  pub();
+}
+function nextReveal() {
+  if (S.shown < P.rev.length) { S.shown++; S.rev = P.rev.slice(0, S.shown); return pub(); }
+  Object.entries(P.delta).forEach(([id, n]) => S.scores[id] = (S.scores[id] || 0) + n);
+  C.stat('dnis', 'rondas');
+  P.rev.forEach(r => r.right.length && C.statPlayer('dnis', S.names[r.imit] || r.imit, 'clavado'));
+  S.delta = P.delta; S.rev = null;
+  if (S.round >= S.rounds) return finish();
+  S.phase = 'scores'; pub();
+}
+function shame(i) {
+  const r = P.rev && P.rev[i]; if (!r || r.shame) return;
+  r.shame = 1; P.delta[r.imit] = (P.delta[r.imit] || 0) + 1;
+  C.statPlayer('dnis', S.names[r.target] || r.target, 'verguenza');
+  S.rev = P.rev.slice(0, S.shown); pub();
+}
+function finish() {
+  S.phase = 'end';
+  const best = Math.max(...Object.values(S.scores));
+  C.stat('dnis', 'partidas');
+  if (best > 0) Object.entries(S.scores).forEach(([id, n]) => n === best && C.statPlayer('dnis', S.names[id] || id, 'gana'));
+  if (!sala()) C.clearGame();
+  pub();
+  if (F) setTimeout(() => C.fiesta.roundDone(Object.fromEntries(S.ids.map(id => [S.names[id], S.scores[id] || 0]))), 2500);
+}
+function hostMsg(d, from) {
+  if (!S || !P.asg && d.t !== 'need') return;
+  if (d.round !== S.round) return;
+  if (d.t === 'need' && P.asg && P.asg[from]) return sendDni(from);
+  if (d.t === 'ready' && S.phase === 'deal' && !S.ready.includes(from)) {
+    S.ready.push(from);
+    if (active().every(id => S.ready.includes(id))) return nextQ();
+    return pub();
+  }
+  if (d.t === 'ans' && S.phase === 'write' && !P.ans[from] && S.ids.includes(from)) {
+    const txt = String(d.text || '').trim().slice(0, 140); if (!txt) return;
+    P.ans[from] = txt; S.answered = Object.keys(P.ans);
+    if (active().every(id => P.ans[id])) return closeWrite();
+    return pub();
+  }
+  if (d.t === 'vote' && S.phase === 'vote' && !P.votes[from] && S.ids.includes(from)) {
+    P.votes[from] = d.g || {}; S.voted = Object.keys(P.votes);
+    if (active().every(id => P.votes[id])) return closeVote();
+    return pub();
+  }
+  if (d.t === 'shame' && S.phase === 'reveal' && P.rev && P.rev[d.i] && P.rev[d.i].target === from && d.i < S.shown) shame(d.i);
+}
+const act = d => { d.round = S.round; isHost() ? hostMsg(d, sala() ? room.me : d.as) : room.send(d); };
+
+/* ---------- Pintar ---------- */
+const scoreList = () => {
+  const ids = [...new Set([...S.ids, ...Object.keys(S.scores)])].sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0));
+  return `<div class="list">${ids.map((id, i) => {
+    const off = sala() && !online().some(p => p.id === id), d = S.delta && S.delta[id];
+    return `<div class="pl ${off ? 'off' : ''}">${i === 0 && S.scores[id] ? '👑' : '•'} ${av(id)} ${nm(id)}${sala() && id === room.host ? ' ⭐' : ''}${d ? `<span class="delta">+${d}</span>` : ''}<b>${S.scores[id] || 0}</b></div>`;
+  }).join('')}</div>`;
+};
+const ranking = () => S.ids.slice().sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0)).map(id => ({ name: S.names[id] || id, value: S.scores[id] || 0, label: 'pts' }));
+const btn = (id, txt, cls = '') => `<button class="btn ${cls}" id="${id}">${txt}</button>`;
+const flip = (target, label) => `<button type="button" class="flip" id="flip"><div class="in"><div class="face front"><span class="em">🪪</span><b>Mantén pulsado para ver tu DNI</b><small>${label}</small></div>
+  <div class="face back"><div class="dni-h">🪪 Documento Nacional de Imitación</div>
+  <div class="dni-b">${target ? C.avatar(S.names[target] || target, 64) : ''}<div><small>Esta ronda eres</small><div class="who">${target ? nm(target) : '…'}</div></div></div>
+  <div class="dni-f">IDESP&lt;&lt;${C.esc(String((S.names[target] || target || '')).toUpperCase().replace(/\s+/g, '&lt;'))}&lt;&lt;&lt;${S.round}</div></div></div></button>`;
+function wireFlip(onSeen) {
+  const f = $('#flip'); if (!f) return;
+  const down = e => { e.preventDefault(); L.holding = true; f.classList.add('open'); C.vibrate(25); };
+  const up = () => { if (!L.holding) return; L.holding = false; f.classList.remove('open'); onSeen(); };
+  f.onpointerdown = down; f.onpointerup = up; f.onpointercancel = up; f.onpointerleave = up;
+}
+const answersHtml = (ids, withVote) => ids.map(id => {
+  const own = S.hist.flatMap(h => h.ans.filter(a => a[0] === id).map(a => `<p><i>${C.esc(h.q)}</i>“${C.esc(a[1])}”</p>`)).join('');
+  const opts = withVote ? S.ids.filter(x => x !== id) : [];
+  return `<div class="card ans"><div class="h">${av(id, 26)} ${nm(id)} imita a…</div>${own}${withVote ? `<div class="chips">${opts.map(o => `<button class="chip ${L.guess[id] === o ? 'sel' : ''}" data-i="${id}" data-p="${o}">${nm(o)}</button>`).join('')}</div>` : ''}</div>`;
+}).join('');
+
+function render() {
+  if (L.holding) return;
+  const pv = $('#pv'), pd = $('#pd');
+  if (!S) { if (room) { C.show('play'); $('#tag').textContent = 'Sala ' + room.code; pv.innerHTML = '<p class="sub">Conectando…</p>'; pd.innerHTML = ''; } return; }
+  if (sala() && S.phase === 'write') return renderWrite();
+  C.show('play');
+  const H = isHost(), me = sala() ? room.me : null, inGame = !sala() || S.ids.includes(me);
+  $('#tag').textContent = S.phase === 'lobby' ? 'Sala ' + room.code : S.phase === 'end' ? 'Final' : `Ronda ${S.round}/${S.rounds}`;
+  pd.innerHTML = '';
+  const ph = S.phase;
+  if (ph === 'lobby') {
+    pv.innerHTML = `<p class="sub">Código de la sala</p><div class="code">${room.code}</div><div class="lbl">Jugadores (${online().length})</div>${scoreList()}
+      <p class="ex">Mínimo 3, mejor 4 o más. Cada uno verá en su móvil el DNI de otro jugador.</p>${H ? '' : '<p class="sub">Esperando a que el anfitrión empiece…</p>'}`;
+    if (H) { pd.innerHTML = btn('start', online().length < 3 ? `Esperando jugadores (${online().length}/3)` : 'Empezar'); $('#start').disabled = online().length < 3; $('#start').onclick = newRound; }
+  } else if (!inGame && ph !== 'scores' && ph !== 'end') {
+    pv.innerHTML = '<p style="font-size:56px">⏳</p><p class="sub">Ronda en curso. Entrarás en la siguiente.</p>' + scoreList();
+  } else if (ph === 'deal') {
+    if (sala()) {
+      const target = C.get(mkey(), null);
+      if (!target && L.need !== mkey()) { L.need = mkey(); act({ t: 'need' }); }
+      const ready = S.ready.includes(me), seen = L.seen === dealKey();
+      pv.innerHTML = flip(target, 'Que no lo vea nadie') + `<p class="ex">Durante toda la ronda responderás como si fueras esa persona: cómo habla, qué pediría, qué haría…</p><p class="sub">Listos: ${S.ready.length}/${active().length}</p>`;
+      wireFlip(() => { if (target) L.seen = dealKey(); render(); });
+      if (!ready) { pd.innerHTML = btn('ready', seen ? '¡Listo!' : 'Mira tu DNI primero'); $('#ready').disabled = !seen || !target; $('#ready').onclick = () => act({ t: 'ready' }); }
+      else pd.innerHTML = '<p class="sub center">Esperando al resto…</p>';
+    } else {
+      const who = S.ids[S.turn], seen = L.seen === dealKey();
+      pv.innerHTML = `<p class="sub">Pasa el móvil a</p><div class="big">${av(who, 30)} ${nm(who)}</div>` + flip(P.asg[who], 'Solo ' + nm(who)) + '<p class="ex">Responderás como si fueras esa persona. ¡Que no se te note!</p>';
+      wireFlip(() => { L.seen = dealKey(); render(); });
+      pd.innerHTML = btn('ready', seen ? (S.turn + 1 < S.ids.length ? 'Listo, siguiente' : '¡Empezamos!') : 'Mantén pulsada la tarjeta');
+      $('#ready').disabled = !seen;
+      $('#ready').onclick = () => { if (++S.turn >= S.ids.length) nextQ(); else render(); };
+    }
+  } else if (ph === 'ask') {
+    const first = S.ids[(S.qi - 1 + S.round) % S.ids.length];
+    pv.innerHTML = `<div class="q"><small>Pregunta ${S.qi}/${S.qpr} · ${C.esc(S.cat)}</small>${C.esc(S.q)}</div>
+      <p class="ex">Responded <b>en voz alta</b>, uno a uno, como si fuerais vuestro DNI. Empieza ${av(first, 20)} <b>${nm(first)}</b> y seguid en orden. ¡Fijaos bien!</p>`;
+    pd.innerHTML = S.qi < S.qpr ? btn('nextQ', 'Siguiente pregunta') + btn('toVote', 'Votar ya', 'sec') : btn('toVote', '🗳️ ¡A votar!');
+    $('#nextQ') && ($('#nextQ').onclick = nextQ); $('#toVote').onclick = toVote;
+  } else if (ph === 'answers') {
+    const h = S.hist[S.hist.length - 1];
+    pv.innerHTML = `<div class="q"><small>Pregunta ${S.qi}/${S.qpr} · ${C.esc(S.cat)}</small>${C.esc(S.q)}</div>` +
+      (h.ans.map(([id, t]) => `<div class="card ans"><div class="h">${av(id, 26)} ${nm(id)}</div><p>“${C.esc(t)}”</p></div>`).join('') || '<p class="sub">Nadie respondió 🙃</p>') +
+      (H ? '' : '<p class="sub">El anfitrión pasará a la siguiente…</p>');
+    if (H) { pd.innerHTML = S.qi < S.qpr ? btn('nextQ', 'Siguiente pregunta') + btn('toVote', 'Votar ya', 'sec') : btn('toVote', '🗳️ ¡A votar!'); $('#nextQ') && ($('#nextQ').onclick = nextQ); $('#toVote').onclick = toVote; }
+  } else if (ph === 'vote') renderVote(H, me);
+  else if (ph === 'reveal') {
+    const items = S.rev.map((r, i) => [r, i]).reverse();
+    pv.innerHTML = `<p class="big">🔍 ¿A quién imitaba cada uno?</p><p class="sub">${S.shown}/${S.total}</p>` + items.map(([r, i], k) => {
+      const fresh = k === 0 && S.shown !== L.lastShown;
+      const voters = Object.keys(r.wrong).length + r.right.length;
+      const canShame = !r.shame && (sala() ? r.target === me : true);
+      return `<div class="rev"><div class="card ${fresh ? 'in' : ''}"><div class="rv">${av(r.imit, 26)} ${nm(r.imit)} <span class="arr">imitaba a</span> ${av(r.target, 26)} ${nm(r.target)}</div>
+        <div class="res">${r.right.map(v => `<span class="ok">✔ ${v === 'grupo' ? 'El grupo' : nm(v)}</span>`).join('')}${Object.entries(r.wrong).map(([v, g]) => `<span>✘ ${v === 'grupo' ? 'El grupo' : nm(v)}${g ? ' → ' + nm(g) : ''}</span>`).join('')}</div>
+        <p class="sub" style="margin:6px 0 0">${r.right.length ? `¡Lo ha clavado! +${S.vote === 'grupo' && !sala() ? 2 : r.right.length} para ${nm(r.imit)}` : voters ? 'Nadie lo pilló 😅' : ''}${r.shame ? ` · 😳 A ${nm(r.target)} le ha dolido: +1` : ''}</p>
+        ${canShame ? `<button class="shame" data-sh="${i}">😳 ${sala() ? 'Me ha dolido' : `A ${nm(r.target)} le ha dolido`} (+1 a ${nm(r.imit)})</button>` : ''}</div></div>`;
+    }).join('');
+    if (S.shown !== L.lastShown && S.shown) { C.beep(520 + S.shown * 40); C.vibrate(40); }
+    L.lastShown = S.shown;
+    C.$$('[data-sh]').forEach(b => b.onclick = () => { b.disabled = true; sala() && !H ? act({ t: 'shame', i: +b.dataset.sh }) : shame(+b.dataset.sh); });
+    if (H) { pd.innerHTML = btn('nextR', S.shown < S.total ? (S.shown ? 'Siguiente' : 'Destapar el primero') : 'Ver marcador'); $('#nextR').onclick = nextReveal; }
+    else pd.innerHTML = '<p class="sub center">El anfitrión va destapando…</p>';
+  } else if (ph === 'scores') {
+    pv.innerHTML = `<p class="big">📊 Marcador tras la ronda ${S.round}</p>${scoreList()}<p class="ex">En la siguiente ronda cada uno recibe un DNI nuevo.</p>`;
+    if (H) { pd.innerHTML = btn('nextRound', 'Siguiente ronda') + btn('endNow', 'Terminar aquí', 'sec'); $('#nextRound').onclick = newRound; $('#endNow').onclick = finish; }
+    else pd.innerHTML = '<p class="sub center">Esperando al anfitrión…</p>';
+  } else if (ph === 'end') {
+    const r = ranking(), top = r[0];
+    pv.innerHTML = `<p style="font-size:56px;margin:6px 0 0">🏆</p><div class="big">${top && top.value ? C.esc(top.name) + ' es quien mejor imita' : 'Fin de la partida'}</div>${scoreList()}`;
+    if (!F) {
+      if (H) { pd.innerHTML = btn('again', 'Otra partida'); $('#again').onclick = () => { S.round = 0; S.scores = {}; S.delta = null; S.rounds = O.rounds; S.qpr = O.qpr; if (sala()) { S.phase = 'lobby'; pub(); } else newRound(); }; }
+      C.ready.then(() => C.shareButton?.('#pd', () => ({ game: 'dnis', subtitle: top ? 'Mejor imitador: ' + top.name : '', rows: ranking() })));
+    }
+  }
+}
+function renderVote(H, me) {
+  const pv = $('#pv'), pd = $('#pd');
+  const local = !sala(), group = local && S.vote === 'grupo';
+  const voter = local ? (group ? 'grupo' : S.ids[S.turn]) : me;
+  const key = S.round + ':' + voter;
+  if (L.gkey !== key) { L.gkey = key; L.guess = {}; }
+  if (sala() && S.voted.includes(me)) {
+    pv.innerHTML = `<p style="font-size:56px">🗳️</p><p class="sub">Voto enviado. Esperando al resto… (${S.voted.length}/${active().length})</p>`;
+    if (H) { pd.innerHTML = btn('closeV', 'Cerrar votación ya', 'sec'); $('#closeV').onclick = closeVote; }
+    return;
+  }
+  const ids = S.ids.filter(id => id !== voter);
+  pv.innerHTML = `<p class="big">🗳️ ¿A quién imita cada uno?</p><p class="sub">${group ? 'Decidid en grupo' : local ? `Vota ${av(voter, 20)} <b>${nm(voter)}</b> (${S.turn + 1}/${S.ids.length}). Los demás, no miréis.` : `Votos: ${S.voted.length}/${active().length}`}</p>` + answersHtml(ids, true);
+  pd.innerHTML = btn('sendV', group ? 'Ver resultado' : 'Enviar votos');
+  C.$$('#pv [data-i]').forEach(b => b.onclick = () => { L.guess[b.dataset.i] = b.dataset.p; renderVote(H, me); });
+  $('#sendV').onclick = () => {
+    if (ids.some(id => !L.guess[id]) && !confirm('Te faltan jugadores por asignar. ¿Enviar igualmente?')) return;
+    const g = L.guess; C.vibrate(30);
+    if (sala()) return act({ t: 'vote', g });
+    P.votes[voter] = g;
+    if (group || ++S.turn >= S.ids.length) return closeVote();
+    pub();
+  };
+}
+function renderWrite() {
+  C.show('write');
+  const me = room.me, target = C.get(mkey(), null), done = S.answered.includes(me);
+  $('#wTag').textContent = `Ronda ${S.round}/${S.rounds} · Pregunta ${S.qi}/${S.qpr}`;
+  $('#wCount').textContent = `✍️ ${S.answered.length}/${active().length}`;
+  $('#wQ').innerHTML = `<small>${C.esc(S.cat)}</small>${C.esc(S.q)}`;
+  $('#wAs').innerHTML = target ? `Respondes como ${C.avatar(S.names[target] || target, 20)} <b>${nm(target)}</b>` : '';
+  const inGame = S.ids.includes(me);
+  $('#wForm').hidden = done || !inGame; $('#wDone').hidden = !done && inGame;
+  $('#wHost').hidden = !room.isHost || !S.answered.length;
+}
+$('#wSend').onclick = () => {
+  if (!room || !S) return;
+  const t = $('#wText').value.trim(); if (!t) return C.toast('Escribe algo');
+  $('#wText').value = ''; C.vibrate(30); act({ t: 'ans', text: t });
+};
+$('#wText').onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#wSend').click(); } };
+$('#wClose').onclick = () => closeWrite();
+$('#playHome').onclick = e => {
+  if (!S || S.phase === 'end' || (sala() && S.phase === 'lobby' && !S.round)) return;
+  if (!confirm(sala() ? '¿Salir de la sala?' : '¿Salir? La partida se guarda para seguir luego.')) e.preventDefault();
+  else if (room) room.leave();
+};
+
+/* ---------- Arranque ---------- */
+(async () => {
+  Q = await C.json('preguntas.json');
+  await C.ready;
+  C.playerPicker($('#plist'), { min: 3, onChange: a => { names = a; drawSetup(); } });
+  names = C.players();
+  drawSetup();
+  const code = new URLSearchParams(location.search).get('sala');
+  if (code) { const c = code.toUpperCase().slice(0, 4); return C.myName() ? enter(c, C.myName()) : askName(n => enter(c, n), 'Vas a entrar en la sala ' + c); }
+  if ((F = C.fiesta.active() && C.fiesta.config('dnis'))) {
+    names = F.players; O = { ...O, mode: 'local', vote: 'grupo', rounds: F.rondas || 1, qpr: F.preguntas || 3 };
+    return $('#go').onclick();
+  }
+  C.resumePrompt({
+    onResume: s => {
+      if (s.sala) return askName(n => enter(s.sala, n), 'Vas a entrar en la sala ' + s.sala);
+      S = s.S; P = s.P || {}; render();
+    },
+    onNew() {},
+  });
+})();
+</script>
+</body>
+</html>

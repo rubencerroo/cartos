@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#6A1B9A">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Pirámide</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#6A1B9A}
+@media (prefers-color-scheme:dark){:root{--primary:#CE93D8}}
+:root[data-theme=light]{--primary:#6A1B9A}:root[data-theme=dark]{--primary:#CE93D8}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+#aviso,#deal,#mem{align-items:center;justify-content:center;text-align:center}
+#aviso .big,#fin .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.top{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:4px 0 8px}
+.top .left{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px}
+.pi-pyr{display:flex;flex-direction:column-reverse;gap:6px;align-items:center;margin:4px 0 10px}
+.pi-row{display:flex;gap:6px;align-items:center}
+.pi-row em{font-style:normal;font-size:12px;color:var(--muted);width:26px;text-align:right}
+.pi-c{width:52px;height:72px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:19px;background:repeating-linear-gradient(45deg,var(--primary) 0 7px,color-mix(in srgb,var(--primary) 70%,#000) 7px 14px);box-shadow:0 3px 0 color-mix(in srgb,var(--primary) 50%,#000)}
+.pi-c.up{background:#fff;color:#222;border:1px solid #ccc;box-shadow:none}
+.pi-c.up.red{color:#C62828}
+.pi-c.now{outline:3px solid #FFB300;outline-offset:2px}
+.pi-c.flip{animation:pi-flip .45s ease-out}
+@keyframes pi-flip{0%{transform:rotateY(180deg) scale(.9);opacity:.3}100%{transform:none;opacity:1}}
+.pi-hand{display:flex;gap:8px;justify-content:center;min-height:110px;margin:14px 0}
+.pi-hand .pi-c{width:68px;height:100px;font-size:26px}
+.pi-hold{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;height:76px}
+.pi-msg{background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:10px 14px;text-align:center;font-size:17px}
+.pi-msg.bad{border-color:#E53935}
+.pi-msg .reto{display:block;margin-top:6px;font-weight:700}
+.pi-opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.pi-opts .btn{flex:1 1 40%;min-width:120px}
+.score{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow span{flex:1}.srow b{min-width:28px;text-align:center}
+.srow i{font-style:normal;color:var(--muted);font-size:14px}
+#fin{text-align:center}
+#fin .score{text-align:left}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Los tragos tienen <b>tope</b>: nunca más de lo que elijáis por vez.</li>
+    <li>Se puede jugar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🔺 Pirámide</h1>
+  <p class="sub">Cada uno memoriza 4 cartas en secreto. Se voltea la pirámide de abajo arriba: si tienes (o dices tener) ese valor, repartes tantos tragos como vale la fila. ¿Farol? Que te lo demuestren.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">Filas de la pirámide</div>
+  <div class="chips" id="rowsC"></div>
+  <div class="lbl">Máximo de tragos por vez</div>
+  <div class="chips" id="caps"></div>
+  <div class="dock"><button class="btn" id="go">Repartir cartas</button></div>
+</section>
+
+<section id="deal" class="screen">
+  <a class="home" href="#" id="quitD">‹ Terminar</a>
+  <h1 id="dealWho"></h1>
+  <p class="sub" id="dealSub"></p>
+  <div class="pi-hand" id="hand"></div>
+  <div class="dock" style="width:100%"><button class="btn sec pi-hold" id="hold">👁️ Mantén pulsado para ver</button><button class="btn" id="dealOk" disabled>Listo, paso el móvil</button></div>
+</section>
+
+<section id="play" class="screen">
+  <a class="home" href="#" id="quit">‹ Terminar</a>
+  <div class="top"><span id="rowLbl"></span><span class="left" id="left"></span></div>
+  <div class="pi-pyr" id="pyr"></div>
+  <div class="pi-msg" id="msg"></div>
+  <div class="pi-opts" id="opts"></div>
+  <div class="lbl" id="scoreLbl"></div>
+  <div class="score" id="score"></div>
+</section>
+
+<section id="mem" class="screen">
+  <h1 id="memWho"></h1>
+  <p class="sub" id="memSub"></p>
+  <div class="pi-hand" id="memHand"></div>
+  <div class="dock" style="width:100%" id="memDock"></div>
+</section>
+
+<section id="fin" class="screen">
+  <div class="big">🔺</div>
+  <h1>Fin de la partida</h1>
+  <p class="sub" id="finSub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const ID = 'piramide';
+const MODES = { alc: '🍺 Con tragos', puntos: '⭐ Sin alcohol: puntos', reto: '🎯 Sin alcohol: retos' };
+const ROWS = { 4: '4 filas', 5: '5 filas' };
+const CAPS = { 3: '3', 5: '5', 8: '8' };
+const VALS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+const SUITS = [['♥', 1], ['♠', 0], ['♦', 1], ['♣', 0]];
+const HAND = 4, MAXP = 12, AVISO = 8;
+const RETOS = ['Imita a un animal durante una carta', 'Habla con acento hasta la siguiente fila', 'Cuenta un chiste malo', 'Haz 5 sentadillas', 'Di un trabalenguas sin fallar', 'Canta el estribillo de una canción', 'Quédate como una estatua 10 segundos', 'Di tres cosas buenas del jugador de tu derecha', 'Baila 10 segundos sin música', 'Habla en susurros hasta la siguiente carta'];
+let F = null, picker = null;
+let cfg = Object.assign({ mode: 'alc', rows: 4, cap: 5 }, C.get(ID + '.cfg', {}));
+let players = C.players().slice();
+const S = { stage: 'deal', players: [], hands: {}, pyr: [], idx: -1, i: 0, phase: 'flip', claimed: [], claimer: null, target: null, msg: null,
+  drinks: {}, given: {}, farol: {}, caught: {}, memo: {}, mode: 'alc', rows: 4, cap: 5, memShown: false };
+
+const sober = () => S.mode !== 'alc';
+const unit = n => sober() ? (n === 1 ? 'punto' : 'puntos') : (n === 1 ? 'trago' : 'tragos');
+const verb = () => sober() ? 'suma' : 'bebe';
+const lbl = c => VALS[c.v - 1] + c.s;
+const cardHtml = (c, cls = '') => `<div class="pi-c up${c.red ? ' red' : ''}${cls}">${lbl(c)}</div>`;
+const rowOf = k => { let r = 0, n = S.rows; while (k >= n) { k -= n; n--; r++; } return r; };
+const cur = () => S.pyr[S.idx];
+const val = () => rowOf(S.idx) + 1;
+function save() { C.saveGame(S); }
+
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = key === 'mode' ? b.dataset.k : +b.dataset.k; C.set(ID + '.cfg', cfg); setup(); };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  chips(C.$('#modes'), MODES, 'mode');
+  chips(C.$('#rowsC'), ROWS, 'rows');
+  chips(C.$('#caps'), CAPS, 'cap');
+}
+C.$('#ageOk').onclick = () => {
+  if (F) return start(F.players.slice(0, MAXP));
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { Object.assign(S, s); go(); }, onNew: () => {} });
+};
+C.$('#go').onclick = () => {
+  if (players.length < 2) return C.toast('Hacen falta al menos 2 jugadores');
+  if (players.length > MAXP) return C.toast(`Máximo ${MAXP} jugadores`);
+  start(players);
+};
+function start(names) {
+  const rows = F ? 4 : cfg.rows, need = names.length * HAND + rows * (rows + 1) / 2, D = [];
+  for (let d = 0; d < Math.ceil(need / 52); d++) for (const [s, red] of SUITS) VALS.forEach((v, i) => D.push({ v: i + 1, s, red }));
+  const deck = C.shuffle(D);
+  const z = () => Object.fromEntries(names.map(n => [n, 0]));
+  Object.assign(S, { stage: 'deal', players: names.slice(), hands: Object.fromEntries(names.map(n => [n, deck.splice(0, HAND)])),
+    pyr: deck.splice(0, rows * (rows + 1) / 2), idx: -1, i: 0, phase: 'flip', claimed: [], claimer: null, target: null, msg: null,
+    drinks: z(), given: z(), farol: z(), caught: z(), memo: z(), mode: F ? 'alc' : cfg.mode, rows, cap: F ? 5 : cfg.cap, memShown: false });
+  save(); go();
+}
+function go() {
+  if (S.stage === 'deal') { dealRender(); C.show('deal'); }
+  else if (S.stage === 'play') { render(); C.show('play'); }
+  else { memRender(); C.show('mem'); }
+}
+
+// Reparto secreto
+function dealRender() {
+  const p = S.players[S.i];
+  C.$('#dealWho').innerHTML = `${C.avatar(p, 36)} ${C.esc(p)}`;
+  C.$('#dealSub').textContent = `Que nadie más mire. Memoriza tus ${HAND} cartas: luego tendrás que recordarlas.`;
+  C.$('#hand').innerHTML = '';
+  C.$('#dealOk').disabled = true;
+}
+const hold = C.$('#hold');
+const showHand = on => {
+  if (S.stage !== 'deal') return;
+  C.$('#hand').innerHTML = on ? S.hands[S.players[S.i]].map(c => cardHtml(c)).join('') : '';
+  if (on) C.$('#dealOk').disabled = false;
+};
+hold.onpointerdown = e => { e.preventDefault(); showHand(true); };
+hold.onpointerup = hold.onpointerleave = hold.onpointercancel = () => showHand(false);
+hold.oncontextmenu = e => e.preventDefault();
+C.$('#dealOk').onclick = () => {
+  S.i++;
+  if (S.i >= S.players.length) { S.stage = 'play'; S.i = 0; }
+  save(); go();
+};
+
+// Pirámide
+function add(name, n) {
+  const before = S.drinks[name] || 0;
+  S.drinks[name] = before + n;
+  C.statPlayer(ID, name, 'bebe', n);
+  if (!sober() && Math.floor(S.drinks[name] / AVISO) > Math.floor(before / AVISO)) C.toast(`💧 ${name} lleva ${S.drinks[name]} tragos: toca un vaso de agua y un descanso`);
+}
+function penal(name, n, why) {
+  n = Math.min(n, S.cap);
+  if (S.mode === 'reto') return { t: `${why} ${name}, reto:`, reto: C.pick(RETOS) };
+  add(name, n);
+  return { t: `${why} ${name} ${verb()} ${n} ${unit(n)}` };
+}
+function flip() {
+  if (S.idx + 1 >= S.pyr.length) { S.stage = 'mem'; S.i = 0; S.memShown = false; save(); return go(); }
+  S.idx++; S.phase = 'claim'; S.claimed = []; S.msg = null;
+  C.stat(ID, 'cartas'); C.vibrate(20);
+  render(true); save();
+}
+function pickP(act, arg) {
+  if (act === 'claim') { S.claimer = arg; S.phase = 'target'; }
+  else if (act === 'target') { S.target = arg; S.phase = 'resolve'; }
+  render(); save();
+}
+function resolve(prove) {
+  const n = val(), c = S.claimer, t = S.target, has = S.hands[c].some(x => x.v === cur().v);
+  S.claimed.push(c);
+  if (!prove) {
+    S.given[c] += n;
+    S.msg = penal(t, n, '🤝');
+    if (!has) { S.farol[c]++; C.statPlayer(ID, c, 'farol'); }
+  } else if (has) {
+    S.given[c] += n * 2;
+    S.msg = Object.assign(penal(t, n * 2, `✅ ¡${c} la tenía! Por desconfiar,`), { card: S.hands[c].find(x => x.v === cur().v) });
+  } else {
+    S.caught[c]++; C.statPlayer(ID, c, 'pillado');
+    S.msg = Object.assign(penal(c, n * 2, `🤥 ¡Farol pillado!`), { bad: 1 });
+    C.vibrate([60, 40, 120]);
+  }
+  S.phase = 'claim'; S.claimer = S.target = null;
+  render(); save();
+}
+
+function render(anim) {
+  const c = S.idx >= 0 ? cur() : null, n = c ? val() : 1;
+  C.$('#rowLbl').textContent = c ? `Fila ${n} · ${n} ${unit(n)}` : 'Pirámide';
+  C.$('#left').textContent = `${S.pyr.length - S.idx - 1} por voltear`;
+  let k = 0, h = '';
+  for (let r = 0; r < S.rows; r++) {
+    h += `<div class="pi-row"><em>×${r + 1}</em>`;
+    for (let j = 0; j < S.rows - r; j++, k++) {
+      const x = S.pyr[k];
+      h += k <= S.idx ? cardHtml(x, (k === S.idx ? ' now' : '') + (k === S.idx && anim && !C.setting?.('reduceMotion') ? ' flip' : '')) : '<div class="pi-c"></div>';
+    }
+    h += '<em></em></div>';
+  }
+  C.$('#pyr').innerHTML = h;
+  const m = C.$('#msg'), o = C.$('#opts'), btn = (id, t, cls = '') => `<button class="btn ${cls}" id="${id}">${t}</button>`;
+  const pBtns = (list, act) => list.map(p => `<button class="btn sec" data-act="${act}" data-p="${C.esc(p)}">${C.esc(p)}</button>`).join('');
+  const last = S.idx + 1 >= S.pyr.length;
+  const head = S.msg ? `<div>${C.esc(S.msg.t)}${S.msg.reto ? `<span class="reto">🎯 ${C.esc(S.msg.reto)}</span>` : ''}</div>` +
+    (S.msg.card ? `<div class="pi-hand" style="min-height:0;margin:8px 0 0">${cardHtml(S.msg.card)}</div>` : '') : '';
+  m.className = 'pi-msg' + (S.msg?.bad ? ' bad' : '');
+  if (S.phase === 'flip') {
+    m.innerHTML = 'Volteamos de abajo arriba. Cada fila vale más.';
+    o.innerHTML = btn('flip', '🃏 Voltear carta');
+  } else if (S.phase === 'claim') {
+    const V = VALS[c.v - 1], free = S.players.filter(p => !S.claimed.includes(p));
+    m.innerHTML = head + `<div style="margin-top:${head ? 8 : 0}px">¿Quién tiene un <b>${V}</b>? Reparte ${n} ${unit(n)}. Se puede farolear.</div>`;
+    o.innerHTML = pBtns(free, 'claim') + btn('flip', last ? '🧠 Ir a recordar cartas' : (S.claimed.length ? '➡️ Siguiente carta' : '🙅 Nadie, siguiente'));
+  } else if (S.phase === 'target') {
+    m.innerHTML = `${C.esc(S.claimer)} dice tener un <b>${VALS[c.v - 1]}</b>. ¿A quién le das ${n} ${unit(n)}?`;
+    o.innerHTML = pBtns(S.players.filter(p => p !== S.claimer), 'target');
+  } else {
+    m.innerHTML = `${C.esc(S.target)}, ¿te lo crees? Si pides que lo demuestre y miente, ${C.esc(S.claimer)} ${verb()} el doble. Si dice la verdad, el doble es para ti.`;
+    o.innerHTML = btn('accept', `🤝 Me lo creo (${Math.min(n, S.cap)})`, 'sec') + btn('prove', '🔍 ¡Demuéstralo!');
+  }
+  C.$('#scoreLbl').textContent = sober() ? '⭐ Puntos' : '🍺 Tragos';
+  C.$('#score').innerHTML = S.players.map(p => `<div class="srow"><span>${C.avatar(p, 28)} ${C.esc(p)}</span><i>🤥${S.caught[p] || 0}</i><b>${S.drinks[p] || 0}</b></div>`).join('');
+}
+C.$('#opts').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'flip') flip();
+  else if (b.id === 'accept') resolve(false);
+  else if (b.id === 'prove') resolve(true);
+  else if (b.dataset.act) pickP(b.dataset.act, b.dataset.p);
+};
+
+// Memoria final
+function memRender() {
+  const p = S.players[S.i], d = C.$('#memDock');
+  C.$('#memWho').innerHTML = `🧠 ${C.avatar(p, 36)} ${C.esc(p)}`;
+  if (!S.memShown) {
+    C.$('#memSub').textContent = `Di en voz alta tus ${HAND} cartas. Luego muéstralas al grupo. Cada fallo: 1 ${sober() ? 'punto' : 'trago'} (máx. ${S.cap}).`;
+    C.$('#memHand').innerHTML = '';
+    d.innerHTML = '<button class="btn" id="memShow">Enseñar mis cartas</button>';
+  } else {
+    C.$('#memSub').textContent = '¿Cuántas ha acertado?';
+    C.$('#memHand').innerHTML = S.hands[p].map(c => cardHtml(c)).join('');
+    d.innerHTML = `<div class="chips" id="memHits" style="justify-content:center">${[0, 1, 2, 3, 4].map(k => `<button class="chip" data-k="${k}">${k}/${HAND}</button>`).join('')}</div>`;
+  }
+}
+C.$('#memDock').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'memShow') { S.memShown = true; save(); return memRender(); }
+  const p = S.players[S.i], hits = +b.dataset.k, miss = HAND - hits;
+  S.memo[p] = hits; C.statMax(ID, 'memoria', hits);
+  if (miss) { const r = penal(p, miss, '🧠'); C.toast(r.t + (r.reto ? ' ' + r.reto : '')); }
+  else C.toast(`🏆 ¡${p} las recordaba todas!`);
+  S.i++; S.memShown = false;
+  if (S.i >= S.players.length) return finish();
+  save(); memRender();
+};
+
+const score = p => S.memo[p] * 2 + S.given[p] - S.caught[p] * 2;
+function finish() {
+  C.clearGame();
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.players.map(p => [p, Math.max(0, score(p))])));
+  C.stat(ID, 'partidas');
+  const rank = S.players.slice().sort((a, b) => S.drinks[a] - S.drinks[b] || score(b) - score(a));
+  if (rank[0]) C.statPlayer(ID, rank[0], 'gana');
+  const tot = rank.reduce((a, p) => a + S.drinks[p], 0), farols = rank.reduce((a, p) => a + S.caught[p], 0);
+  C.$('#finSub').textContent = `${S.idx + 1} cartas · ${farols} faroles pillados · ${tot} ${unit(tot)} en total${sober() ? '' : ' · ¡Bebed agua!'}`;
+  C.$('#rank').innerHTML = rank.map((p, i) => `<div class="srow"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${C.avatar(p, 28)} ${C.esc(p)}</span><i>🧠${S.memo[p]}/${HAND} · 🤥${S.caught[p]}</i><b>${S.drinks[p]}</b></div>`).join('');
+  C.shareButton?.('#fin .dock', () => ({ game: ID, subtitle: C.$('#finSub').textContent, rows: rank.map(p => ({ name: p, value: S.drinks[p], label: unit(S.drinks[p]) })) }));
+  C.show('fin');
+}
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+C.$('#quit').onclick = C.$('#quitD').onclick = e => { e.preventDefault(); finish(); };
+
+C.ready.then(() => {
+  F = C.fiesta?.active() && C.fiesta.config(ID);
+  C.show('aviso');
+});
+</script>
+</body>
+</html>

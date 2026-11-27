@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#E65100">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Pasa el móvil</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#E65100;--heat:0}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#FF9E40}}
+:root[data-theme=dark]{--primary:#FF9E40}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+#play{text-align:center;transition:background .4s;background:color-mix(in srgb,#e00 calc(var(--heat) * 70%),var(--bg))}
+#play.hot .qcard{animation:beat calc(1s - var(--heat) * .7s) infinite}
+@keyframes beat{0%,100%{transform:scale(1)}12%{transform:scale(1.035)}}
+.who{display:flex;align-items:center;justify-content:center;gap:8px;font-size:20px;font-weight:800;min-height:40px;margin-top:8px}
+.qcard{margin:auto 0;padding:26px 18px;border-radius:26px;background:var(--card);border:2px solid var(--line);box-shadow:0 10px 30px rgb(0 0 0/.12)}
+.qcard .tag{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--primary)}
+.qcard .q{font-size:min(8.5vw,36px);font-weight:900;line-height:1.15;margin-top:10px}
+.qcard .ans{margin-top:14px;border:0;background:none;color:var(--muted);font-size:14px;text-decoration:underline}
+.nov{display:none;margin-top:12px;font-weight:900;color:#fff;background:var(--bad);border-radius:14px;padding:10px}
+#play.novale .nov{display:block}
+.pass{height:84px;font-size:26px}
+.dots{display:flex;justify-content:center;gap:6px;color:var(--muted);font-size:13px}
+#caught{align-items:center;text-align:center}
+#caught.flash{animation:alarm .25s 6 alternate}
+@keyframes alarm{from{background:#ff1744}to{background:var(--bg)}}
+.big{font-size:110px;line-height:1;margin-top:10px}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow.sel{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 18%,var(--card))}
+.srow.out{opacity:.45;text-decoration:line-through}
+.srow span{flex:1;display:flex;align-items:center;gap:8px}
+#play .dock{background:none}
+#ready{align-items:center;justify-content:center;text-align:center}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>📲 Pasa el móvil</h1>
+  <p class="sub">Responde rápido en voz alta, pulsa «¡Siguiente!» y pásalo al de al lado. Cuando suene la alarma, quien lo tenga… pillado.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Preguntas</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">Duración (oculta)</div>
+  <div class="chips" id="times"></div>
+  <div class="lbl">Castigo</div>
+  <div class="chips" id="pens"></div>
+  <div class="dock"><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section id="ready" class="screen">
+  <a class="home" href="#" id="toSetup">‹ Ajustes</a>
+  <div class="big">📲</div>
+  <h1 id="rtitle">Ronda 1</h1>
+  <p class="sub" id="rsub"></p>
+  <div class="dock" style="width:100%"><button class="btn" id="start">¡Vamos!</button></div>
+</section>
+
+<section id="play" class="screen">
+  <div class="who" id="who"></div>
+  <div class="qcard" id="qcard">
+    <div class="tag" id="qtag"></div>
+    <div class="q" id="q"></div>
+    <button class="ans" id="ans" hidden>Ver respuesta</button>
+    <div class="nov">❌ ¡No vale! Di otra</div>
+  </div>
+  <div class="dots" id="count"></div>
+  <div class="dock">
+    <button class="btn pass" id="next">¡Siguiente! ➜</button>
+    <button class="btn sec" id="novale">🙅 ¡Esa no vale!</button>
+  </div>
+</section>
+
+<section id="caught" class="screen">
+  <div class="big">🚨</div>
+  <h1>¡Pillado!</h1>
+  <p class="sub" id="csub"></p>
+  <div class="score" id="score"></div>
+  <div class="dock"><button class="btn" id="cont">Seguir</button></div>
+</section>
+
+<section id="end" class="screen" style="text-align:center">
+  <div class="big">🏆</div>
+  <h1 id="winner"></h1>
+  <p class="sub" id="esub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const MODES = { mix: '🎲 Mezcladas', cultura: '🧠 Cultura general', dialgo: '💬 Di algo de…', personal: '🙋 Personales rápidas' };
+const TAGS = { cultura: 'Cultura', dialgo: 'Di algo de…', personal: 'Sobre ti', retos: 'Reto rápido', adultos: '🔥 +18' };
+const TIMES = { corta: [15, 35], normal: [25, 55], larga: [40, 80] };
+const TLBL = { corta: '⚡ Corta', normal: '⏱️ Normal', larga: '🐢 Larga' };
+const PENS = { vidas: '❤️ 3 vidas', castigos: '😈 Castigos (5 rondas)' };
+let cfg = Object.assign({ mode: 'mix', time: 'normal', pen: 'vidas' }, C.get('pasa.cfg', {}));
+let data = null, players = C.players().slice(), picker = null, F = null;
+// S = estado guardable de la partida
+let S = null;
+
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${cfg[key] === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = b.dataset.k; C.set('pasa.cfg', cfg); setup(); };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  chips(C.$('#modes'), MODES, 'mode');
+  chips(C.$('#times'), TLBL, 'time');
+  chips(C.$('#pens'), PENS, 'pen');
+}
+
+function deckFor(mode) {
+  const adult = C.setting('adult'), cards = [];
+  const add = k => (data[k] || []).forEach(s => { const [q, a] = s.split('|'); cards.push({ k, q, a }); });
+  if (mode === 'mix') ['cultura', 'dialgo', 'personal', 'retos'].forEach(add);
+  else add(mode);
+  if (adult && (mode === 'mix' || mode === 'personal')) add('adultos');
+  return C.shuffle(cards);
+}
+function newGame(names, opts) {
+  S = { mode: opts.mode, time: opts.time, pen: opts.pen, ps: names.map(n => ({ n, v: 3, c: 0 })), round: 1, rounds: opts.pen === 'castigos' ? 5 : 0, holder: 0, deck: deckFor(opts.mode), screen: 'ready' };
+  ready();
+}
+function alive() { return S.ps.filter(p => S.pen !== 'vidas' || p.v > 0); }
+function holderName() { const a = alive(); return a[S.holder % a.length].n; }
+function save() { C.saveGame(S); }
+function ready() {
+  S.screen = 'ready';
+  C.$('#rtitle').textContent = S.rounds ? `Ronda ${S.round} de ${S.rounds}` : `Ronda ${S.round}`;
+  C.$('#rsub').innerHTML = `Empieza ${C.avatar(holderName(), 24)} <b>${C.esc(holderName())}</b>. El tiempo es secreto: ¡no te quedes con el móvil!`;
+  C.$('#toSetup').style.display = F ? 'none' : '';
+  save(); C.show('ready');
+}
+
+C.$('#go').onclick = () => {
+  if (players.length < 2) return C.toast('Hacen falta al menos 2 jugadores');
+  newGame(players, cfg);
+};
+C.$('#toSetup').onclick = e => { e.preventDefault(); C.clearGame(); setup(); C.show('setup'); };
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+// --- Ronda: temporizador oculto que se acelera ---
+let t0 = 0, fuse = 0, left = 0, timer = null, running = false, passes = 0, lock = 0;
+function heat() { return Math.min(1, (Date.now() - t0) / fuse); }
+function card() {
+  if (!S.deck.length) S.deck = deckFor(S.mode);
+  const c = S.deck.pop();
+  C.$('#qtag').textContent = TAGS[c.k];
+  C.$('#q').textContent = c.q;
+  C.$('#ans').hidden = !c.a; C.$('#ans').textContent = 'Ver respuesta'; C.$('#ans').dataset.a = c.a || '';
+  const qc = C.$('#qcard'); qc.classList.remove('pop'); void qc.offsetWidth; qc.classList.add('pop');
+}
+function showWho() { const n = holderName(); C.$('#who').innerHTML = `${C.avatar(n, 32)} ${C.esc(n)}`; }
+C.$('#start').onclick = () => {
+  const [a, b] = TIMES[S.time];
+  fuse = (a + Math.random() * (b - a)) * 1000; t0 = Date.now(); passes = 0; running = true;
+  C.$('#play').classList.remove('novale'); C.$('#play').classList.add('hot');
+  card(); showWho(); C.$('#count').textContent = '';
+  S.screen = 'play'; C.show('play'); loop();
+};
+function loop() {
+  if (!running) return;
+  const k = heat();
+  if (k >= 1) return caught();
+  document.documentElement.style.setProperty('--heat', k.toFixed(2));
+  // latido «tu-tum» cada vez más rápido y agudo
+  C.beep(300 + 500 * k, .06, 'square'); setTimeout(() => running && C.beep(220 + 400 * k, .05, 'square'), 110);
+  timer = setTimeout(loop, 1000 - 780 * k);
+}
+function pause() { if (!running || left) return; clearTimeout(timer); left = fuse - (Date.now() - t0) || 1; }
+function resume() { if (!running || !left) return; t0 = Date.now() - (fuse - left); left = 0; loop(); }
+document.addEventListener('visibilitychange', () => document.hidden ? pause() : resume());
+C.$('#next').onclick = () => {
+  if (!running || Date.now() < lock) return;
+  C.$('#play').classList.remove('novale');
+  S.holder++; passes++; C.vibrate(20);
+  C.$('#count').textContent = '📲 ' + passes;
+  showWho(); card();
+};
+C.$('#novale').onclick = () => {
+  if (!running) return;
+  C.$('#play').classList.add('novale'); C.vibrate([60, 40, 60]);
+  lock = Date.now() + 1500; C.stat('pasa', 'novale');
+};
+C.$('#ans').onclick = () => { C.$('#ans').textContent = C.$('#ans').dataset.a; };
+
+let sel = -1;
+function alarm() { [0, 1, 2, 3, 4, 5].forEach(i => setTimeout(() => C.beep(i % 2 ? 660 : 990, .22, 'sawtooth'), i * 250)); }
+function caught() {
+  running = false; clearTimeout(timer); left = 0;
+  document.documentElement.style.setProperty('--heat', 0);
+  C.$('#play').classList.remove('hot', 'novale');
+  alarm(); C.vibrate([500, 120, 500, 120, 800]);
+  sel = S.ps.findIndex(p => p.n === holderName());
+  const c = C.$('#caught'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+  C.$('#csub').textContent = (S.pen === 'vidas' ? 'Pierde una vida' : 'Suma un castigo') + '. ¿No era quien lo tenía? Toca para corregir.';
+  renderScore(); S.screen = 'ready'; C.show('caught');
+}
+function badge(p, hit) {
+  return S.pen === 'vidas' ? ('❤️'.repeat(Math.max(0, p.v - hit)) || '💀') : `${p.c + hit} 😈`;
+}
+function renderScore() {
+  C.$('#score').innerHTML = S.ps.map((p, i) => `<div class="srow${i === sel ? ' sel' : ''}${S.pen === 'vidas' && p.v <= 0 ? ' out' : ''}" data-i="${i}"><span>${i === sel ? '🚨' : ''}${C.avatar(p.n, 28)} ${C.esc(p.n)}</span><b>${badge(p, i === sel ? 1 : 0)}</b></div>`).join('');
+}
+C.$('#score').onclick = e => { const r = e.target.closest('.srow'); if (!r || (S.pen === 'vidas' && S.ps[+r.dataset.i].v <= 0)) return; sel = +r.dataset.i; renderScore(); };
+C.$('#cont').onclick = () => {
+  const p = S.ps[sel];
+  if (F) { C.clearGame(); return C.fiesta.roundDone(Object.fromEntries(S.ps.filter(x => x !== p).map(x => [x.n, 1]))); }
+  if (S.pen === 'vidas') p.v--; else p.c++;
+  C.statPlayer('pasa', p.n, 'pillado'); C.stat('pasa', 'rondas');
+  const a = alive();
+  if (S.pen === 'vidas' ? a.length <= 1 : S.round >= S.rounds) return finish();
+  // empieza la siguiente ronda quien ha sido pillado (o el siguiente vivo)
+  S.holder = Math.max(0, a.indexOf(S.ps.slice(sel).concat(S.ps).find(x => a.includes(x))));
+  S.round++; ready();
+};
+function finish() {
+  const r = [...S.ps].sort(S.pen === 'vidas' ? (x, y) => y.v - x.v : (x, y) => x.c - y.c);
+  const best = r.filter(p => S.pen === 'vidas' ? p.v === r[0].v : p.c === r[0].c);
+  C.$('#winner').innerHTML = best.map(p => C.avatar(p.n, 40) + ' ' + C.esc(p.n)).join(' · ');
+  C.$('#esub').textContent = best.length > 1 ? '¡Empate! Nadie les pilló tanto.' : '¡Manos más rápidas de la noche!';
+  C.$('#rank').innerHTML = r.map((p, i) => `<div class="srow"><b>${i + 1}.</b><span>${C.avatar(p.n, 28)} ${C.esc(p.n)}</span><b>${badge(p, 0)}</b></div>`).join('');
+  best.forEach(p => C.statPlayer('pasa', p.n, 'gana'));
+  C.stat('pasa', 'partidas'); C.clearGame();
+  C.shareButton?.('#end .dock', () => ({ game: 'pasa', subtitle: C.$('#esub').textContent, rows: r.map(p => ({ name: p.n, value: badge(p, 0) })) }));
+  C.show('end');
+}
+
+const dataReady = C.json('preguntas.json').then(d => { data = d; });
+Promise.all([dataReady, C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config('pasa');
+  if (F) return newGame(F.players, { mode: 'mix', time: 'corta', pen: 'vidas' });
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { S = s; ready(); }, onNew: () => {} });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "reglas": [
+    { "v": "A", "e": "🌊", "t": "Cascada", "d": "Todos beben a la vez empezando por quien roba; nadie para hasta que pare el de su izquierda. Cuenta 1 trago.", "k": "todos", "n": 1 },
+    { "v": "2", "e": "🫵", "t": "Reparte", "d": "Reparte 2 tragos entre quien quieras (o 2 a la misma persona).", "k": "reparte", "n": 2 },
+    { "v": "3", "e": "🙋", "t": "Para mí", "d": "Mala suerte: bebes 1 trago.", "k": "yo", "n": 1 },
+    { "v": "4", "e": "🫗", "t": "Chorrito", "d": "Echa un chorrito de tu vaso al vaso del rey. Solo un poco.", "k": "vierte", "n": 1 },
+    { "v": "5", "e": "👇", "t": "Al suelo", "d": "Todos a tocar el suelo. El último bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "6", "e": "🧠", "t": "Categoría", "d": "Elige una categoría (marcas de coches, series…) y decid cosas por turnos. Quien se quede en blanco o repita bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "7", "e": "💥", "t": "Pum", "d": "Contad en voz alta por turnos; en los múltiplos de 7 y los que llevan 7 se dice «¡pum!». Quien falle bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "8", "e": "🫗", "t": "Doble chorrito", "d": "Echas un chorrito al vaso del rey y otro jugador también echa uno.", "k": "vierte", "n": 2 },
+    { "v": "9", "e": "🎤", "t": "Rima", "d": "Di una palabra; por turnos hay que decir otra que rime. Quien no sepa bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "10", "e": "📜", "t": "Regla", "d": "Inventa una regla que dure el resto de la partida. Quien la rompa bebe 1 trago.", "k": "regla", "n": 0 },
+    { "v": "J", "e": "💧", "t": "Descanso", "d": "Ronda de agua para todo el mundo. Nadie bebe alcohol en este turno.", "k": "nada", "n": 0 },
+    { "v": "Q", "e": "❓", "t": "Preguntas", "d": "Hazle una pregunta a alguien; debe responder con otra pregunta a un tercero. Quien conteste normal o se trabe bebe 1 trago.", "k": "pierde", "n": 1 },
+    { "v": "K", "e": "👑", "t": "Rey", "d": "Echa un chorrito al vaso del rey. Con el último rey, a quien lo saque le toca el vaso del centro.", "k": "rey", "n": 1 }
+  ],
+  "retos": [
+    "Haz 10 sentadillas",
+    "Imita a alguien del grupo hasta que lo adivinen",
+    "Habla con acento durante una ronda",
+    "Canta el estribillo de una canción",
+    "Cuenta un chiste (malo vale)",
+    "Haz un cumplido sincero a cada jugador",
+    "Baila 15 segundos sin música",
+    "Di 5 animales en 5 segundos",
+    "Haz tu mejor pose de estatua hasta tu próximo turno",
+    "Di un trabalenguas sin equivocarte"
+  ],
+  "finales": [
+    "Discurso de rey: 30 segundos coronándote y dando las gracias a tu pueblo",
+    "Desfile real: da una vuelta a la sala saludando como un monarca",
+    "Bufón del rey: cuenta tres chistes seguidos",
+    "Canta una canción entera eligiendo tú el público",
+    "Retrato real: posa 20 segundos mientras el resto te hace una foto",
+    "Decreto real: el grupo te pone una prenda o accesorio ridículo hasta la próxima partida"
+  ]
+}

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E53935">
+<title>Batalla de memes · Cartos</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+.row{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:17px}
+.row:last-child{border-bottom:0}
+.wait,.prog{color:var(--muted);text-align:center}
+.wait{margin:14px 0}
+.prog{font-size:14px;display:flex;justify-content:center;gap:12px}
+.timer{font-weight:900;color:var(--primary)}
+.timer.low{color:var(--bad);animation:pulse .6s ease infinite alternate}
+@keyframes pulse{to{transform:scale(1.15)}}
+.meme{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:1/1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:12px;background:var(--bg1);box-shadow:0 4px 14px rgba(0,0,0,.18);text-align:center}
+.meme .sc{font-size:min(30vw,120px);line-height:1;flex:1;display:flex;align-items:center;letter-spacing:4px}
+.meme .tt,.meme .bt{font-family:Impact,'Anton','Arial Narrow Bold','Arial Black',sans-serif;color:#fff;text-transform:uppercase;line-height:1.1;-webkit-text-stroke:1.5px #000;paint-order:stroke fill;text-shadow:2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000;word-break:break-word}
+.meme .tt{font-size:17px}
+.meme .bt{font-size:23px;min-height:1.1em}
+.meme.sm{aspect-ratio:auto;min-height:220px}
+.meme.sm .sc{font-size:64px}
+.opts{display:flex;flex-direction:column;gap:14px}
+.opt{border:3px solid transparent;border-radius:20px;padding:0;background:none;width:100%;cursor:pointer;color:inherit}
+.opt.sel{border-color:var(--primary)}
+.opt:disabled{opacity:.5}
+.opt .own{display:block;font-size:13px;color:var(--muted);padding:4px}
+.rv{animation:rvIn .5s ease both;margin-bottom:14px}
+.rv .by{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;font-weight:800}
+.rv .stamp{display:inline-block;padding:4px 10px;border-radius:10px;background:var(--primary);color:#fff;animation:stamp .45s cubic-bezier(.2,1.6,.4,1) both}
+.rv .vt{color:var(--muted)}
+.rv.top .meme{box-shadow:0 0 0 4px gold,0 6px 20px rgba(0,0,0,.25)}
+.unan{text-align:center;font-weight:900;font-size:20px;color:var(--ok);animation:stamp .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes rvIn{from{opacity:0;transform:translateY(24px) scale(.96)}}
+@keyframes stamp{from{opacity:0;transform:scale(2.4) rotate(-8deg)}}
+.pts{font-weight:900;color:var(--primary)}
+.delta{color:var(--ok);font-size:14px;margin-left:6px}
+#ans{font-size:18px}
+.best h3{text-align:center;margin:10px 0}
+.best .row2{display:flex;gap:10px;margin-top:10px}
+.best .row2 .btn{flex:1}
+</style>
+</head>
+<body>
+<section class="screen on" id="home">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>😂 Batalla de memes</h1>
+  <p class="sub">Sale una escena, cada uno escribe el mejor remate en su móvil y se vota el meme más gracioso. 3 o más.</p>
+  <input class="field" id="myName" placeholder="Tu nombre" maxlength="16">
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+    <input class="field" id="joinCode" placeholder="Código de sala" maxlength="4" autocapitalize="characters">
+    <button class="btn sec" id="joinBtn">Unirme a una sala</button>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="sub center">Código de sala</p>
+  <div class="code" id="code"></div>
+  <div class="card" id="lobbyList"></div>
+  <div id="hostOpts">
+    <h3>Categorías</h3>
+    <div class="chips" id="cats"></div>
+    <h3>Rondas</h3>
+    <div class="chips" id="rounds"></div>
+    <h3>Tiempo para escribir</h3>
+    <div class="chips" id="times"></div>
+  </div>
+  <p class="wait" id="lobbyWait"></p>
+  <div class="dock"><button class="btn" id="startBtn">Empezar</button></div>
+</section>
+
+<section class="screen" id="write">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="prog"><span id="wProg"></span><span class="timer" id="wTime"></span></p>
+  <div id="wMeme"></div>
+  <div id="wForm">
+    <p class="sub">Escribe el remate del meme.</p>
+    <input class="field" id="ans" placeholder="Tu remate" maxlength="70" autocomplete="off">
+    <div class="dock"><button class="btn" id="sendAns">Enviar</button></div>
+  </div>
+  <p class="wait" id="wWait"></p>
+  <div class="dock" id="wHost"><button class="btn sec" id="wForce">Seguir sin los que faltan</button></div>
+</section>
+
+<section class="screen" id="vote">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="prog" id="vProg"></p>
+  <p class="sub center">¿Cuál es el mejor meme? (el tuyo no vale)</p>
+  <div class="opts" id="opts"></div>
+  <p class="wait" id="vWait"></p>
+  <div class="dock" id="vHost"><button class="btn sec" id="vForce">Revelar ya</button></div>
+</section>
+
+<section class="screen" id="reveal">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="prog" id="rProg"></p>
+  <div id="rv"></div>
+  <p class="wait" id="rWait">Esperando al anfitrión…</p>
+  <div class="dock" id="rHost"><button class="btn" id="rNext">Ver marcador</button></div>
+</section>
+
+<section class="screen" id="score">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1 id="sTitle">Marcador</h1>
+  <div class="card" id="sList"></div>
+  <div class="best" id="best" hidden>
+    <h3>🏅 Meme de la noche</h3>
+    <div id="bMeme"></div>
+    <div class="row2"><button class="btn" id="bShare">📤 Compartir</button><button class="btn sec" id="bSave">💾 Guardar</button></div>
+  </div>
+  <p class="wait" id="sWait">Esperando al anfitrión…</p>
+  <div class="dock" id="sHost"><button class="btn" id="sNext">Siguiente meme</button><button class="btn sec" id="sLobby">Nueva partida</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+let DATA = null, room = null, S = {}, myAns = null, myVote = null;
+const load = Promise.all([C.json('situaciones.json'), C.ready]).then(([d]) => (DATA = d, drawOpts(), d));
+const nameOf = id => (room && room.players.find(p => p.id === id) || {}).name || (S.names || {})[id] || '¿?';
+const isHost = () => room && room.isHost;
+const online = () => room.players.filter(p => p.online !== false);
+const BGS = [['#ff7043', '#c2185b'], ['#42a5f5', '#283593'], ['#66bb6a', '#00695c'], ['#ab47bc', '#4527a0'], ['#ffca28', '#ef6c00'], ['#26c6da', '#1565c0'], ['#ec407a', '#6a1b9a'], ['#8d6e63', '#3e2723']];
+const bgOf = s => BGS[[...s].reduce((a, c) => a + c.codePointAt(0), 0) % BGS.length];
+const memeHTML = (sit, text, cls = '') => { const [a, b] = bgOf(sit.t);
+  return `<div class="meme ${cls}" style="background:linear-gradient(160deg,${a},${b})"><div class="tt">${C.esc(sit.t)}</div><div class="sc">${sit.e}</div><div class="bt">${C.esc(text || '')}</div></div>`; };
+let selCats = C.get('memesCats', null), nRounds = C.get('memesRounds', 8), nTime = C.get('memesTime', 60);
+
+C.$('#myName').value = C.myName();
+C.$('#myName').onkeydown = e => { if (e.key === 'Enter') C.$('#hostBtn').click(); };
+C.$('#hostBtn').onclick = () => enter(Room.newCode());
+C.$('#joinBtn').onclick = () => enter(C.$('#joinCode').value);
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+function enter(code) {
+  code = String(code || '').toUpperCase().trim();
+  const n = C.$('#myName').value.trim();
+  if (!n) { C.toast('Escribe tu nombre'); C.$('#myName').focus(); return; }
+  if (!/^[A-Z]{4}$/.test(code)) { C.toast('El código tiene 4 letras'); return; }
+  C.setMyName(n);
+  history.replaceState(null, '', `?sala=${code}`);
+  C.$('#code').textContent = code;
+  room = Room.join(code, n, {
+    onPlayers() { if (isHost() && !S.phase) publish({ game: 'memes', phase: 'lobby', scores: {}, used: [] }); else if (isHost()) hostCheck(); draw(); },
+    onState(s) { S = s || {}; if (S.phase && S.phase !== 'lobby') C.saveGame({ sala: code }); draw(); if (isHost()) hostCheck(); },
+    onMsg(d, from) { if (isHost()) handle(d, from); },
+  });
+  C.show('lobby');
+}
+
+function publish(patch) {
+  S = { ...S, ...patch, game: 'memes' };
+  S.names = { ...(S.names || {}), ...Object.fromEntries(room.players.map(p => [p.id, p.name])) };
+  room.setState(S); draw();
+  if (S.phase !== 'lobby') C.saveGame({ sala: room.code });
+}
+
+// --- Host ---
+function handle(d, from) {
+  if (d.r !== S.round) return;
+  if (d.t === 'ans' && S.phase === 'write') addAns(from, d.text);
+  if (d.t === 'vote' && S.phase === 'vote') addVote(from, d.i);
+}
+function addAns(id, text) {
+  text = String(text || '').trim().slice(0, 70);
+  if (!text || S.ans[id]) return;
+  publish({ ans: { ...S.ans, [id]: text } }); hostCheck();
+}
+function addVote(id, i) {
+  const o = S.opts[i]; if (!o || o.by === id || id in S.votes) return;
+  publish({ votes: { ...S.votes, [id]: i } }); hostCheck();
+}
+const canVote = id => S.opts.some(o => o.by !== id);
+function hostCheck() {
+  if (!isHost()) return;
+  const ids = online().map(p => p.id);
+  if (S.phase === 'write' && ids.length && ids.every(id => S.ans[id])) buildOpts();
+  if (S.phase === 'vote' && ids.length && ids.every(id => id in S.votes || !canVote(id))) toReveal();
+}
+setInterval(() => {
+  if (isHost() && S.phase === 'write' && Date.now() > S.deadline + 2000) buildOpts();
+  if (S.phase === 'write') tick();
+}, 500);
+
+async function newRound() {
+  await load;
+  const cats = DATA.cats.filter(c => (S.cats || []).includes(c.id));
+  let pool = [];
+  cats.forEach(c => c.s.forEach((s, i) => { const id = c.id + ':' + i; if (!S.used.includes(id)) pool.push([s, id]); }));
+  if (!pool.length) { S.used = []; cats.forEach(c => c.s.forEach((s, i) => pool.push([s, c.id + ':' + i]))); }
+  const [s, id] = C.pick(pool), [e, t] = s.split('|');
+  publish({ phase: 'write', round: (S.round || 0) + 1, sit: { e, t }, used: [...S.used, id], ans: {}, opts: null, votes: {}, delta: {}, unan: null, deadline: Date.now() + S.time * 1000 });
+}
+function buildOpts() {
+  const opts = Object.entries(S.ans).map(([by, t]) => ({ t, by }));
+  if (!opts.length) { C.toast('Nadie ha escrito nada: otra escena'); return newRound(); }
+  publish({ phase: 'vote', opts: C.shuffle(opts), votes: {} });
+}
+function toReveal() {
+  const cnt = S.opts.map((o, i) => Object.values(S.votes).filter(v => v === i).length);
+  const delta = {}, total = Object.keys(S.votes).length;
+  S.opts.forEach((o, i) => { if (cnt[i]) delta[o.by] = cnt[i]; });
+  const top = Math.max(...cnt), w = cnt.indexOf(top);
+  const elig = online().filter(p => p.id !== S.opts[w].by).length;
+  const unan = top >= 2 && top === total && top >= elig ? S.opts[w].by : null;
+  if (unan) delta[unan] += 2;
+  let best = S.best;
+  if (top && (!best || top > best.v)) best = { sit: S.sit, t: S.opts[w].t, by: S.opts[w].by, v: top };
+  publish({ phase: 'reveal', cnt, delta, unan, best });
+}
+C.$('#wForce').onclick = () => Object.keys(S.ans || {}).length ? buildOpts() : C.toast('Nadie ha escrito aún');
+C.$('#vForce').onclick = () => Object.keys(S.votes || {}).length ? toReveal() : C.toast('Nadie ha votado aún');
+C.$('#rNext').onclick = () => {
+  const scores = { ...S.scores };
+  Object.entries(S.delta).forEach(([id, n]) => scores[id] = (scores[id] || 0) + n);
+  publish({ phase: 'score', scores });
+  roundStats();
+};
+C.$('#sNext').onclick = () => newRound();
+C.$('#sLobby').onclick = () => publish({ phase: 'lobby', scores: {}, round: 0, sit: null, best: null });
+C.$('#startBtn').onclick = () => {
+  if (online().length < 3) return C.toast('Hacen falta 3 jugadores o más');
+  const cats = selCats.filter(id => DATA.cats.some(c => c.id === id && (!c.adult || C.setting('adult'))));
+  if (!cats.length) return C.toast('Elige alguna categoría');
+  S.cats = cats; S.rounds = nRounds; S.time = nTime; S.round = 0; S.scores = {}; S.best = null;
+  newRound();
+};
+
+function roundStats() {
+  C.stat('memes', 'rondas');
+  Object.entries(S.delta).forEach(([id, n]) => C.statPlayer('memes', nameOf(id), 'votos', n - (id === S.unan ? 2 : 0)));
+  if (S.unan) { C.stat('memes', 'unanime'); C.statPlayer('memes', nameOf(S.unan), 'unanime'); }
+  if (S.round < S.rounds) return;
+  const rk = ranking();
+  C.stat('memes', 'partidas');
+  if (rk[0]) C.statPlayer('memes', nameOf(rk[0]), 'gana');
+  C.clearGame();
+}
+function chips(sel, items, cur, key, label = x => x) {
+  C.$(sel).innerHTML = items.map(n => `<button class="chip${n === cur ? ' sel' : ''}" data-n="${n}">${label(n)}</button>`).join('');
+  C.$$(sel + ' .chip').forEach(b => b.onclick = () => { C.set(key, +b.dataset.n); key === 'memesRounds' ? nRounds = +b.dataset.n : nTime = +b.dataset.n; drawOpts(); });
+}
+function drawOpts() {
+  const cats = DATA.cats.filter(c => !c.adult || C.setting('adult'));
+  if (!selCats) selCats = cats.map(c => c.id);
+  C.$('#cats').innerHTML = cats.map(c => `<button class="chip${selCats.includes(c.id) ? ' sel' : ''}" data-c="${c.id}">${c.e} ${C.esc(c.n)} <small>${c.s.length}</small></button>`).join('');
+  C.$$('#cats .chip').forEach(b => b.onclick = () => {
+    const id = b.dataset.c;
+    selCats = selCats.includes(id) ? selCats.filter(x => x !== id) : [...selCats, id];
+    C.set('memesCats', selCats); drawOpts();
+  });
+  chips('#rounds', [5, 8, 12], nRounds, 'memesRounds');
+  chips('#times', [45, 60, 90], nTime, 'memesTime', n => n + ' s');
+}
+
+// --- Todos ---
+function sendAns(auto) {
+  if (S.phase !== 'write' || S.ans[room.me] || (myAns && myAns.r === S.round)) return;
+  const t = C.$('#ans').value.trim();
+  if (!t) return auto || C.toast('Escribe algo');
+  myAns = { r: S.round, t };
+  isHost() ? addAns(room.me, t) : room.send({ t: 'ans', r: S.round, text: t });
+  draw();
+}
+C.$('#sendAns').onclick = () => sendAns();
+C.$('#ans').onkeydown = e => { if (e.key === 'Enter') sendAns(); };
+C.$('#ans').oninput = () => { const b = C.$('#wMeme .bt'); if (b) b.textContent = C.$('#ans').value; };
+
+function tick() {
+  const s = Math.max(0, Math.ceil((S.deadline - Date.now()) / 1000)), el = C.$('#wTime');
+  el.textContent = `⏱️ ${s} s`; el.classList.toggle('low', s <= 10);
+  if (!s) sendAns(true);
+}
+function vote(i) {
+  myVote = { r: S.round, i };
+  isHost() ? addVote(room.me, i) : room.send({ t: 'vote', r: S.round, i });
+  draw();
+}
+
+const ranking = () => Object.keys({ ...S.names, ...S.scores }).filter(id => id in (S.scores || {}) || room.players.some(p => p.id === id))
+  .sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0));
+
+// Imagen PNG del meme de la noche
+async function memePNG(b) {
+  const W = 1080, cv = document.createElement('canvas'), x = cv.getContext('2d'), [c1, c2] = bgOf(b.sit.t);
+  cv.width = cv.height = W;
+  const g = x.createLinearGradient(0, 0, W * .6, W); g.addColorStop(0, c1); g.addColorStop(1, c2);
+  x.fillStyle = g; x.fillRect(0, 0, W, W);
+  x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = '300px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  x.fillText(b.sit.e, W / 2, W / 2);
+  const font = n => `${n}px Impact,"Anton","Arial Black",sans-serif`;
+  const lines = (t, n) => { x.font = font(n); const out = []; let l = '';
+    t.toUpperCase().split(' ').forEach(w => { const s = l ? l + ' ' + w : w; if (x.measureText(s).width > W - 80 && l) { out.push(l); l = w; } else l = s; });
+    return l ? [...out, l] : out; };
+  const draw = (t, n, y0, down) => { const L = lines(t, n); x.font = font(n); x.lineWidth = n / 7; x.strokeStyle = '#000'; x.fillStyle = '#fff'; x.lineJoin = 'round';
+    L.forEach((l, k) => { const y = down ? y0 + k * n * 1.1 : y0 - (L.length - 1 - k) * n * 1.1; x.strokeText(l, W / 2, y); x.fillText(l, W / 2, y); }); };
+  draw(b.sit.t, 58, 70, true);
+  draw(b.t, 84, W - 70, false);
+  x.font = '28px sans-serif'; x.fillStyle = 'rgba(255,255,255,.75)'; x.textAlign = 'right';
+  x.fillText(`por ${nameOf(b.by)} · Cartos`, W - 24, W - 20);
+  return new Promise(r => cv.toBlob(r, 'image/png'));
+}
+C.$('#bShare').onclick = async () => C.shareFile(await memePNG(S.best), 'meme-de-la-noche.png', 'Meme de la noche');
+C.$('#bSave').onclick = async () => { await C.saveFile(await memePNG(S.best), 'meme-de-la-noche.png'); };
+
+let lastShown = '';
+function draw() {
+  if (!room || !S.phase) return;
+  const host = isHost(), prog = `Meme ${S.round} de ${S.rounds}`;
+  C.$$('#wHost,#vHost,#rHost,#sHost,#hostOpts,#startBtn').forEach(e => e.hidden = !host);
+  C.$('#rWait').hidden = C.$('#sWait').hidden = host;
+  if (S.phase === 'lobby') {
+    C.show('lobby');
+    C.$('#lobbyList').innerHTML = room.players.map(p => `<div class="row"><span>${C.avatar(p.name, 22)} ${C.esc(p.name)}${p.id === room.host ? ' 👑' : ''}</span><span>${p.online === false ? '💤' : '🟢'}</span></div>`).join('');
+    const n = online().length;
+    C.$('#lobbyWait').textContent = host ? (n < 3 ? `Faltan ${3 - n} jugador${3 - n > 1 ? 'es' : ''} (mínimo 3)` : '') : 'Esperando a que el anfitrión empiece…';
+  }
+  if (S.phase === 'write') {
+    C.show('write');
+    C.$('#wProg').textContent = prog;
+    const sent = S.ans[room.me] || (myAns && myAns.r === S.round && myAns.t);
+    if (lastShown !== 'w' + S.round) { lastShown = 'w' + S.round; C.$('#ans').value = ''; myVote = null; }
+    C.$('#wMeme').innerHTML = memeHTML(S.sit, sent || C.$('#ans').value);
+    C.$('#wForm').hidden = !!sent;
+    const done = online().filter(p => S.ans[p.id]).length;
+    C.$('#wWait').textContent = sent ? `Remate enviado ✓ · ${done}/${online().length} listos` : `${done}/${online().length} han escrito`;
+    tick();
+  }
+  if (S.phase === 'vote') {
+    C.show('vote');
+    C.$('#vProg').textContent = prog;
+    const mine = room.me in S.votes ? S.votes[room.me] : myVote && myVote.r === S.round ? myVote.i : null;
+    C.$('#opts').innerHTML = S.opts.map((o, i) => { const own = o.by === room.me;
+      return `<button class="opt${mine === i ? ' sel' : ''}" data-i="${i}"${own || mine !== null ? ' disabled' : ''}>${memeHTML(S.sit, o.t, 'sm')}${own ? '<span class="own">Es el tuyo</span>' : ''}</button>`; }).join('');
+    C.$$('#opts .opt').forEach(b => b.onclick = () => vote(+b.dataset.i));
+    const ids = online().map(p => p.id), done = ids.filter(id => id in S.votes).length;
+    C.$('#vWait').textContent = mine !== null ? `Voto enviado ✓ · ${done}/${ids.length} han votado` : `${done}/${ids.length} han votado`;
+  }
+  if (S.phase === 'reveal') {
+    C.show('reveal');
+    C.$('#rProg').textContent = prog;
+    if (lastShown !== 'r' + S.round) {
+      lastShown = 'r' + S.round;
+      const order = S.opts.map((o, i) => i).sort((a, b) => S.cnt[a] - S.cnt[b]), top = Math.max(...S.cnt);
+      C.$('#rv').innerHTML = order.map((i, k) => { const o = S.opts[i], d = k * .7;
+        return `<div class="rv${S.cnt[i] === top && top ? ' top' : ''}" style="animation-delay:${d}s">${memeHTML(S.sit, o.t, 'sm')}
+          <div class="by"><span class="stamp" style="animation-delay:${d + .4}s">${C.avatar(nameOf(o.by), 22)} ${C.esc(nameOf(o.by))}</span><span class="vt">${S.cnt[i]} voto${S.cnt[i] === 1 ? '' : 's'}</span></div></div>`; }).join('')
+        + (S.unan ? `<p class="unan" style="animation-delay:${order.length * .7}s">🙌 ¡UNÁNIME! +2 para ${C.esc(nameOf(S.unan))}</p>` : '');
+      C.vibrate && C.vibrate(S.unan ? [40, 60, 40] : 30);
+    }
+  }
+  if (S.phase === 'score') {
+    C.show('score');
+    const end = S.round >= S.rounds, rk = ranking();
+    C.$('#sTitle').textContent = end ? `🏆 ¡Gana ${nameOf(rk[0])}!` : `Marcador · ${S.round}/${S.rounds}`;
+    C.$('#sList').innerHTML = rk.map((id, k) => `<div class="row"><span>${k + 1}. ${C.avatar(nameOf(id), 22)} ${C.esc(nameOf(id))}${S.delta[id] ? `<span class="delta">+${S.delta[id]}</span>` : ''}</span><span class="pts">${S.scores[id] || 0}</span></div>`).join('');
+    C.$('#best').hidden = !(end && S.best);
+    if (end && S.best) C.$('#bMeme').innerHTML = memeHTML(S.best.sit, S.best.t) + `<p class="sub center">por ${C.esc(nameOf(S.best.by))} · ${S.best.v} votos</p>`;
+    if (end) C.shareButton?.('#sList', () => ({ game: 'memes', rows: rk.map(id => ({ name: nameOf(id), value: S.scores[id] || 0, label: 'pts' })) }));
+    C.$('#sNext').hidden = end;
+    C.$('#sWait').textContent = end ? 'Fin de la partida' : 'Esperando al anfitrión…';
+  }
+}
+
+const sala = new URLSearchParams(location.search).get('sala');
+if (sala) {
+  C.$('#joinCode').value = sala.toUpperCase();
+  if (C.myName()) enter(sala); else C.$('#myName').focus();
+} else C.ready.then(() => C.resumePrompt({
+  onResume: s => { if (!s.sala) return; C.$('#joinCode').value = s.sala; if (C.myName()) enter(s.sala); },
+  onNew: () => {},
+}));
+</script>
+</body>
+</html>

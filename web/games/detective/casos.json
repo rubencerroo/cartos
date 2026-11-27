@@ -1,0 +1,2570 @@
+[
+ {
+  "id": "tortilla",
+  "titulo": "La tortilla de la abuela",
+  "emoji": "🥔",
+  "dificultad": 1,
+  "intro": "Comida familiar de domingo en el pueblo. La abuela Maruja deja su famosa tortilla de patatas reposando… y cuando vuelve con los platos, ha desaparecido. Alguien se la ha llevado a escondidas para comérsela sin compartir.",
+  "sospechosos": [
+   {
+    "n": "Tío Paco",
+    "e": "🧔",
+    "d": "Dice que está a dieta. Lleva tres platos de lentejas."
+   },
+   {
+    "n": "Prima Vanesa",
+    "e": "💅",
+    "d": "Influencer. Fotografía cada plato antes de comérselo."
+   },
+   {
+    "n": "Cuñado Jonathan",
+    "e": "😎",
+    "d": "Sabe de todo, sobre todo de cómo se hace una tortilla."
+   },
+   {
+    "n": "Abuelo Ramón",
+    "e": "👴",
+    "d": "Campeón comarcal de siesta."
+   },
+   {
+    "n": "Sobrina Lucía",
+    "e": "👧",
+    "d": "8 años. Peligrosamente lista."
+   },
+   {
+    "n": "Chusco",
+    "e": "🐕",
+    "d": "El perro. Nunca ha dicho que no a una patata."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Cocina",
+    "e": "🍳"
+   },
+   {
+    "n": "Terraza",
+    "e": "☀️"
+   },
+   {
+    "n": "Salón",
+    "e": "🛋️"
+   },
+   {
+    "n": "Garaje",
+    "e": "🚗"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Táper",
+    "e": "🥡"
+   },
+   {
+    "n": "Bolso de marca",
+    "e": "👜"
+   },
+   {
+    "n": "Cuenco del perro",
+    "e": "🥣"
+   },
+   {
+    "n": "Servilletas de papel",
+    "e": "🧻"
+   }
+  ],
+  "solucion": [
+   2,
+   3,
+   0
+  ],
+  "pistas": [
+   "El abuelo Ramón roncó en el sillón desde el primer plato hasta el café. Hay un audio de WhatsApp que lo demuestra.",
+   "Chusco estuvo atado en la terraza toda la comida: si fue él, fue en la terraza.",
+   "El perro no sabe abrir tápers ni bolsos: si fue Chusco, la tortilla acabó en su cuenco.",
+   "El cuenco del perro estuvo lleno de pienso toda la tarde, sin tocar.",
+   "En la terraza caía un sol de justicia: nadie salió allí más que el perro.",
+   "Lucía no se movió del salón: estaba jugando con el móvil de su madre.",
+   "En el salón estaban todos los primos viendo el fútbol: ahí no se pudo esconder ni una aceituna.",
+   "Vanesa no suelta su bolso de marca ni para ir al baño: si fue ella, usó el bolso.",
+   "El bolso de Vanesa huele a perfume caro, no a tortilla de patatas.",
+   "La abuela no salió de la cocina en toda la tarde: allí no se la comió nadie.",
+   "El tío Paco se pasó la comida limpiándose el bigote con servilletas: si fue él, envolvió la tortilla en servilletas.",
+   "Todas las servilletas acabaron en la basura, limpias de aceite.",
+   "Jonathan dijo que salía «a buscar el cargador al coche» justo después del primer plato."
+  ],
+  "extras": [
+   "Alguien oyó el «clic» de un táper cerrándose, pero no supo de dónde venía.",
+   "A Lucía la vio su madre en el salón cada cinco minutos.",
+   "En el coche de Jonathan hay migas de patata en el asiento del copiloto."
+  ],
+  "explicacion": "Jonathan, el cuñado, metió la tortilla en un táper y se la llevó al garaje «a buscar el cargador». Se la comió dentro del coche para «comprobar si estaba bien de sal». Lo estaba."
+ },
+ {
+  "id": "jamon",
+  "titulo": "El jamón de la cesta de Navidad",
+  "emoji": "🍖",
+  "dificultad": 1,
+  "intro": "Viernes antes de vacaciones en la oficina. La empresa ha sorteado una cesta de Navidad con un jamón de bellota. A media mañana la cesta sigue ahí… pero el jamón ya no.",
+  "sospechosos": [
+   {
+    "n": "Merche",
+    "e": "👩‍💼",
+    "d": "De Recursos Humanos. Toca la guitarra en el coro de la empresa."
+   },
+   {
+    "n": "Iker",
+    "e": "🧑‍🎓",
+    "d": "El becario. Cobra en experiencia."
+   },
+   {
+    "n": "Don Ernesto",
+    "e": "🤵",
+    "d": "El jefe. Dice que el jamón «le sienta mal»."
+   },
+   {
+    "n": "Toñi",
+    "e": "🧹",
+    "d": "De la limpieza. Lo sabe todo de todos."
+   },
+   {
+    "n": "Sergio",
+    "e": "🧑‍💻",
+    "d": "Informática. Vive a base de bebidas energéticas."
+   },
+   {
+    "n": "Manolo",
+    "e": "📦",
+    "d": "El repartidor. Siempre con prisa."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Sala de reuniones",
+    "e": "📊"
+   },
+   {
+    "n": "Office",
+    "e": "☕"
+   },
+   {
+    "n": "Ascensor",
+    "e": "🛗"
+   },
+   {
+    "n": "Parking",
+    "e": "🅿️"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Mochila del portátil",
+    "e": "🎒"
+   },
+   {
+    "n": "Carro de la limpieza",
+    "e": "🛒"
+   },
+   {
+    "n": "Caja de folios",
+    "e": "📦"
+   },
+   {
+    "n": "Funda de guitarra",
+    "e": "🎸"
+   }
+  ],
+  "solucion": [
+   0,
+   2,
+   3
+  ],
+  "pistas": [
+   "Don Ernesto estuvo toda la mañana en una videollamada con Tokio y la cámara encendida.",
+   "Toñi solo se fía de su carro: si se llevó el jamón, fue en el carro de la limpieza.",
+   "El carro de la limpieza tiene una rueda rota que chirría como un cerdo. Nadie lo oyó moverse.",
+   "Manolo, el repartidor, nunca pasa del parking: deja los paquetes allí y se va.",
+   "En el parking hay cámara y en la grabación no sale ni una pata de jamón.",
+   "Iker estuvo toda la mañana en el office atascado con la fotocopiadora.",
+   "En el office hubo cola para el microondas toda la mañana: imposible esconder allí un jamón de 7 kilos.",
+   "En la mochila del portátil caben un portátil y tres latas. Un jamón entero, ni de broma.",
+   "Sergio se pasó la mañana en la sala de reuniones peleándose con el proyector.",
+   "La sala de reuniones tenía una entrevista de trabajo toda la mañana, con la puerta de cristal.",
+   "La caja de folios pesaba lo de siempre: solo había folios.",
+   "Merche dijo que bajaba un momento «a por un café»."
+  ],
+  "extras": [
+   "Iker tiene coartada: le estaban echando la bronca por la fotocopiadora.",
+   "Alguien vio una funda de guitarra subir y bajar en el ascensor tres veces.",
+   "La funda de guitarra del coro huele raro. A bellota, concretamente."
+  ],
+  "explicacion": "Merche, de Recursos Humanos, metió el jamón en la funda de guitarra del coro y estuvo subiendo y bajando en el ascensor hasta que el pasillo se quedó vacío. Dice que era «para el ensayo»."
+ },
+ {
+  "id": "apagon",
+  "titulo": "Apagón en la final",
+  "emoji": "📺",
+  "dificultad": 2,
+  "intro": "Bar Casa Paco, final de la Champions, minuto 89. De repente: apagón. Cuando vuelve la luz, el partido ha terminado y nadie ha visto el gol. Alguien mojó un enchufe a propósito.",
+  "sospechosos": [
+   {
+    "n": "Paco",
+    "e": "🍺",
+    "d": "El dueño del bar. Lleva la camiseta del equipo desde el lunes."
+   },
+   {
+    "n": "Loli",
+    "e": "💁‍♀️",
+    "d": "La camarera. Odia el fútbol con toda su alma."
+   },
+   {
+    "n": "Raúl",
+    "e": "🔴",
+    "d": "Hincha del equipo rival. Iba perdiendo."
+   },
+   {
+    "n": "Abuela Encarna",
+    "e": "👵",
+    "d": "Quería ver la telenovela. Sin éxito."
+   },
+   {
+    "n": "Rubén",
+    "e": "🔧",
+    "d": "El electricista del barrio. Sabe dónde tocar."
+   },
+   {
+    "n": "Vecina del quinto",
+    "e": "📢",
+    "d": "Lleva tres semanas poniendo notas por el ruido."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Sótano",
+    "e": "🔌"
+   },
+   {
+    "n": "Baño",
+    "e": "🚻"
+   },
+   {
+    "n": "Terraza",
+    "e": "🪑"
+   },
+   {
+    "n": "Cocina",
+    "e": "🍳"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Destornillador",
+    "e": "🪛"
+   },
+   {
+    "n": "Fregona",
+    "e": "🧹"
+   },
+   {
+    "n": "Cubo de hielo",
+    "e": "🧊"
+   },
+   {
+    "n": "Paraguas",
+    "e": "☂️"
+   }
+  ],
+  "solucion": [
+   5,
+   1,
+   2
+  ],
+  "pistas": [
+   "Paco no se perdería una final ni muerto: estaba subido a una silla gritando a la tele.",
+   "Loli estuvo sirviendo cañas en la terraza: si fue ella, fue desde allí.",
+   "Los enchufes de la terraza están tapados con cinta americana desde 2015.",
+   "Rubén el electricista lo haría como un profesional: con su destornillador.",
+   "El destornillador estaba en la caja de herramientas, cerrada con un candado cuya llave lleva Paco colgada del cuello.",
+   "El apagón empezó por un enchufe mojado: se usó algo con agua.",
+   "La fregona estaba tiesa y seca en el patio. Hace semanas que nadie friega.",
+   "El cocinero no dejó entrar a nadie en la cocina: estaba friendo croquetas y es muy suyo.",
+   "La abuela Encarna no da un paso sin su paraguas: si fue ella, lo usó.",
+   "Raúl tenía en las manos la bufanda y una caña: no habría podido cargar con un cubo de hielo.",
+   "El cuadro del sótano tiene un diferencial nuevo: si hubieran mojado algo allí, solo se habría ido la luz del sótano.",
+   "La vecina del quinto bajó «a quejarse» justo en el minuto 85.",
+   "Alguien dejó una huella mojada de zapatilla de andar por casa."
+  ],
+  "extras": [
+   "A Raúl le vio todo el bar con las manos en alto, rezando.",
+   "En el baño hay cubitos medio derretidos junto al enchufe del secamanos.",
+   "La vecina del quinto lleva zapatillas de andar por casa con pompón."
+  ],
+  "explicacion": "La vecina del quinto bajó «a quejarse», cogió el cubo de hielo de la barra, se metió en el baño y lo volcó sobre el enchufe del secamanos. Por fin una noche de silencio. Lástima del gol."
+ },
+ {
+  "id": "gnomo",
+  "titulo": "El gnomo de la comunidad",
+  "emoji": "🧙",
+  "dificultad": 1,
+  "intro": "Comunidad de vecinos de la calle Olivo, 14. Don Anselmo, el gnomo de jardín que lleva 30 años junto a la piscina, ha desaparecido la noche de San Juan. Un vecino lo ha secuestrado.",
+  "sospechosos": [
+   {
+    "n": "Presidenta Pili",
+    "e": "📋",
+    "d": "Lleva el libro de actas como si fuera la Biblia."
+   },
+   {
+    "n": "Andrés del 2ºB",
+    "e": "🎧",
+    "d": "Pincha música electrónica los martes a las 3 de la mañana."
+   },
+   {
+    "n": "Los gemelos del 4º",
+    "e": "👯",
+    "d": "Doce años. Cuando están callados, malo."
+   },
+   {
+    "n": "Doña Rosario",
+    "e": "🐈",
+    "d": "Tiene siete gatos y un octavo «de visita»."
+   },
+   {
+    "n": "El portero Julián",
+    "e": "🔑",
+    "d": "Tiene llave de todo. De TODO."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Trastero",
+    "e": "📦"
+   },
+   {
+    "n": "Azotea",
+    "e": "🌇"
+   },
+   {
+    "n": "Piscina",
+    "e": "🏊"
+   },
+   {
+    "n": "Cuarto de bicis",
+    "e": "🚲"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Carrito de la compra",
+    "e": "🛒"
+   },
+   {
+    "n": "Hamaca",
+    "e": "🏖️"
+   },
+   {
+    "n": "Saco de pienso",
+    "e": "🐾"
+   },
+   {
+    "n": "Carretilla",
+    "e": "🧱"
+   }
+  ],
+  "solucion": [
+   1,
+   1,
+   0
+  ],
+  "pistas": [
+   "La presidenta Pili estuvo toda la noche en la hoguera de la playa: sale en 200 fotos.",
+   "Doña Rosario no sale de casa sin el saco de pienso para los gatos: si fue ella, usó el saco.",
+   "El saco de pienso está precintado y sin abrir en la portería.",
+   "A los gemelos no les dejan salir del cuarto de bicis después de las diez: si fueron ellos, fue allí.",
+   "El cuarto de bicis estuvo cerrado con candado toda la noche. La llave la tenía el padre de los gemelos.",
+   "La piscina estaba llena de vecinos bañándose a medianoche: nadie pudo esconder nada allí.",
+   "Julián, el portero, siempre lo mueve todo en su carretilla.",
+   "La carretilla tenía una rueda pinchada desde la semana pasada.",
+   "La hamaca de la piscina no se movió: sigue con la toalla de Pili encima.",
+   "Julián tiene vértigo: no sube a la azotea ni por un aumento de sueldo.",
+   "En el trastero hay un ratón y Andrés le tiene pánico.",
+   "Andrés lleva semanas diciendo que el gnomo «le mira raro»."
+  ],
+  "extras": [
+   "Alguien oyó ruedas de carrito subiendo por la escalera a las 4 de la mañana.",
+   "La presidenta encontró un gorro rojo de gnomo junto a los altavoces de Andrés en la azotea.",
+   "Los gemelos estaban castigados sin salir. Su madre lo jura."
+  ],
+  "explicacion": "Andrés, el del 2ºB, cargó a Don Anselmo en su carrito de la compra y lo subió a la azotea para que «presidiera» su sesión de música de San Juan. Dice que el gnomo se lo pasó genial."
+ },
+ {
+  "id": "mus",
+  "titulo": "El trofeo de mus",
+  "emoji": "🏆",
+  "dificultad": 2,
+  "intro": "Casino del pueblo, fiestas de agosto. El trofeo del campeonato de mus, en juego desde 1987, ha desaparecido de la vitrina la víspera de la final. Alguien no quería que se lo llevara otro.",
+  "sospechosos": [
+   {
+    "n": "Don Fermín",
+    "e": "🎩",
+    "d": "Ganó el trofeo 11 veces. No lo ha superado."
+   },
+   {
+    "n": "Charo",
+    "e": "🃏",
+    "d": "Pareja de mus de Fermín. Hace señas hasta dormida."
+   },
+   {
+    "n": "El alcalde",
+    "e": "🏛️",
+    "d": "Quiere el trofeo para el ayuntamiento."
+   },
+   {
+    "n": "Kevin",
+    "e": "🛹",
+    "d": "Nieto de Charo. Le han obligado a venir."
+   },
+   {
+    "n": "Pepe el camarero",
+    "e": "🍷",
+    "d": "30 años sirviendo chinchón."
+   },
+   {
+    "n": "Sor Inés",
+    "e": "⛪",
+    "d": "Organiza la tómbola y nadie se atreve a llevarle la contraria."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Barra",
+    "e": "🍸"
+   },
+   {
+    "n": "Sala de juego",
+    "e": "🎴"
+   },
+   {
+    "n": "Almacén",
+    "e": "🗃️"
+   },
+   {
+    "n": "Iglesia",
+    "e": "⛪"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Bolsa de deporte",
+    "e": "👝"
+   },
+   {
+    "n": "Caja de la tómbola",
+    "e": "🎁"
+   },
+   {
+    "n": "Bandeja",
+    "e": "🍽️"
+   },
+   {
+    "n": "Abrigo largo",
+    "e": "🧥"
+   }
+  ],
+  "solucion": [
+   0,
+   2,
+   3
+  ],
+  "pistas": [
+   "El alcalde estuvo dando el pregón en el balcón del ayuntamiento hasta medianoche.",
+   "Pepe nunca suelta su bandeja. Si fue él, el trofeo salió encima de la bandeja.",
+   "Con una bandeja no se puede tapar un trofeo de 60 centímetros: todo el bar lo habría visto.",
+   "Sor Inés todo lo que mueve lo mete en la caja de la tómbola.",
+   "La caja de la tómbola se abrió delante de todos esa noche: solo había peluches y una botella de anís.",
+   "Kevin no se separa de su bolsa de deporte, pero no sabe ni dónde está el almacén.",
+   "La bolsa de deporte de Kevin tiene la cremallera rota: no se puede cerrar.",
+   "El trofeo no salió del edificio: la iglesia está descartada.",
+   "En la sala de juego había cuatro mesas jugando toda la noche: nadie pudo esconder allí un trofeo.",
+   "La barra estuvo llena de gente pidiendo cubatas hasta las tres.",
+   "Charo estuvo jugando al mus en la sala de juego sin levantarse de la silla.",
+   "Kevin estuvo toda la noche en la barra con el móvil.",
+   "Esa noche hacía 35 grados, pero alguien llevaba un abrigo largo.",
+   "Don Fermín dijo que el trofeo «está mejor en su casa que en ninguna parte»."
+  ],
+  "extras": [
+   "Sor Inés estuvo en la tómbola vendiendo papeletas: tiene 40 testigos.",
+   "Pepe vio salir a alguien del almacén sudando a mares.",
+   "En el bolsillo interior del abrigo de Fermín hay una placa que dice «Campeón 1987»."
+  ],
+  "explicacion": "Don Fermín escondió el trofeo bajo su abrigo largo (en agosto, sí) y lo metió en el almacén, detrás de las cajas de chinchón. Pensaba «devolverlo» cuando volviera a ganar."
+ },
+ {
+  "id": "pinata",
+  "titulo": "La piñata rota",
+  "emoji": "🪅",
+  "dificultad": 1,
+  "intro": "Cumpleaños de Mateo, 7 años. La piñata gigante con forma de dinosaurio aparece reventada y vacía una hora antes de la fiesta. ¿Quién se ha comido las chuches?",
+  "sospechosos": [
+   {
+    "n": "Mateo",
+    "e": "🎂",
+    "d": "El cumpleañero. Lleva un mes hablando de la piñata."
+   },
+   {
+    "n": "Tía Begoña",
+    "e": "🍰",
+    "d": "Hace las tartas. Y se las prueba."
+   },
+   {
+    "n": "Payaso Chispitas",
+    "e": "🤡",
+    "d": "Contratado por horas. Se le ve cansado."
+   },
+   {
+    "n": "Abuelo Luis",
+    "e": "🧓",
+    "d": "Diabético. Oficialmente no come azúcar."
+   },
+   {
+    "n": "Lola la vecina",
+    "e": "🐩",
+    "d": "Ha venido a «ayudar». Con su caniche."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Jardín",
+    "e": "🌳"
+   },
+   {
+    "n": "Cocina",
+    "e": "🍳"
+   },
+   {
+    "n": "Garaje",
+    "e": "🚗"
+   },
+   {
+    "n": "Baño",
+    "e": "🛁"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Bate de plástico",
+    "e": "🏏"
+   },
+   {
+    "n": "Rodillo de cocina",
+    "e": "🪵"
+   },
+   {
+    "n": "Paraguas",
+    "e": "☂️"
+   },
+   {
+    "n": "Zapato",
+    "e": "👞"
+   }
+  ],
+  "solucion": [
+   3,
+   2,
+   3
+  ],
+  "pistas": [
+   "Mateo estuvo en la peluquería con su madre hasta que empezó la fiesta.",
+   "La tía Begoña no salió de la cocina: tenía tres tartas en el horno.",
+   "El rodillo de cocina estuvo amasando toda la tarde y la cocina siempre tuvo a alguien dentro mirando.",
+   "El payaso Chispitas solo pega con su bate de plástico; forma parte del número.",
+   "El bate de plástico es de espuma: con él no se rompe ni un huevo.",
+   "Lola fue al jardín a que el caniche hiciera pis: si fue ella, fue en el jardín.",
+   "En el jardín estaban los padres montando las mesas: nadie rompió nada allí.",
+   "El paraguas estaba en el paragüero lleno de polvo: no se ha movido en meses.",
+   "En el baño no cabe un dinosaurio de cartón de un metro.",
+   "El abuelo Luis dijo que iba «a ver el coche».",
+   "Junto a la piñata hay una marca de suela de zapato.",
+   "Chispitas se pasó la tarde inflando globos en el garaje, pero con la puerta abierta y cantando."
+  ],
+  "extras": [
+   "El abuelo Luis tiene azúcar glas en la suela del zapato.",
+   "Del garaje salía un ruido como de «crunch, crunch».",
+   "La tía Begoña sale en un vídeo sacando tartas del horno a esa hora."
+  ],
+  "explicacion": "El abuelo Luis, «que no come azúcar», se llevó la piñata al garaje, la reventó a zapatazos y se comió las chuches en el coche. Con la dentadura en el bolsillo."
+ },
+ {
+  "id": "paella",
+  "titulo": "Sabotaje en el concurso de paellas",
+  "emoji": "🥘",
+  "dificultad": 2,
+  "intro": "Fiestas de Sueca. En pleno concurso de paellas, la favorita sabe dulce: alguien cambió la sal por azúcar. El jurado escupió en directo para la tele autonómica.",
+  "sospechosos": [
+   {
+    "n": "Vicent",
+    "e": "👨‍🍳",
+    "d": "Cocinero rival. Pierde cada año por medio punto."
+   },
+   {
+    "n": "Amparo",
+    "e": "👵",
+    "d": "Jurado. Su paella es la única buena, según ella."
+   },
+   {
+    "n": "Chema",
+    "e": "🧑‍🌾",
+    "d": "El de la leña. Sabe a qué hora se distrae todo el mundo."
+   },
+   {
+    "n": "Nerea",
+    "e": "📸",
+    "d": "La de la tele. Necesitaba un vídeo viral."
+   },
+   {
+    "n": "Xavi",
+    "e": "🎺",
+    "d": "De la charanga. Toca la trompeta y se aburre."
+   },
+   {
+    "n": "Hugo el turista",
+    "e": "🧳",
+    "d": "Pidió paella con chorizo. Se le sigue odiando."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Carpa del jurado",
+    "e": "⛺"
+   },
+   {
+    "n": "Puesto de leña",
+    "e": "🪵"
+   },
+   {
+    "n": "Furgoneta de la tele",
+    "e": "📡"
+   },
+   {
+    "n": "Escenario",
+    "e": "🎤"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Salero",
+    "e": "🧂"
+   },
+   {
+    "n": "Bolsa de azúcar",
+    "e": "🍬"
+   },
+   {
+    "n": "Taza de café",
+    "e": "☕"
+   },
+   {
+    "n": "Funda de trompeta",
+    "e": "🎺"
+   }
+  ],
+  "solucion": [
+   2,
+   1,
+   2
+  ],
+  "pistas": [
+   "Hugo estuvo todo el concurso haciendo cola en la churrería. Tiene el ticket con la hora.",
+   "El cambio se hizo con un recipiente pequeño: ni la bolsa de azúcar ni la funda de la trompeta.",
+   "El salero estuvo todo el rato en la mesa del jurado, delante de veinte personas.",
+   "Amparo no se movió de la carpa del jurado.",
+   "En la carpa del jurado había un fotógrafo haciendo fotos sin parar: nada raro.",
+   "Xavi solo se separó de la charanga para ir al escenario.",
+   "En el escenario estaba la reina de las fiestas con su corte de honor: imposible.",
+   "Nerea no toma café: dice que le pone nerviosa.",
+   "Vicent estuvo en la furgoneta de la tele dando una entrevista: si fue él, fue desde allí.",
+   "Por la furgoneta de la tele no se puede acercar nadie a los fuegos: el cable no llega.",
+   "El azúcar se echó desde un sitio con humo, donde nadie miraba.",
+   "Alguien pidió «un cortado con dos sobres de azúcar» y no se lo bebió."
+  ],
+  "extras": [
+   "Nerea estuvo grabando la charanga desde la otra punta de la plaza.",
+   "En el puesto de leña hay una taza de café con granitos blancos en el fondo.",
+   "Chema tiene una deuda de 50 euros con Vicent… o eso dicen."
+  ],
+  "explicacion": "Chema, el de la leña, llenó su taza de café de azúcar y, aprovechando el humo de su puesto, la vació en la paella favorita mientras removía las brasas. Vicent le había prometido una cena si ganaba."
+ },
+ {
+  "id": "mando",
+  "titulo": "El mando de la tele",
+  "emoji": "📺",
+  "dificultad": 1,
+  "intro": "Piso de estudiantes en Salamanca. Domingo de Eurovisión. El mando de la tele ha desaparecido y sin él no hay forma de cambiar de la tertulia del corazón. Uno de los compañeros lo ha escondido.",
+  "sospechosos": [
+   {
+    "n": "Álex",
+    "e": "📚",
+    "d": "Estudia Derecho. Odia Eurovisión."
+   },
+   {
+    "n": "Bea",
+    "e": "🎤",
+    "d": "Se sabe todas las canciones desde 1998."
+   },
+   {
+    "n": "Dani",
+    "e": "🍜",
+    "d": "Vive en el sofá. Es parte del sofá."
+   },
+   {
+    "n": "Sofía",
+    "e": "🧘",
+    "d": "Dice que la tele «emite energía negativa»."
+   },
+   {
+    "n": "Iván",
+    "e": "🎮",
+    "d": "Quiere la tele para jugar a la consola."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Debajo del sofá",
+    "e": "🛋️"
+   },
+   {
+    "n": "Nevera",
+    "e": "🧊"
+   },
+   {
+    "n": "Baño",
+    "e": "🛁"
+   },
+   {
+    "n": "Balcón",
+    "e": "🌿"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Bolsa de patatas",
+    "e": "🍟"
+   },
+   {
+    "n": "Calcetín",
+    "e": "🧦"
+   },
+   {
+    "n": "Libro de Derecho",
+    "e": "📕"
+   },
+   {
+    "n": "Maceta",
+    "e": "🪴"
+   }
+  ],
+  "solucion": [
+   3,
+   3,
+   3
+  ],
+  "pistas": [
+   "Bea quiere ver Eurovisión más que nadie: ella no ha sido.",
+   "Dani no se ha levantado del sofá en todo el día: si fue él, el mando está debajo del sofá.",
+   "Ya han levantado el sofá: solo había monedas, palomitas y un calcetín.",
+   "El calcetín de debajo del sofá estaba vacío (y daba miedo).",
+   "Álex lo escondería dentro de su libro de Derecho: es lo único que nadie abre.",
+   "Han abierto el libro de Derecho: estaba lleno de subrayados, pero sin mando.",
+   "Iván esconde todo en bolsas de patatas vacías.",
+   "La nevera se ha revisado: solo hay cerveza y un yogur de 2021.",
+   "El baño se ha registrado entero. Hasta la cisterna.",
+   "Las bolsas de patatas están todas en la basura, aplastadas.",
+   "Sofía riega sus plantas todos los domingos por la mañana.",
+   "Dani jura que oyó la puerta del balcón abrirse durante la tertulia."
+  ],
+  "extras": [
+   "El mando huele a tierra, según el perro del vecino.",
+   "Alguien vio a Iván jugando en el móvil toda la tarde, sin moverse.",
+   "Las plantas del balcón están más altas de lo normal. Sobre todo una."
+  ],
+  "explicacion": "Sofía enterró el mando en la maceta del balcón para «limpiar las energías del salón». La planta, por cierto, ha crecido."
+ },
+ {
+  "id": "partida",
+  "titulo": "La partida borrada",
+  "emoji": "🎮",
+  "dificultad": 2,
+  "intro": "Casa de los Ortega, sábado por la tarde. Alguien ha borrado la partida de 200 horas de Hugo en la consola. Hugo llora. Hugo tiene 34 años.",
+  "sospechosos": [
+   {
+    "n": "Marta",
+    "e": "💼",
+    "d": "La pareja de Hugo. Lleva dos años sin verle la cara."
+   },
+   {
+    "n": "Suegra Pilar",
+    "e": "🧶",
+    "d": "Vino a pasar «un fin de semana». Hace tres meses."
+   },
+   {
+    "n": "Leo",
+    "e": "👦",
+    "d": "El hijo, 9 años. Quería la consola para él."
+   },
+   {
+    "n": "Gus",
+    "e": "🐱",
+    "d": "El gato. Le encanta tumbarse sobre los mandos."
+   },
+   {
+    "n": "Rober",
+    "e": "🍻",
+    "d": "El mejor amigo. Iba perdiendo en el juego contra Hugo."
+   },
+   {
+    "n": "Técnico Ramiro",
+    "e": "🔌",
+    "d": "Vino a arreglar el wifi. Nadie sabe cuándo se fue."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Salón",
+    "e": "🛋️"
+   },
+   {
+    "n": "Dormitorio",
+    "e": "🛏️"
+   },
+   {
+    "n": "Cocina",
+    "e": "🍳"
+   },
+   {
+    "n": "Despacho",
+    "e": "🖥️"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Mando",
+    "e": "🎮"
+   },
+   {
+    "n": "Móvil con la app",
+    "e": "📱"
+   },
+   {
+    "n": "Portátil",
+    "e": "💻"
+   },
+   {
+    "n": "Cable desenchufado",
+    "e": "🔌"
+   }
+  ],
+  "solucion": [
+   0,
+   1,
+   1
+  ],
+  "pistas": [
+   "La partida se borró a las 17:12. A esa hora Rober estaba en el estadio: tiene la foto con el marcador.",
+   "Leo estaba en clase de natación hasta las seis.",
+   "Gus no sabe usar el móvil ni el portátil: si fue él, fue pisando el mando.",
+   "Para borrar una partida con el mando hay que confirmar tres veces. Ni un gato con mucha suerte.",
+   "Desenchufar el cable no borra partidas: solo las deja sin guardar.",
+   "Ramiro solo trabaja en el despacho, donde está el router.",
+   "El portátil no tiene la contraseña de la cuenta de la consola.",
+   "La suegra Pilar no sabe usar apps: solo sabe mandar audios de cuatro minutos.",
+   "El despacho estaba cerrado con llave; la llave la tenía Hugo en el bolsillo.",
+   "En la cocina no hay cobertura: es famosa en el barrio por eso.",
+   "Quien lo hizo estaba tumbado, no sentado.",
+   "A las 17:12 en el salón estaba la suegra viendo «Saber y ganar» con el volumen a 60.",
+   "Marta lleva semanas diciendo que «ese juego o yo»."
+  ],
+  "extras": [
+   "La app de la consola muestra un acceso desde un móvil a las 17:12.",
+   "Ramiro se fue a las cinco en punto: firmó el parte.",
+   "En la almohada del dormitorio hay marca de móvil… y una sonrisa."
+  ],
+  "explicacion": "Marta, tumbada en la cama del dormitorio, abrió la app de la consola en el móvil y borró la partida. Dice que fue sin querer. Tres confirmaciones sin querer."
+ },
+ {
+  "id": "gallina",
+  "titulo": "La gallina campeona",
+  "emoji": "🐔",
+  "dificultad": 2,
+  "intro": "Feria de ganado de Zafra. Paquita, la gallina campeona de tres años seguidos, ha desaparecido de su jaula una hora antes de la entrega de premios.",
+  "sospechosos": [
+   {
+    "n": "Tío Ceferino",
+    "e": "👨‍🌾",
+    "d": "Dueño de la gallina rival, Rosalía."
+   },
+   {
+    "n": "Jacinta",
+    "e": "👒",
+    "d": "Jueza del concurso. Muy de su casa."
+   },
+   {
+    "n": "Kike",
+    "e": "🐣",
+    "d": "Estudiante de veterinaria en prácticas."
+   },
+   {
+    "n": "Señor Gómez",
+    "e": "🍗",
+    "d": "Tiene un asador de pollos en la feria."
+   },
+   {
+    "n": "Mari Luz",
+    "e": "📻",
+    "d": "Locutora de la radio local. Necesita noticias."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Establo",
+    "e": "🐄"
+   },
+   {
+    "n": "Puesto del asador",
+    "e": "🔥"
+   },
+   {
+    "n": "Cabina de la radio",
+    "e": "🎙️"
+   },
+   {
+    "n": "Aparcamiento",
+    "e": "🚜"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Cesta de mimbre",
+    "e": "🧺"
+   },
+   {
+    "n": "Caja de cartón",
+    "e": "📦"
+   },
+   {
+    "n": "Saco de patatas",
+    "e": "🥔"
+   },
+   {
+    "n": "Sombrero",
+    "e": "👒"
+   }
+  ],
+  "solucion": [
+   2,
+   3,
+   1
+  ],
+  "pistas": [
+   "Jacinta estuvo en la mesa del jurado puntuando conejos todo el rato.",
+   "El señor Gómez no salió de su asador: tenía 40 pollos dando vueltas.",
+   "El puesto del asador lo vigila un perro que ladra a todo lo que tenga plumas.",
+   "Mari Luz estaba en directo en la radio: si fue ella, se la llevó a la cabina.",
+   "En la cabina de la radio no cabe ni la locutora con la gallina; además se oiría en directo.",
+   "El tío Ceferino lleva siempre su sombrero, y es lo que usaría.",
+   "Un sombrero no sirve para llevarse una gallina: se escapa.",
+   "La cesta de mimbre está rota por abajo desde la feria del año pasado.",
+   "En el establo había 30 vacas y sus 30 dueños: nadie escondió allí nada.",
+   "El saco de patatas tiene un agujero enorme: una gallina se saldría.",
+   "Kike se perdió media hora «a por un bocadillo».",
+   "En la feria todos saben que la gallina picotea a quien la coge sin cariño."
+  ],
+  "extras": [
+   "Alguien oyó cacarear dentro de un coche aparcado.",
+   "El tío Ceferino estuvo peinando a Rosalía toda la mañana delante del público.",
+   "Kike tiene picotazos en las manos. Muchos."
+  ],
+  "explicacion": "Kike, el estudiante de veterinaria, metió a Paquita en una caja de cartón con agujeros y la escondió en su coche del aparcamiento. Quería estudiarla para su trabajo de fin de grado: «Genética de una campeona»."
+ },
+ {
+  "id": "boda",
+  "titulo": "Reguetón en la boda",
+  "emoji": "💒",
+  "dificultad": 2,
+  "intro": "Boda de Laura y Sergio en una finca de Toledo. Llega el baile nupcial, empieza a sonar… un reguetón a todo volumen. La novia casi se desmaya. Alguien cambió la canción.",
+  "sospechosos": [
+   {
+    "n": "Padrino Toni",
+    "e": "🤵",
+    "d": "Hermano del novio. Ha preparado un discurso de 25 minutos."
+   },
+   {
+    "n": "Dama de honor Clara",
+    "e": "👗",
+    "d": "Ex de Sergio. «Muy contenta por ellos»."
+   },
+   {
+    "n": "DJ Kiko",
+    "e": "🎧",
+    "d": "Profesional. Dice que nadie toca su equipo."
+   },
+   {
+    "n": "Abuela Ángeles",
+    "e": "💃",
+    "d": "Pidió reguetón tres veces."
+   },
+   {
+    "n": "Primo Raúl",
+    "e": "🕺",
+    "d": "De Murcia. Ya ha perdido la corbata."
+   },
+   {
+    "n": "Cura Don Julio",
+    "e": "✝️",
+    "d": "Dio la misa y se quedó «a picar algo»."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Cabina del DJ",
+    "e": "🎛️"
+   },
+   {
+    "n": "Mesa presidencial",
+    "e": "🥂"
+   },
+   {
+    "n": "Baño",
+    "e": "🚻"
+   },
+   {
+    "n": "Jardín",
+    "e": "🌳"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Pendrive",
+    "e": "💾"
+   },
+   {
+    "n": "Móvil por Bluetooth",
+    "e": "📱"
+   },
+   {
+    "n": "Portátil del DJ",
+    "e": "💻"
+   },
+   {
+    "n": "Mando de la tele",
+    "e": "📺"
+   }
+  ],
+  "solucion": [
+   3,
+   3,
+   1
+  ],
+  "pistas": [
+   "El cura Don Julio estuvo bendiciendo una tarta en la cocina con 12 camareros delante.",
+   "El DJ Kiko jura que nadie tocó su portátil, y tiene una contraseña de 24 caracteres.",
+   "El mando de la tele no controla el equipo de música. Ni siquiera tiene pilas.",
+   "El equipo del DJ no tiene USB: el pendrive no sirve.",
+   "El Bluetooth del equipo solo llega a 10 metros: desde la mesa presidencial no alcanza.",
+   "Si fue Kiko, lo hizo desde su cabina.",
+   "Desde la cabina del DJ el equipo no acepta Bluetooth: el móvil tiene que estar fuera.",
+   "El padrino Toni estuvo en la mesa presidencial ensayando el discurso en voz alta.",
+   "En el baño hay un inhibidor porque es donde se escondían los invitados para ver el fútbol.",
+   "Clara no tiene Bluetooth: su móvil es de los de tapa, por principios.",
+   "El primo Raúl se quedó sin batería a las nueve: se lo dijo a todo el mundo.",
+   "La abuela Ángeles salió al jardín «a tomar el fresco» justo antes del baile.",
+   "Alguien vio una pantalla iluminada entre los rosales."
+  ],
+  "extras": [
+   "El nieto de la abuela Ángeles le enseñó ayer a «poner música en el altavoz».",
+   "Clara estuvo llorando en el baño durante todo el baile. «De emoción».",
+   "En el jardín hay huellas de tacón bailando. Con mucho ritmo."
+  ],
+  "explicacion": "La abuela Ángeles, que aprendió la víspera a usar el Bluetooth con su nieto, se conectó al equipo desde el jardín y puso su canción favorita. Fue la que más bailó."
+ },
+ {
+  "id": "roscon",
+  "titulo": "La sorpresa del roscón",
+  "emoji": "👑",
+  "dificultad": 1,
+  "intro": "6 de enero, merienda familiar. Al cortar el roscón no aparecen ni la sorpresa ni el haba. Alguien ha hurgado en el roscón antes de tiempo para elegir porción… y no quiere pagar el roscón del año que viene.",
+  "sospechosos": [
+   {
+    "n": "Papá Alfonso",
+    "e": "👨",
+    "d": "Siempre le toca el haba. Siempre."
+   },
+   {
+    "n": "Mamá Inma",
+    "e": "👩",
+    "d": "Compró el roscón en la mejor pastelería de Madrid."
+   },
+   {
+    "n": "Nuria",
+    "e": "👧",
+    "d": "Quiere la corona para su foto de Instagram."
+   },
+   {
+    "n": "Tito Felipe",
+    "e": "🧔‍♂️",
+    "d": "El tito soltero. Llega tarde y con hambre."
+   },
+   {
+    "n": "Abuela Carmen",
+    "e": "👵",
+    "d": "Dice que el roscón de antes era mejor."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Cocina",
+    "e": "🍳"
+   },
+   {
+    "n": "Comedor",
+    "e": "🍽️"
+   },
+   {
+    "n": "Balcón",
+    "e": "🌇"
+   },
+   {
+    "n": "Recibidor",
+    "e": "🚪"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Cuchillo de pan",
+    "e": "🔪"
+   },
+   {
+    "n": "Tenedor",
+    "e": "🍴"
+   },
+   {
+    "n": "Dedos",
+    "e": "☝️"
+   },
+   {
+    "n": "Cucharilla de café",
+    "e": "🥄"
+   }
+  ],
+  "solucion": [
+   0,
+   3,
+   1
+  ],
+  "pistas": [
+   "Mamá Inma compró el roscón y lo trajo cerrado: ella no lo tocó.",
+   "El tito Felipe llegó cuando el roscón ya estaba en la mesa, delante de todos.",
+   "Nuria nunca usa cubiertos para el dulce: si fue ella, lo hizo con los dedos.",
+   "No hay ni un rastro de nata en el roscón por fuera: no fue con los dedos.",
+   "La abuela Carmen siempre echa mano de una cucharilla de café.",
+   "Todas las cucharillas estaban en el lavavajillas, en marcha.",
+   "El cuchillo de pan habría dejado un corte enorme. Solo hay un agujerito.",
+   "En la cocina estuvo la abuela preparando el chocolate todo el rato.",
+   "El comedor tuvo gente poniendo la mesa toda la tarde.",
+   "El roscón no pasó por el balcón: hacía 2 grados.",
+   "Papá Alfonso salió «a ver si llegaba el tito Felipe».",
+   "La caja del roscón estuvo un rato junto a la puerta de casa, al llegar."
+  ],
+  "extras": [
+   "En el recibidor hay migas y azúcar en el suelo.",
+   "Nuria estaba enfadada porque le habían quitado el móvil: no se movió del sofá.",
+   "A Papá Alfonso le ha vuelto a tocar el haba. Qué casualidad."
+  ],
+  "explicacion": "Papá Alfonso pinchó el roscón con un tenedor en el recibidor, nada más llegar, y movió el haba a la porción de su cuñado. La sorpresa se la quedó para él: un rey mago de plástico que ya tiene en una colección secreta."
+ },
+ {
+  "id": "esqueleto",
+  "titulo": "El esqueleto del director",
+  "emoji": "💀",
+  "dificultad": 2,
+  "intro": "Instituto Cervantes de Albacete. El lunes por la mañana, el director encuentra el esqueleto del laboratorio sentado en su silla, con gafas de sol y su corbata. Alguien del centro tiene sentido del humor.",
+  "sospechosos": [
+   {
+    "n": "Profe de Biología",
+    "e": "🧬",
+    "d": "Responsable del esqueleto. Le llama «Ernesto»."
+   },
+   {
+    "n": "Conserje Fidel",
+    "e": "🔑",
+    "d": "30 años en el centro. Tiene llave de todo."
+   },
+   {
+    "n": "Delegada Irene",
+    "e": "📝",
+    "d": "Matrícula de honor. Nadie sospecharía de ella."
+   },
+   {
+    "n": "Los de 2ºC",
+    "e": "😈",
+    "d": "Ya pintaron de rosa la estatua del patio."
+   },
+   {
+    "n": "Profe de Educación Física",
+    "e": "⚽",
+    "d": "Dice que el director es un sedentario."
+   },
+   {
+    "n": "Jefa de estudios",
+    "e": "📅",
+    "d": "Quiere el puesto del director."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Laboratorio",
+    "e": "🔬"
+   },
+   {
+    "n": "Gimnasio",
+    "e": "🤸"
+   },
+   {
+    "n": "Pasillo",
+    "e": "🚶"
+   },
+   {
+    "n": "Conserjería",
+    "e": "🛎️"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Carro de proyector",
+    "e": "📽️"
+   },
+   {
+    "n": "Silla de ruedas",
+    "e": "♿"
+   },
+   {
+    "n": "Colchoneta",
+    "e": "🛏️"
+   },
+   {
+    "n": "Disfraz de Halloween",
+    "e": "🎃"
+   }
+  ],
+  "solucion": [
+   1,
+   2,
+   0
+  ],
+  "pistas": [
+   "La profe de Biología estuvo de excursión en Doñana todo el fin de semana.",
+   "Los de 2ºC estaban castigados sin entrar al instituto en fin de semana… y vigilados por sus padres.",
+   "La silla de ruedas del botiquín tiene el freno echado y oxidado.",
+   "El profe de Educación Física solo se mueve por su gimnasio.",
+   "El gimnasio tenía un torneo de bádminton el sábado con 80 personas.",
+   "El profe de Educación Física es alérgico al formol del laboratorio.",
+   "El esqueleto fue transportado sobre algo con ruedas.",
+   "Irene no tiene llave del laboratorio, pero sí la de conserjería, porque reparte el correo.",
+   "En conserjería hay una cámara que no grabó nada raro.",
+   "La jefa de estudios no sabe dónde está el carro del proyector: nunca lo ha usado.",
+   "El esqueleto nunca estuvo en el laboratorio el fin de semana: lo habían sacado el viernes para limpiarlo.",
+   "La corbata del director estaba en la conserjería, en objetos perdidos.",
+   "El director lleva meses sin felicitar a nadie por su cumpleaños."
+  ],
+  "extras": [
+   "En el pasillo hay marcas de ruedas pequeñas en el suelo recién encerado.",
+   "Irene estuvo en una olimpiada de matemáticas en Cuenca.",
+   "El viernes era el cumpleaños del conserje Fidel. Nadie le felicitó."
+  ],
+  "explicacion": "El conserje Fidel, dolido porque nadie se acordó de su cumpleaños, cargó a «Ernesto» en el carro del proyector y lo paseó por el pasillo hasta el despacho del director. Le puso la corbata que llevaba un año en objetos perdidos."
+ },
+ {
+  "id": "wifi",
+  "titulo": "La contraseña del wifi",
+  "emoji": "📶",
+  "dificultad": 1,
+  "intro": "Una familia de Bilbao. Alguien ha cambiado la contraseña del wifi y no se la quiere dar a nadie. La casa entera está sin internet un domingo de lluvia.",
+  "sospechosos": [
+   {
+    "n": "Aita Iñaki",
+    "e": "👨",
+    "d": "Dice que «antes se vivía sin internet»."
+   },
+   {
+    "n": "Ama Edurne",
+    "e": "👩",
+    "d": "Teletrabaja. Necesita internet más que respirar."
+   },
+   {
+    "n": "Ane",
+    "e": "👧",
+    "d": "15 años. El móvil es una extensión de su mano."
+   },
+   {
+    "n": "Mikel",
+    "e": "👦",
+    "d": "12 años. Juega online hasta las tantas."
+   },
+   {
+    "n": "Amona Koro",
+    "e": "👵",
+    "d": "Hace videollamadas con sus amigas del pueblo."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Salón",
+    "e": "🛋️"
+   },
+   {
+    "n": "Despensa",
+    "e": "🥫"
+   },
+   {
+    "n": "Habitación de Ane",
+    "e": "🎀"
+   },
+   {
+    "n": "Trastero",
+    "e": "📦"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Ordenador",
+    "e": "🖥️"
+   },
+   {
+    "n": "Móvil",
+    "e": "📱"
+   },
+   {
+    "n": "Tablet",
+    "e": "📲"
+   },
+   {
+    "n": "Botón del router",
+    "e": "🔘"
+   }
+  ],
+  "solucion": [
+   0,
+   1,
+   3
+  ],
+  "pistas": [
+   "Ama Edurne tenía una reunión importante a esa hora: ella no fue.",
+   "La amona Koro estaba en plena videollamada con el pueblo cuando se cortó.",
+   "Ane no ha salido de su habitación en todo el día: si fue ella, fue desde allí.",
+   "En la habitación de Ane no llega el wifi: por eso está de tan mal humor.",
+   "El router está escondido detrás de las latas de conserva y solo se puede tocar desde allí.",
+   "Mikel solo usa la tablet para todo.",
+   "La tablet estaba sin batería desde ayer.",
+   "El ordenador lleva roto desde el verano.",
+   "El cambio no se hizo desde el salón: allí estaba la amona hablando a gritos.",
+   "El trastero está lleno de agua desde la gotera. Nadie entra.",
+   "El móvil de aita no sabe ni qué es una app.",
+   "Esa tarde nadie oyó el pitido de reinicio del router, salvo quien estaba cerca de la cocina."
+  ],
+  "extras": [
+   "Hay huellas de dedo en el botón del router.",
+   "Aita lleva toda la tarde leyendo el periódico en papel. Muy satisfecho.",
+   "Mikel estuvo llorando en el sofá, sin tablet, toda la tarde."
+  ],
+  "explicacion": "Aita Iñaki se metió en la despensa, apretó el botón de reinicio del router hasta que se cambió la contraseña y la apuntó en un papel que guarda en la cartera. «Domingo en familia», dice."
+ },
+ {
+  "id": "cocido",
+  "titulo": "El táper de cocido",
+  "emoji": "🍲",
+  "dificultad": 1,
+  "intro": "Piso compartido en Madrid. Carla trajo de casa de su madre un táper de cocido madrileño. A la hora de comer, el táper está vacío y fregado. Un compañero lo ha devorado.",
+  "sospechosos": [
+   {
+    "n": "Jorge",
+    "e": "🏋️",
+    "d": "Gym bro. Come seis veces al día."
+   },
+   {
+    "n": "Lucía",
+    "e": "🌱",
+    "d": "Vegana desde hace dos años. Muy estricta."
+   },
+   {
+    "n": "Nacho",
+    "e": "🎸",
+    "d": "Músico. Vuelve a casa a las 6 de la mañana."
+   },
+   {
+    "n": "Elena",
+    "e": "📖",
+    "d": "Opositora. No sale de su cuarto."
+   },
+   {
+    "n": "Señor Venancio",
+    "e": "🔧",
+    "d": "El casero. Tiene llave y entra «a revisar»."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Cocina",
+    "e": "🍳"
+   },
+   {
+    "n": "Habitación",
+    "e": "🛏️"
+   },
+   {
+    "n": "Terraza",
+    "e": "🌇"
+   },
+   {
+    "n": "Rellano",
+    "e": "🚪"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Microondas",
+    "e": "📟"
+   },
+   {
+    "n": "Cuchara",
+    "e": "🥄"
+   },
+   {
+    "n": "Pan",
+    "e": "🥖"
+   },
+   {
+    "n": "Hornillo",
+    "e": "🔥"
+   }
+  ],
+  "solucion": [
+   2,
+   2,
+   2
+  ],
+  "pistas": [
+   "Lucía es vegana: no tocaría un cocido ni con un palo.",
+   "Elena tenía examen a las 9 y no salió del cuarto en toda la noche.",
+   "En las habitaciones está prohibido comer desde la plaga de hormigas.",
+   "El señor Venancio nunca pasa del rellano: se queda en la puerta a cotillear.",
+   "En el rellano estaba la vecina del 3º fregando. No vio a nadie.",
+   "El microondas lleva roto una semana: solo hace ruido.",
+   "Jorge calienta todo en el hornillo, porque «el microondas mata las proteínas».",
+   "El hornillo no tiene bombona de gas desde el martes.",
+   "En la cocina estaba Carla haciendo café a las 7. Allí no fue.",
+   "Quien se lo comió no tenía cuchara: el cajón de cubiertos está cerrado y la llave la tiene Carla.",
+   "Nacho volvió a las 6 de la mañana. Con hambre.",
+   "En la barra de pan de la cocina falta un buen trozo."
+  ],
+  "extras": [
+   "En la terraza hay migas de pan y un garbanzo.",
+   "Jorge estaba en el gimnasio desde las 6. Tiene la marca del torno.",
+   "Nacho tiene una mancha de chorizo en la camiseta del concierto."
+  ],
+  "explicacion": "Nacho volvió de un concierto a las 6 de la mañana, salió a la terraza a «ver amanecer» y se comió el cocido mojando pan, sin cuchara. Luego fregó el táper para que no se notara. Se notó."
+ },
+ {
+  "id": "verbena",
+  "titulo": "El gato de la verbena",
+  "emoji": "🐈",
+  "dificultad": 2,
+  "intro": "Verbena de San Isidro en Madrid. Cuando la orquesta empieza el chotis, alguien suelta un gato en la pista de baile. Caos absoluto: claveles por el aire y un chulapo en la fuente.",
+  "sospechosos": [
+   {
+    "n": "Chulapo Paco",
+    "e": "🎩",
+    "d": "Rey del chotis desde 1979. Le han quitado el puesto."
+   },
+   {
+    "n": "Manola",
+    "e": "🌹",
+    "d": "Su pareja de baile. Muy cansada de girar."
+   },
+   {
+    "n": "Orquesta Los Gatos",
+    "e": "🎷",
+    "d": "Se llaman así. Y tocan muy mal."
+   },
+   {
+    "n": "Vendedor de barquillos",
+    "e": "🍦",
+    "d": "El barquillero. Odia la música."
+   },
+   {
+    "n": "Turista Jessica",
+    "e": "🧢",
+    "d": "De Texas. No entiende nada."
+   },
+   {
+    "n": "Gatera Remedios",
+    "e": "🐾",
+    "d": "Cuida a los gatos del barrio."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Escenario",
+    "e": "🎤"
+   },
+   {
+    "n": "Barra de bocadillos",
+    "e": "🥪"
+   },
+   {
+    "n": "Fuente",
+    "e": "⛲"
+   },
+   {
+    "n": "Puesto de claveles",
+    "e": "💐"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Cesta de claveles",
+    "e": "💐"
+   },
+   {
+    "n": "Bombo de la orquesta",
+    "e": "🥁"
+   },
+   {
+    "n": "Gorra de turista",
+    "e": "🧢"
+   },
+   {
+    "n": "Ruleta del barquillero",
+    "e": "🎡"
+   }
+  ],
+  "solucion": [
+   1,
+   3,
+   0
+  ],
+  "pistas": [
+   "El chulapo Paco estaba bailando el chotis cuando apareció el gato.",
+   "La turista Jessica solo estaba haciendo fotos desde la fuente.",
+   "En la fuente no hay donde esconder un gato: el agua lo deja claro.",
+   "La orquesta no puede bajar del escenario en mitad de una canción.",
+   "En el escenario había un técnico de sonido que no vio ningún gato.",
+   "El gato iba escondido en algo que no tuviera agujeros: la ruleta del barquillero está hueca y abierta.",
+   "Una gorra no es un buen escondite para un gato adulto.",
+   "El bombo de la orquesta suena perfectamente: no había nada dentro.",
+   "El barquillero estuvo en la barra de bocadillos discutiendo por el precio del vermú.",
+   "En la barra de bocadillos los gatos están prohibidos y hay un perro de guardia.",
+   "Remedios jamás haría pasar un mal rato a un gato.",
+   "Manola dijo que si bailaba un chotis más «se tiraba a la fuente»."
+  ],
+  "extras": [
+   "La cesta de claveles tiene pelos de gato. Atigrado, concretamente.",
+   "El puesto de claveles se quedó un rato solo mientras la florista iba al baño.",
+   "Remedios tiene un arañazo… pero de hace semanas."
+  ],
+  "explicacion": "Manola, harta de girar, escondió un gato callejero en la cesta del puesto de claveles y lo soltó en la pista. Por fin pudo sentarse. Y el gato se llevó un barquillo."
+ },
+ {
+  "id": "tumbonas",
+  "titulo": "Las toallas de Benidorm",
+  "emoji": "🏖️",
+  "dificultad": 3,
+  "intro": "Hotel Sol y Playa, Benidorm, agosto. Cada mañana, a las 6, alguien pone toallas en TODAS las tumbonas de la piscina. Nadie consigue sitio. El director quiere saber quién es, cómo lo hace y desde dónde sale.",
+  "sospechosos": [
+   {
+    "n": "Herr Klaus",
+    "e": "🇩🇪",
+    "d": "Turista alemán. Madruga muchísimo, por principios."
+   },
+   {
+    "n": "Mari Carmen",
+    "e": "🕶️",
+    "d": "De Valladolid. Viene al mismo hotel desde 1994."
+   },
+   {
+    "n": "Socorrista Dani",
+    "e": "🛟",
+    "d": "Llega a las 10. Teóricamente."
+   },
+   {
+    "n": "Animadora Yasmin",
+    "e": "🎉",
+    "d": "Hace el aquagym. Odia las tumbonas vacías."
+   },
+   {
+    "n": "Míster Brown",
+    "e": "🇬🇧",
+    "d": "Inglés. Duerme hasta las 12."
+   },
+   {
+    "n": "Recepcionista Toni",
+    "e": "🛎️",
+    "d": "Turno de noche. Se aburre mucho."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Habitación 214",
+    "e": "🚪"
+   },
+   {
+    "n": "Ascensor de servicio",
+    "e": "🛗"
+   },
+   {
+    "n": "Lavandería",
+    "e": "🧺"
+   },
+   {
+    "n": "Recepción",
+    "e": "🛎️"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Carro de toallas",
+    "e": "🛒"
+   },
+   {
+    "n": "Maleta",
+    "e": "🧳"
+   },
+   {
+    "n": "Hinchable de flamenco",
+    "e": "🦩"
+   },
+   {
+    "n": "Mochila",
+    "e": "🎒"
+   }
+  ],
+  "solucion": [
+   1,
+   2,
+   0
+  ],
+  "pistas": [
+   "Míster Brown duerme hasta las 12 y su ronquido se oye en tres plantas.",
+   "La animadora Yasmin no llega al hotel hasta las 9.",
+   "Herr Klaus es fiel a su maleta: si fue él, sacó las toallas en ella.",
+   "En una maleta caben 20 toallas, pero en la piscina hay 140 tumbonas.",
+   "Una mochila tampoco da para 140 toallas, ni haciendo diez viajes.",
+   "El hinchable de flamenco se pinchó el martes y está en la basura.",
+   "El carro de toallas solo se guarda en dos sitios: la lavandería o el ascensor de servicio.",
+   "El ascensor de servicio estuvo averiado toda la semana.",
+   "El socorrista Dani tiene acceso a la lavandería, pero nunca entra porque le da alergia el detergente.",
+   "Toni no puede dejar la recepción en su turno: si fue él, salió de ahí.",
+   "Desde recepción no se puede sacar un carro de toallas sin que lo grabe la cámara de la puerta.",
+   "Mari Carmen tiene una amiga que trabaja en la lavandería y le guarda el café por las mañanas.",
+   "La habitación 214 es la de Herr Klaus. Él siempre lo comenta.",
+   "El director encontró bolsitas de café en el carro de toallas.",
+   "Dani llega a las 10 y no antes; firma al entrar."
+  ],
+  "extras": [
+   "A las 5:50 se oyó el chirrido de las ruedas del carro de toallas.",
+   "Herr Klaus se despierta a las 6:30 y entonces ya está todo ocupado. Llora.",
+   "Mari Carmen lleva una toalla con su nombre bordado. La encontraron en la lavandería."
+  ],
+  "explicacion": "Mari Carmen, con la complicidad de su amiga de la lavandería, sacaba cada mañana a las 5:50 el carro de toallas y las repartía por todas las tumbonas. Así siempre había una libre «para ella». Lleva haciéndolo desde 1994."
+ },
+ {
+  "id": "tarta",
+  "titulo": "Tartazo en la cena de empresa",
+  "emoji": "🎂",
+  "dificultad": 3,
+  "intro": "Cena de Navidad de Construcciones Pérez en un restaurante de Valladolid. Durante el discurso, alguien le estampa al jefe una tarta de nata en la cara y desaparece en la oscuridad. Nadie ha visto nada. Todos están encantados.",
+  "sospechosos": [
+   {
+    "n": "Contable Asun",
+    "e": "🧮",
+    "d": "Le han negado la subida de sueldo tres años seguidos."
+   },
+   {
+    "n": "Comercial Borja",
+    "e": "💼",
+    "d": "El pelota oficial. O eso parece."
+   },
+   {
+    "n": "Becaria Noa",
+    "e": "☕",
+    "d": "Lleva seis meses haciendo cafés."
+   },
+   {
+    "n": "Encargado Rufino",
+    "e": "👷",
+    "d": "Le cambiaron el turno a las 5 de la mañana."
+   },
+   {
+    "n": "Secretaria Amparo",
+    "e": "📠",
+    "d": "Lleva 30 años en la empresa. Lo sabe todo."
+   },
+   {
+    "n": "Camarero Willy",
+    "e": "🍾",
+    "d": "No trabaja en la empresa. ¿O sí?"
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Cocina del restaurante",
+    "e": "🍳"
+   },
+   {
+    "n": "Guardarropa",
+    "e": "🧥"
+   },
+   {
+    "n": "Baño",
+    "e": "🚻"
+   },
+   {
+    "n": "Terraza de fumadores",
+    "e": "🚬"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Tarta de nata",
+    "e": "🍰"
+   },
+   {
+    "n": "Tarta de chocolate",
+    "e": "🍫"
+   },
+   {
+    "n": "Tarta de queso",
+    "e": "🧀"
+   },
+   {
+    "n": "Tarta de whisky",
+    "e": "🥃"
+   }
+  ],
+  "solucion": [
+   4,
+   1,
+   3
+  ],
+  "pistas": [
+   "En la cara del jefe había nata, pero también algo que olía a alcohol.",
+   "La tarta de nata seguía entera en la mesa de postres cuando volvió la luz.",
+   "Quien lanzó la tarta llevaba guantes: no hay huellas en el plato.",
+   "Esa noche solo llevaban guantes Amparo, Rufino y Willy (este, de camarero).",
+   "Willy estuvo en la cocina todo el rato, emplatando.",
+   "El cocinero jura que en su cocina no se movió ni una tarta sin su permiso.",
+   "Rufino salió a la terraza de fumadores justo antes del apagón.",
+   "La puerta de la terraza se cierra desde dentro: quien estaba fuera no pudo volver a tiempo.",
+   "Alguien escondió la tarta antes de lanzarla en un sitio con abrigos.",
+   "El baño estaba ocupado por Borja, que se encerró a llorar porque no le dieron el premio al mejor comercial.",
+   "A Asun le dan miedo los apagones: estaba debajo de la mesa.",
+   "La becaria Noa estaba sirviendo cafés al jefe en plena oscuridad.",
+   "Amparo no soporta el chocolate, ni olerlo.",
+   "La tarta de queso se cayó al suelo antes de la cena: un drama.",
+   "Borja estaba en el baño cuando ocurrió."
+  ],
+  "extras": [
+   "En el guardarropa hay un abrigo con nata en el bolsillo.",
+   "La tarta de whisky la encargó Amparo «para el jefe, con cariño».",
+   "Willy no se quitó el delantal en toda la noche y está limpio."
+  ],
+  "explicacion": "Amparo, la secretaria, encargó la tarta de whisky «para el jefe», la escondió entre los abrigos del guardarropa, esperó al apagón que ella misma programó (sabe dónde está todo) y se la estampó. Treinta años de rencor en un solo gesto. Con guantes."
+ },
+ {
+  "id": "rifa",
+  "titulo": "La cesta de la AMPA",
+  "emoji": "🎟️",
+  "dificultad": 2,
+  "intro": "Colegio Público San Roque, festival de fin de curso. La cesta de la rifa de la AMPA (con un televisor, un jamón y un viaje a Peñíscola) ha desaparecido justo antes del sorteo.",
+  "sospechosos": [
+   {
+    "n": "Presidenta de la AMPA",
+    "e": "📢",
+    "d": "Organiza todo. Absolutamente todo."
+   },
+   {
+    "n": "Padre de Iván",
+    "e": "📹",
+    "d": "Graba cada segundo del festival."
+   },
+   {
+    "n": "Profe Rocío",
+    "e": "🎨",
+    "d": "Montó los decorados. Está agotada."
+   },
+   {
+    "n": "Señor del bar",
+    "e": "🥤",
+    "d": "Vende refrescos a precio de oro."
+   },
+   {
+    "n": "Abuela de Martina",
+    "e": "🧶",
+    "d": "Ha comprado 200 papeletas."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Gimnasio",
+    "e": "🏀"
+   },
+   {
+    "n": "Comedor",
+    "e": "🍽️"
+   },
+   {
+    "n": "Aula de música",
+    "e": "🎵"
+   },
+   {
+    "n": "Patio",
+    "e": "🌳"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Carro del comedor",
+    "e": "🛒"
+   },
+   {
+    "n": "Decorado de cartón",
+    "e": "🌳"
+   },
+   {
+    "n": "Caja del bombo",
+    "e": "🎰"
+   },
+   {
+    "n": "Mochila escolar",
+    "e": "🎒"
+   }
+  ],
+  "solucion": [
+   4,
+   2,
+   1
+  ],
+  "pistas": [
+   "El padre de Iván lo grabó todo: él aparece en el vídeo, desde el principio hasta el final, en primera fila.",
+   "El señor del bar no se mueve del patio: si se separa de la nevera, le roban los polos.",
+   "El patio estaba lleno de niños con pistolas de agua: allí nadie escondió nada.",
+   "El carro del comedor tiene una rueda que suena como una sirena.",
+   "La caja del bombo es demasiado pequeña para un televisor.",
+   "En una mochila escolar no cabe un jamón ni de lado.",
+   "La profe Rocío estaba en el gimnasio terminando los decorados.",
+   "El gimnasio estaba lleno de padres sentados esperando el festival.",
+   "El comedor estaba cerrado con llave por inspección de sanidad.",
+   "La presidenta de la AMPA estuvo vendiendo papeletas en la puerta todo el rato.",
+   "Alguien dijo que, si no tocaba la cesta, «la rifa estaba amañada».",
+   "En el aula de música hay un árbol de cartón que no estaba allí por la mañana."
+  ],
+  "extras": [
+   "La abuela de Martina se fue a «descansar» al aula de música.",
+   "Dentro del árbol de cartón hay un hueco con forma de jamón.",
+   "El padre de Iván ha subido el vídeo. Sale él, todo el rato. Con zoom."
+  ],
+  "explicacion": "La abuela de Martina, que había comprado 200 papeletas, metió la cesta dentro de un árbol de cartón del decorado y lo arrastró al aula de música. «Con las papeletas que he comprado, la cesta era mía de todas formas»."
+ },
+ {
+  "id": "sidra",
+  "titulo": "La sidra derramada",
+  "emoji": "🍏",
+  "dificultad": 3,
+  "intro": "Sidrería El Llagar, Gijón. Concurso de escanciadores. Justo antes de la final, alguien cambia la botella del campeón por una de sidra con gas… y el escanciado acaba en las gafas del jurado.",
+  "sospechosos": [
+   {
+    "n": "Xuan",
+    "e": "🧑‍🦰",
+    "d": "Escanciador rival. Segundo seis años seguidos."
+   },
+   {
+    "n": "Covadonga",
+    "e": "🏔️",
+    "d": "Dueña de la sidrería. Se juega la fama."
+   },
+   {
+    "n": "Pelayo",
+    "e": "🎻",
+    "d": "Toca la gaita en los descansos."
+   },
+   {
+    "n": "Jurado Marisa",
+    "e": "👓",
+    "d": "Gafas recién compradas. Ya no."
+   },
+   {
+    "n": "Turista Pierre",
+    "e": "🥖",
+    "d": "Francés. Ha pedido «un vaso de champán asturiano»."
+   },
+   {
+    "n": "Camarera Nerea",
+    "e": "🍽️",
+    "d": "La única que sabe dónde está cada botella."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Bodega",
+    "e": "🛢️"
+   },
+   {
+    "n": "Barra",
+    "e": "🍸"
+   },
+   {
+    "n": "Escenario",
+    "e": "🎤"
+   },
+   {
+    "n": "Cocina",
+    "e": "🍳"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Caja de botellas",
+    "e": "📦"
+   },
+   {
+    "n": "Bolsa de la gaita",
+    "e": "🎒"
+   },
+   {
+    "n": "Cubo de hielo",
+    "e": "🧊"
+   },
+   {
+    "n": "Delantal",
+    "e": "🥼"
+   }
+  ],
+  "solucion": [
+   0,
+   0,
+   3
+  ],
+  "pistas": [
+   "Covadonga no arruinaría su propio concurso: está en juego el nombre de la sidrería.",
+   "Marisa, la jurado, nunca se mancharía sus gafas nuevas a propósito.",
+   "El cambio de botella se hizo en un sitio donde hubiera muchas botellas iguales.",
+   "En la barra estaban todos los clientes mirando: un cambio de botella se habría notado.",
+   "Pelayo guarda todo en la bolsa de la gaita.",
+   "La bolsa de la gaita la revisó el jurado: solo había una gaita y un bocadillo.",
+   "La caja de botellas está precintada por el jurado del concurso.",
+   "El cubo de hielo no sirve para esconder una botella: es transparente.",
+   "Pierre no sabe ni dónde está la bodega: se perdió buscando el baño.",
+   "Nerea se pasó la tarde sirviendo en la barra sin moverse.",
+   "La botella con gas tenía una mancha de lo que parecía fabada.",
+   "Quien la escondió llevaba algo para taparla puesto encima.",
+   "Xuan tiene la llave de la bodega desde que trabajó allí de chaval.",
+   "Pierre estuvo toda la tarde en el escenario haciéndose fotos con la gaita."
+  ],
+  "extras": [
+   "El delantal de Xuan huele a sidra con gas, que es un olor muy concreto.",
+   "Pelayo estuvo tocando la gaita toda la tarde, sin pausa (por desgracia).",
+   "En la bodega falta una botella de sidra y sobra una con gas."
+  ],
+  "explicacion": "Xuan, el eterno segundo, usó su vieja llave de la bodega, escondió la botella con gas bajo el delantal y la cambió por la del campeón. Su escanciado en la final fue perfecto. El de su rival acabó en las gafas de Marisa."
+ },
+ {
+  "id": "credencial",
+  "titulo": "La credencial del Camino",
+  "emoji": "🐚",
+  "dificultad": 3,
+  "intro": "Albergue de Arzúa, a un día de Santiago. A Juanjo le han robado la credencial con todos sus sellos: sin ella, no hay Compostela. Alguien del albergue no quería que llegara antes que él.",
+  "sospechosos": [
+   {
+    "n": "Hospitalera Maite",
+    "e": "🏠",
+    "d": "Lleva el albergue con mano firme. Toque de queda a las 22:00."
+   },
+   {
+    "n": "Peregrino Sven",
+    "e": "🇸🇪",
+    "d": "Sueco. Camina descalzo."
+   },
+   {
+    "n": "Ciclista Rafa",
+    "e": "🚴",
+    "d": "Lleva el Camino en bici y presume de ello."
+   },
+   {
+    "n": "Hermanas Cuesta",
+    "e": "👭",
+    "d": "Dos hermanas de Burgos que lo comparten todo."
+   },
+   {
+    "n": "Peregrino Toño",
+    "e": "🥾",
+    "d": "Compite con Juanjo por llegar primero. Le saca un día."
+   },
+   {
+    "n": "Perro Rocky",
+    "e": "🐶",
+    "d": "Acompaña a peregrinos desde Sarria. Le encanta el papel."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Literas",
+    "e": "🛏️"
+   },
+   {
+    "n": "Cocina común",
+    "e": "🍳"
+   },
+   {
+    "n": "Lavadero",
+    "e": "🧺"
+   },
+   {
+    "n": "Jardín",
+    "e": "🌿"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Mochila",
+    "e": "🎒"
+   },
+   {
+    "n": "Bastón",
+    "e": "🦯"
+   },
+   {
+    "n": "Concha de vieira",
+    "e": "🐚"
+   },
+   {
+    "n": "Calcetín",
+    "e": "🧦"
+   }
+  ],
+  "solucion": [
+   4,
+   2,
+   3
+  ],
+  "pistas": [
+   "La hospitalera Maite estaba sellando credenciales en la entrada con la puerta abierta.",
+   "Sven se acostó a las 20:30 y no se levantó: se le oyó roncar en sueco.",
+   "Las hermanas Cuesta siempre hacen todo juntas, y estuvieron en el jardín toda la tarde.",
+   "En el jardín estaba Juanjo estirando: le habrían visto.",
+   "Rocky solo roba cosas que le puede llevar en la boca a su cama del jardín.",
+   "La credencial se escondió dentro de algo de tela.",
+   "La mochila de Juanjo estaba en su litera y él no se separó de ella.",
+   "Rafa no tiene calcetines: lleva zapatillas de ciclista sin nada.",
+   "La cocina común estuvo ocupada por la cena de 20 peregrinos.",
+   "Toño ha hecho todo el Camino con su bastón y su concha.",
+   "En el tendedero había un calcetín más gordo de lo normal.",
+   "Rafa estuvo todo el tiempo arreglando la bici junto a la entrada, sin perderla de vista.",
+   "Juanjo dejó la credencial un momento sobre la lavadora mientras tendía."
+  ],
+  "extras": [
+   "En el lavadero huele a pies… y a tinta de sello.",
+   "Toño ha salido hacia Santiago a las 5 de la mañana. Muy rápido.",
+   "Rafa no ha soltado la llave de la bici en toda la tarde: estaba con ella en la entrada."
+  ],
+  "explicacion": "Toño, el rival de Juanjo, cogió la credencial de encima de la lavadora en el lavadero y la metió en un calcetín del tendedero. Llegó a Santiago el primero. Juanjo tuvo que volver a sellar desde Arzúa."
+ },
+ {
+  "id": "chirigota",
+  "titulo": "La letra de la chirigota",
+  "emoji": "🎭",
+  "dificultad": 3,
+  "intro": "Carnaval de Cádiz. La víspera del concurso del Falla, la chirigota «Los Pescaítos con Gafas» descubre que ha desaparecido la libreta con todas las letras. Sin letras no hay coplas.",
+  "sospechosos": [
+   {
+    "n": "Autor Manolo",
+    "e": "✍️",
+    "d": "Escribe las letras. Dice que esta vez son «para un primer premio»."
+   },
+   {
+    "n": "Rival Curro",
+    "e": "🃏",
+    "d": "Autor de la comparsa rival. Mismas notas, distinta letra."
+   },
+   {
+    "n": "Costurera Encarni",
+    "e": "🧵",
+    "d": "Cose los tipos. Se queja de que no la nombran nunca."
+   },
+   {
+    "n": "Bombo Chiqui",
+    "e": "🥁",
+    "d": "El del bombo. Está un poco sordo."
+   },
+   {
+    "n": "Guitarra Fali",
+    "e": "🎸",
+    "d": "Toca la guitarra y no se sabe ni una letra."
+   },
+   {
+    "n": "Periodista Rosa",
+    "e": "📰",
+    "d": "Quiere la exclusiva antes que nadie."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Local de ensayo",
+    "e": "🏠"
+   },
+   {
+    "n": "Bar La Caleta",
+    "e": "🍤"
+   },
+   {
+    "n": "Taller de costura",
+    "e": "🪡"
+   },
+   {
+    "n": "Playa",
+    "e": "🏝️"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Bombo",
+    "e": "🥁"
+   },
+   {
+    "n": "Funda de guitarra",
+    "e": "🎸"
+   },
+   {
+    "n": "Bolsa de disfraces",
+    "e": "🛍️"
+   },
+   {
+    "n": "Bolso de periodista",
+    "e": "👜"
+   }
+  ],
+  "solucion": [
+   2,
+   2,
+   2
+  ],
+  "pistas": [
+   "Manolo nunca robaría sus propias letras: ¡sería como robarse a sí mismo!",
+   "Curro tiene coartada: estaba ensayando con su comparsa delante de 50 personas.",
+   "Chiqui no se separa de su bombo, pero el bombo suena igual que siempre.",
+   "La funda de guitarra de Fali es transparente: es un modelo muy raro.",
+   "Rosa llevaba su bolso, pero no pisó el taller de costura en su vida.",
+   "El bolso de Rosa lo registró la policía local por otro asunto: estaba vacío.",
+   "Fali estaba en el Bar La Caleta cuando desapareció la libreta.",
+   "En el Bar La Caleta no se puede esconder nada: es diminuto y estaba lleno.",
+   "El local de ensayo se cerró con alarma esa noche.",
+   "La libreta no tiene arena, así que no estuvo en la playa.",
+   "Encarni comentó que este año «ni siquiera la mencionan en el pasodoble».",
+   "La libreta apareció envuelta en tela de un tipo de carnaval."
+  ],
+  "extras": [
+   "En el taller de costura hay una hoja arrancada con una rima a medias.",
+   "Rosa estuvo en la radio entrevistando a otro grupo.",
+   "Entre los disfraces de la bolsa hay un boli Bic mordido."
+  ],
+  "explicacion": "Encarni, la costurera, escondió la libreta en la bolsa de disfraces de su taller. Solo la devolvió cuando Manolo añadió una cuarteta en su honor. Al final se llevaron un segundo premio. Y Encarni, una ovación."
+ },
+ {
+  "id": "ninot",
+  "titulo": "El ninot quemado antes de tiempo",
+  "emoji": "🔥",
+  "dificultad": 3,
+  "intro": "Fallas de Valencia, 18 de marzo. El ninot estrella de la falla de la calle Sueca (un concejal gigante de cartón piedra) aparece chamuscado. Alguien le prendió fuego un día antes de la cremà.",
+  "sospechosos": [
+   {
+    "n": "Fallera mayor Andrea",
+    "e": "👸",
+    "d": "Lleva el traje más caro del barrio."
+   },
+   {
+    "n": "Artista fallero Vicent",
+    "e": "🎨",
+    "d": "Hizo el ninot. Y no le gustaba."
+   },
+   {
+    "n": "Pirotécnico Lluís",
+    "e": "🧨",
+    "d": "Encargado de la mascletà. Huele a pólvora siempre."
+   },
+   {
+    "n": "Concejal Ferrer",
+    "e": "🏛️",
+    "d": "El ninot era él. Con barriga."
+   },
+   {
+    "n": "Presidente de la falla",
+    "e": "🎖️",
+    "d": "Necesita que la falla gane el primer premio."
+   },
+   {
+    "n": "Turista Ingrid",
+    "e": "📸",
+    "d": "Noruega. Ha venido a «ver el fuego»."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Casal fallero",
+    "e": "🏠"
+   },
+   {
+    "n": "Puesto de buñuelos",
+    "e": "🍩"
+   },
+   {
+    "n": "Taller del artista",
+    "e": "🛠️"
+   },
+   {
+    "n": "Plaza",
+    "e": "🏙️"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Petardo",
+    "e": "🧨"
+   },
+   {
+    "n": "Mechero",
+    "e": "🔥"
+   },
+   {
+    "n": "Bengala",
+    "e": "🎇"
+   },
+   {
+    "n": "Cerilla de cocina",
+    "e": "🪔"
+   }
+  ],
+  "solucion": [
+   3,
+   3,
+   2
+  ],
+  "pistas": [
+   "La fallera mayor estaba en la ofrenda de flores: hay miles de fotos.",
+   "El artista fallero no haría eso a su obra, aunque no le guste: luego no le pagan.",
+   "Lluís solo usa material de pirotecnia, nunca mecheros ni cerillas.",
+   "Lluís estuvo toda la tarde en el taller del artista preparando la mascletà.",
+   "En el taller del artista hay 200 kilos de cartón piedra: si hubiera habido fuego allí, habría ardido todo.",
+   "El ninot ardió donde estaba expuesto, a la vista de todos, de noche.",
+   "El fuego fue rápido y con chispas de colores, no una llama pequeña.",
+   "No se oyó ningún petardo: la calle estaba en silencio.",
+   "El presidente de la falla jamás quemaría su opción a premio.",
+   "Ingrid tiene miedo al fuego de cerca: lo mira desde muy lejos.",
+   "El concejal Ferrer estuvo cenando en el casal… o eso dice él.",
+   "Al concejal le parecía que el ninot le hacía «demasiado gordo».",
+   "Quedan restos de una bengala de color verde en el suelo de la plaza."
+  ],
+  "extras": [
+   "Ingrid estaba haciendo fotos desde un balcón a 200 metros.",
+   "El concejal tiene restos de pólvora verde en la manga del traje.",
+   "En el casal confirman que el concejal se fue «a tomar el aire» a mitad de cena."
+  ],
+  "explicacion": "El concejal Ferrer, ofendido por su barriga de cartón piedra, salió del casal «a tomar el aire» y le acercó una bengala verde al ninot en plena plaza. Le salió el tiro por la culata: ahora el ninot chamuscado es el más fotografiado de Valencia."
+ },
+ {
+  "id": "cuadro",
+  "titulo": "El cuadro del museo",
+  "emoji": "🖼️",
+  "dificultad": 3,
+  "intro": "Museo Municipal de Villanueva del Trigo. Durante la noche de los museos han robado su única obra de valor: «Bodegón con melón», de un pintor del pueblo del siglo XIX. Han dejado en su lugar un dibujo de un melón hecho con rotulador.",
+  "sospechosos": [
+   {
+    "n": "Directora Elvira",
+    "e": "🗝️",
+    "d": "Ha pedido presupuesto para el museo diez años seguidos."
+   },
+   {
+    "n": "Guarda Basilio",
+    "e": "💂",
+    "d": "Turno de noche. Duerme con un ojo abierto."
+   },
+   {
+    "n": "Restaurador Íñigo",
+    "e": "🖌️",
+    "d": "Dice que el cuadro está «mal restaurado»."
+   },
+   {
+    "n": "Alcaldesa Paloma",
+    "e": "🏛️",
+    "d": "Quiere el cuadro para su despacho."
+   },
+   {
+    "n": "Niño de excursión",
+    "e": "🧒",
+    "d": "Se separó del grupo. Lleva rotuladores."
+   },
+   {
+    "n": "Coleccionista Mr. Hale",
+    "e": "🎩",
+    "d": "Millonario. Ofreció comprarlo tres veces."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Sala principal",
+    "e": "🏛️"
+   },
+   {
+    "n": "Almacén",
+    "e": "📦"
+   },
+   {
+    "n": "Taller de restauración",
+    "e": "🧪"
+   },
+   {
+    "n": "Tienda del museo",
+    "e": "🛍️"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Tubo de planos",
+    "e": "📜"
+   },
+   {
+    "n": "Furgoneta",
+    "e": "🚐"
+   },
+   {
+    "n": "Bolsa de la tienda",
+    "e": "🛍️"
+   },
+   {
+    "n": "Marco vacío",
+    "e": "🖼️"
+   }
+  ],
+  "solucion": [
+   2,
+   2,
+   0
+  ],
+  "pistas": [
+   "Cuando se cambió el cuadro, el niño ya estaba con su clase en el autobús: lo contó la profesora.",
+   "Mr. Hale estuvo cenando con la alcaldesa en el restaurante del pueblo. Los dos.",
+   "El guarda Basilio está siempre en la sala principal: si fue él, fue allí.",
+   "La sala principal estaba llena de visitantes toda la noche de los museos.",
+   "El cuadro no salió del museo en furgoneta: no hay ninguna en el parking.",
+   "El lienzo se enrolló para sacarlo: no se usó el marco.",
+   "La directora Elvira no tiene llave del taller de restauración: solo la tiene el restaurador.",
+   "El almacén tiene alarma y esa noche no saltó.",
+   "La tienda del museo estaba cerrada desde las 20:00.",
+   "Una bolsa de la tienda no tiene longitud para un lienzo enrollado de metro y medio.",
+   "El dibujo del melón tiene pintura de restauración en un borde.",
+   "Íñigo dijo una vez: «Ese cuadro estaría mejor conmigo».",
+   "La directora estuvo toda la noche en su despacho, firmando papeles."
+  ],
+  "extras": [
+   "En el taller de restauración hay un tubo de planos vacío y un rotulador verde.",
+   "La directora salió en la tele local hablando del museo en directo.",
+   "El niño de excursión pintó un melón precioso en su cuaderno."
+  ],
+  "explicacion": "Íñigo, el restaurador, enrolló el lienzo en su taller, lo metió en un tubo de planos y dejó un melón dibujado. Dice que solo quería «restaurarlo bien». Lo devolvió a los dos meses: está mucho mejor."
+ },
+ {
+  "id": "talentos",
+  "titulo": "Sabotaje en el concurso de talentos",
+  "emoji": "🎤",
+  "dificultad": 2,
+  "intro": "Concurso de talentos del pueblo de Cuenca en la plaza. Justo antes de su actuación, la guitarra del favorito está totalmente desafinada y con una cuerda menos. Alguien no quería que ganara.",
+  "sospechosos": [
+   {
+    "n": "Malabarista Eloy",
+    "e": "🤹",
+    "d": "Lleva diez años con el mismo número."
+   },
+   {
+    "n": "Cantante Yaiza",
+    "e": "🎙️",
+    "d": "Canta copla. Muy, muy fuerte."
+   },
+   {
+    "n": "Mago Gustavo",
+    "e": "🎩",
+    "d": "Su conejo se escapó en el ensayo."
+   },
+   {
+    "n": "Presentador Ramón",
+    "e": "🎟️",
+    "d": "Lleva el concurso desde 1995."
+   },
+   {
+    "n": "Bailarina Lidia",
+    "e": "🩰",
+    "d": "Rival directa del favorito."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Camerino",
+    "e": "🚪"
+   },
+   {
+    "n": "Detrás del escenario",
+    "e": "🎭"
+   },
+   {
+    "n": "Puesto de churros",
+    "e": "🥨"
+   },
+   {
+    "n": "Furgoneta del sonido",
+    "e": "🚐"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Alicates",
+    "e": "🔧"
+   },
+   {
+    "n": "Tijeras",
+    "e": "✂️"
+   },
+   {
+    "n": "Varita mágica",
+    "e": "🪄"
+   },
+   {
+    "n": "Lima de uñas",
+    "e": "💅"
+   }
+  ],
+  "solucion": [
+   1,
+   0,
+   1
+  ],
+  "pistas": [
+   "El presentador Ramón estuvo en el escenario presentando todo el rato.",
+   "Gustavo estuvo buscando a su conejo por el puesto de churros.",
+   "En el puesto de churros nadie pudo tocar una guitarra: estaba llena de aceite hirviendo y de gente.",
+   "La cuerda se cortó limpia, no se arrancó.",
+   "Los alicates están en la furgoneta del sonido y nunca salen de allí.",
+   "La furgoneta del sonido estuvo cerrada: el técnico se fue a por un bocadillo.",
+   "Detrás del escenario había 15 artistas calentando: un corte de cuerda se habría notado.",
+   "Eloy estuvo haciendo malabares detrás del escenario para calentar.",
+   "Lidia tiene las uñas larguísimas y no puede usar tijeras.",
+   "La guitarra estaba en el camerino antes de la actuación.",
+   "Yaiza dijo que la copla «merece ganar algún año».",
+   "Alguien pidió unas tijeras «para cortar una etiqueta»."
+  ],
+  "extras": [
+   "En el camerino hay un trocito de cuerda de guitarra.",
+   "Lidia estuvo calentando con el resto de bailarines: hay 6 testigos.",
+   "Yaiza tiene unas tijeras en el neceser. De las de cortar etiquetas."
+  ],
+  "explicacion": "Yaiza, la cantante de copla, entró en el camerino con unas tijeras «para cortar una etiqueta» y cortó una cuerda de la guitarra del favorito. Ganó el concurso. La copla, por fin, tuvo su año."
+ },
+ {
+  "id": "caja",
+  "titulo": "La caja rápida",
+  "emoji": "🛒",
+  "dificultad": 1,
+  "intro": "Supermercado de barrio en Zaragoza, sábado a las 13:59. Alguien se ha colado en la caja rápida («máximo 10 productos») con 47 productos… y se ha ido sin que nadie le pare. La cajera quiere justicia.",
+  "sospechosos": [
+   {
+    "n": "Señora Pura",
+    "e": "👵",
+    "d": "Viene todos los días a por una barra de pan. Y a por cotilleos."
+   },
+   {
+    "n": "Estudiante Marcos",
+    "e": "🍜",
+    "d": "Compra 20 sopas de sobre cada semana."
+   },
+   {
+    "n": "Padre de familia Álvaro",
+    "e": "👨‍👧‍👦",
+    "d": "Lleva tres niños, y los tres lloran."
+   },
+   {
+    "n": "Deportista Ainhoa",
+    "e": "🏃‍♀️",
+    "d": "Compra fruta y bebidas isotónicas. Mucha prisa."
+   },
+   {
+    "n": "Vecino Gregorio",
+    "e": "🧓",
+    "d": "Hace la compra del mes una vez al mes. Hoy."
+   }
+  ],
+  "lugares": [
+   {
+    "n": "Caja 1",
+    "e": "1️⃣"
+   },
+   {
+    "n": "Caja 2",
+    "e": "2️⃣"
+   },
+   {
+    "n": "Caja rápida",
+    "e": "⚡"
+   },
+   {
+    "n": "Autocobro",
+    "e": "🤖"
+   }
+  ],
+  "objetos": [
+   {
+    "n": "Carro",
+    "e": "🛒"
+   },
+   {
+    "n": "Cesta",
+    "e": "🧺"
+   },
+   {
+    "n": "Bolsas reutilizables",
+    "e": "🛍️"
+   },
+   {
+    "n": "En brazos",
+    "e": "🤲"
+   }
+  ],
+  "solucion": [
+   4,
+   2,
+   0
+  ],
+  "pistas": [
+   "La señora Pura solo compra una barra de pan: no ha sido.",
+   "Ainhoa tiene coartada: estaba corriendo una maratón a esa hora.",
+   "El que se coló iba en la caja rápida, por supuesto. ¿Para qué si no?",
+   "47 productos no se llevan en brazos ni en una cesta.",
+   "Marcos siempre paga en el autocobro para no hablar con nadie.",
+   "El autocobro estaba estropeado todo el día.",
+   "Álvaro siempre usa bolsas reutilizables, por sus hijos.",
+   "Las bolsas reutilizables no las vio nadie en la caja rápida, solo un carro gigante.",
+   "La caja 1 y la caja 2 estaban cerradas a esa hora.",
+   "Alguien dijo que «hoy toca la compra del mes».",
+   "La cajera recuerda una boina y mucha prisa.",
+   "En el ticket hay 14 latas de berberechos y 6 de mejillones."
+  ],
+  "extras": [
+   "Gregorio lleva boina. Siempre.",
+   "El carro tiene una rueda que cojea. El de Gregorio cojea.",
+   "Álvaro estaba en el baño con los tres niños."
+  ],
+  "explicacion": "Gregorio, el vecino de la boina, se coló en la caja rápida con su carro de la compra del mes (47 productos). Dice que no vio el cartel. La cajera dice que sí lo vio. Se lo ha prohibido de por vida… hasta el mes que viene."
+ }
+]

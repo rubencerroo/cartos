@@ -1,0 +1,15 @@
+# Cloudflare Pages: web estática en web/ + functions/ (proxy de salas al worker cartos-rooms)
+name = "cartjos"
+pages_build_output_dir = "web"
+compatibility_date = "2025-09-01"
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+script_name = "cartos-rooms"
+
+# Registro anónimo de errores y uso (functions/api/log.js, web/shared/features/telemetria.js)
+[[d1_databases]]
+binding = "LOGS"
+database_name = "cartos-logs"
+database_id = "6f5e75fa-a120-47d9-90cc-102596beb50d"

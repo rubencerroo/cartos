@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#6A1B9A">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>El intruso</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#6A1B9A;--ok:#43A047;--ko:#E53935;--trap:#F9A825}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#BA68C8}}
+:root[data-theme=dark]{--primary:#BA68C8}
+[hidden]{display:none!important}
+.modes{display:grid;gap:10px;margin-top:6px}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:14px;color:#fff;font-size:15px}
+.mode .e{font-size:30px}.mode b{display:block;font-size:17px}.mode small{opacity:.85}
+.mode:active{transform:scale(.97)}
+.join{display:flex;gap:8px;margin-top:10px}.join .field{flex:1;text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center}.join .btn{width:auto}
+.opt{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+.opt button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:8px 12px;font-weight:700;font-size:14px}
+.opt button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.lbl{font-weight:800;font-size:14px;opacity:.75;margin-top:8px}
+.hud{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:10px}
+.hud .tag{background:var(--line);border-radius:12px;padding:7px 11px}
+.hud .x{margin-left:auto;border:0;background:var(--line);color:var(--fg);border-radius:12px;padding:7px 12px;font-weight:800}
+.timer{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;width:100%;background:var(--primary)}
+.qhead{border-radius:18px;padding:12px 14px;color:#fff;margin-bottom:10px;display:flex;align-items:center;gap:8px;font-weight:800}
+.qhead .w{font-size:19px}.qhead small{margin-left:auto;opacity:.9;font-size:13px}
+.ans{display:grid;gap:8px}
+.ans button{border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:16px;padding:12px 14px;font-size:19px;font-weight:800;min-height:54px;text-align:center}
+.ans button:active{transform:scale(.98)}
+.ans button.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.ans button.ko{background:var(--ko);border-color:var(--ko);color:#fff}
+.ans button.dim{opacity:.4}
+.ans button.me{outline:3px solid var(--fg)}
+.ans.lock button{pointer-events:none}
+.msg{font-weight:800;font-size:17px;margin:12px 0 4px;text-align:center}
+.why{display:grid;gap:6px;margin-top:8px}
+.why div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.35}
+.why .t{border-left-color:var(--trap)}
+.trapb{display:inline-block;background:var(--trap);color:#222;border-radius:10px;padding:3px 8px;font-size:13px;font-weight:800}
+.who{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.who button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:14px;padding:9px 12px;font-weight:800;font-size:15px;display:flex;align-items:center;gap:6px}
+.board{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px}
+.row b{margin-left:auto}.row.off{opacity:.45}.row small{opacity:.75}
+.big{font-size:40px;font-weight:900;text-align:center;color:var(--primary);margin:16px 0 0}
+.center{text-align:center}
+.mini{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;font-weight:700;margin-top:10px;opacity:.85}
+.mini span{background:var(--line);border-radius:10px;padding:4px 8px}
+.pturn{text-align:center;font-weight:900;font-size:20px;margin:2px 0 10px}
+</style>
+</head>
+<body>
+<section id="home" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>El intruso</h1>
+  <p class="sub" id="hSub">De 5 palabras, una no encaja. ¡Encuéntrala!</p>
+  <div class="lbl">Dificultad</div>
+  <div class="opt" id="oDif"></div>
+  <div class="lbl">Rondas</div>
+  <div class="opt" id="oNum"></div>
+  <div class="lbl">Tiempo por ronda</div>
+  <div class="opt" id="oTime"></div>
+  <h2>Modo</h2>
+  <div class="modes">
+    <button class="mode" style="background:#6A1B9A" data-m="todos"><span class="e">👉</span><span><b>Todos a la vez</b><small>Un móvil en la mesa: señalad y el grupo marca quién acertó primero</small></span></button>
+    <button class="mode" style="background:#AD1457" data-m="turnos"><span class="e">🔄</span><span><b>Por turnos</b><small>Un móvil que se va pasando</small></span></button>
+    <button class="mode" style="background:#00897B" data-m="sala"><span class="e">📱</span><span><b>Crear sala</b><small>Cada uno en su móvil: el más rápido gana más</small></span></button>
+  </div>
+  <div class="join"><input class="field" id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="btn" id="joinBtn">Unirme</button></div>
+</section>
+
+<section id="setup" class="screen">
+  <div class="hud"><span class="tag" id="sMode"></span><button class="x" id="sBack">‹ Volver</button></div>
+  <div id="plist"></div>
+  <div class="dock"><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section id="play" class="screen">
+  <div class="hud"><span class="tag" id="pN"></span><span class="tag" id="pPts"></span><button class="x" id="pQuit">Salir</button></div>
+  <div class="pturn" id="pTurn"></div>
+  <div class="timer" id="pTimer"><i></i></div>
+  <div class="qhead" id="pHead"></div>
+  <div class="ans" id="pAns"></div>
+  <div class="msg" id="pMsg"></div>
+  <div class="why" id="pWhy"></div>
+  <div class="who" id="pWho"></div>
+  <div class="dock" id="pDock"><button class="btn" id="pBtn">Revelar</button></div>
+</section>
+
+<section id="end" class="screen">
+  <h1 class="center" id="eTitle">¡Fin!</h1>
+  <div class="big" id="eWin"></div>
+  <div class="board" id="eBoard"></div>
+  <div class="dock"><button class="btn" id="eAgain">Otra partida</button><button class="btn ghost" id="eHome">Menú</button></div>
+</section>
+
+<section id="name" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Tu nombre</h1>
+  <p class="sub" id="nameSub"></p>
+  <input class="field" id="nameIn" maxlength="20" placeholder="Nombre" autocomplete="off">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section id="lobby" class="screen">
+  <div class="hud"><span class="tag">Sala</span><button class="x" id="rLeave">Salir</button></div>
+  <p class="sub center">Código de la sala</p>
+  <div class="code center" id="rCode"></div>
+  <div class="board" id="rPlayers"></div>
+  <p class="sub center" id="rWait"></p>
+  <div class="mini" id="rOpts"></div>
+  <div class="dock"><button class="btn" id="rStart">Empezar</button></div>
+</section>
+
+<section id="rq" class="screen">
+  <div class="hud"><span class="tag" id="rqN"></span><span class="tag" id="rqPts"></span><button class="x" id="rqLeave">Salir</button></div>
+  <div class="timer" id="rqTimer"><i></i></div>
+  <div class="qhead" id="rqHead"></div>
+  <div class="ans" id="rqAns"></div>
+  <div class="msg" id="rqMsg"></div>
+  <div class="why" id="rqWhy"></div>
+  <div class="board" id="rqBoard"></div>
+  <div class="dock" id="rqDock" hidden><button class="btn" id="rqNext">Siguiente</button></div>
+</section>
+
+<section id="rend" class="screen">
+  <h1 class="center">Ranking final</h1>
+  <div class="big" id="reWin"></div>
+  <div class="board" id="reBoard"></div>
+  <div class="dock"><button class="btn" id="reAgain">Otra partida</button><button class="btn ghost" id="reLeave">Salir</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const DIFS = [['0', 'Progresiva'], ['1', 'Fácil'], ['2', 'Media'], ['3', 'Difícil']];
+const NUMS = [['10', '10'], ['15', '15'], ['20', '20'], ['30', '30']];
+const TIMES = [['0', 'Sin tiempo'], ['10', '10 s'], ['20', '20 s'], ['30', '30 s']];
+const opts = C.get('intruso.opts', { dif: '0', num: '15', time: '20' });
+let CATS = {}, R = [], used = new Set();
+
+const loaded = C.json('rondas.json').then(d => {
+  CATS = d.cats;
+  R = d.r.map(([c, dif, x, o, ex, t, ex2]) => ({ c, d: dif, x, o, ex, t, ex2 }));
+  C.$('#hSub').textContent = `${R.length} rondas: de 5 palabras, una no encaja. ¡Encuéntrala!`;
+}).catch(() => C.toast('No se pudieron cargar las rondas'));
+
+function chips(el, list, key) {
+  const paint = () => el.innerHTML = list.map(([v, l]) => `<button data-v="${v}" class="${opts[key] === v ? 'on' : ''}">${l}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('button'); if (!b) return; opts[key] = b.dataset.v; C.set('intruso.opts', opts); paint(); };
+  paint();
+}
+chips(C.$('#oDif'), DIFS, 'dif'); chips(C.$('#oNum'), NUMS, 'num'); chips(C.$('#oTime'), TIMES, 'time');
+
+// Dificultad progresiva: primer tercio fácil, luego media y al final difícil
+const targetDif = (dif, n, total) => +dif || Math.min(3, 1 + Math.floor(3 * n / total));
+function draw(dif, n, total) {
+  const d = targetDif(dif, n, total);
+  const pool = R.map((r, i) => i).filter(i => R[i].d === d);
+  let fresh = pool.filter(i => !used.has(i));
+  if (!fresh.length) { pool.forEach(i => used.delete(i)); fresh = pool; }
+  const i = C.pick(fresh); used.add(i);
+  return deal(i);
+}
+function deal(i) {
+  const r = R[i], o = C.shuffle([r.x, ...r.o]);
+  const k = [o.indexOf(r.x)], ex = [r.ex];
+  if (r.t) { k.push(o.indexOf(r.t)); ex.push(r.ex2); }
+  return { i, c: r.c, d: r.d, o, k, ex, trap: !!r.t };
+}
+function paintHead(el, q) {
+  const [n, e, col] = CATS[q.c] || ['', '❓', '#666'];
+  el.style.background = col;
+  el.innerHTML = `<span class="w">${e}</span> ${n}<small>${'★'.repeat(q.d)}</small>`;
+}
+function paintAns(el, q) {
+  el.className = 'ans';
+  el.innerHTML = q.o.map((o, i) => `<button data-i="${i}">${C.esc(o)}</button>`).join('');
+}
+function paintWhy(el, q) {
+  el.innerHTML = (q.k.length > 1 ? '<span class="trapb">🪤 Ronda trampa: valen las dos</span>' : '') +
+    q.k.map((k, j) => `<div class="${j ? 't' : ''}"><b>${C.esc(q.o[k])}</b>: ${C.esc(q.ex[j])}</div>`).join('');
+}
+function showKeys(el, q, mine) {
+  el.querySelectorAll('button').forEach((b, i) => {
+    if (q.k.includes(i)) b.classList.add('ok');
+    else if (i === mine) b.classList.add('ko');
+    else b.classList.add('dim');
+  });
+}
+const medal = p => ['🥇', '🥈', '🥉'][p] || p + 1 + '.';
+
+// ---------- Un móvil (turnos / todos a la vez) ----------
+let F = null, G = null, timer = null, mode = 'todos', picker = null;
+C.$$('.mode').forEach(b => b.onclick = () => {
+  if (!R.length) return C.toast('Cargando rondas…');
+  if (b.dataset.m === 'sala') return askName('Para crear la sala', n => connect(Room.newCode(), n));
+  mode = b.dataset.m;
+  C.$('#sMode').textContent = mode === 'turnos' ? '🔄 Por turnos' : '👉 Todos a la vez';
+  picker = picker || C.playerPicker(C.$('#plist'), { min: 2 });
+  picker.refresh(); C.show('setup');
+});
+C.$('#sBack').onclick = () => C.show('home');
+C.$('#go').onclick = () => {
+  const names = picker.names();
+  if (names.length < 2) return C.toast('Hacen falta al menos 2 jugadores');
+  start({ mode, players: names, total: +opts.num, secs: +opts.time, dif: opts.dif });
+};
+function start(cfg) {
+  G = { ...cfg, scores: Object.fromEntries(cfg.players.map(p => [p, 0])), n: 0, turn: 0, q: null };
+  C.clearGame(); nextQ();
+}
+function save() { if (!F) C.saveGame({ G: { ...G, q: null }, used: [...used] }); }
+function nextQ() {
+  G.q = draw(G.dif, G.n, G.total); G.done = false; G.pick = null;
+  save(); paintPlay(); C.show('play'); startTimer();
+}
+function paintPlay() {
+  const q = G.q, cur = G.players[G.turn % G.players.length];
+  C.$('#pN').textContent = `Ronda ${G.n + 1}/${G.total}`;
+  C.$('#pPts').textContent = G.mode === 'turnos' ? `${G.scores[cur]} pts` : '👉 Todos';
+  C.$('#pTurn').innerHTML = G.mode === 'turnos' ? `${C.avatar(cur, 28)} Turno de ${C.esc(cur)}` : '¿Cuál es el intruso? ¡Señaladlo!';
+  paintHead(C.$('#pHead'), q); paintAns(C.$('#pAns'), q);
+  C.$('#pMsg').textContent = ''; C.$('#pWhy').innerHTML = ''; C.$('#pWho').innerHTML = '';
+  C.$('#pDock').hidden = G.mode === 'turnos';
+  C.$('#pBtn').textContent = 'Revelar';
+}
+function startTimer() {
+  clearInterval(timer);
+  const bar = C.$('#pTimer'); bar.hidden = !G.secs; if (!G.secs) return;
+  const end = Date.now() + G.secs * 1000;
+  const tick = () => {
+    const left = end - Date.now();
+    bar.firstElementChild.style.width = Math.max(0, left / (G.secs * 10)) + '%';
+    if (left <= 0) { clearInterval(timer); reveal(-1); }
+  };
+  tick(); timer = setInterval(tick, 100);
+}
+C.$('#pAns').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !G || G.done) return;
+  reveal(+b.dataset.i);
+};
+C.$('#pBtn').onclick = () => {
+  if (!G) return;
+  if (!G.done) return reveal(-1);
+  G.n++; G.turn++;
+  if (G.n >= G.total) return finish();
+  nextQ();
+};
+function reveal(i) {
+  if (!G || G.done) return;
+  G.done = true; clearInterval(timer);
+  const q = G.q, ok = q.k.includes(i);
+  C.$('#pAns').classList.add('lock'); showKeys(C.$('#pAns'), q, i);
+  paintWhy(C.$('#pWhy'), q);
+  C.stat('intruso', 'rondas'); if (q.k.length > 1) C.stat('intruso', 'trampas');
+  if (G.mode === 'turnos') {
+    const cur = G.players[G.turn % G.players.length];
+    if (ok) { G.scores[cur] += q.d; C.statPlayer('intruso', cur, 'acierto'); C.stat('intruso', 'aciertos'); }
+    else C.stat('intruso', 'fallos');
+    C.$('#pMsg').textContent = ok ? `✅ ¡Bien visto! +${q.d} para ${cur}` : i < 0 ? '⏰ ¡Tiempo!' : '❌ ¡No era ese!';
+    C.$('#pPts').textContent = `${G.scores[cur]} pts`;
+    ok ? (C.beep(880), C.vibrate(30)) : (C.beep(220, .25, 'square'), C.vibrate([60, 40, 60]));
+    C.$('#pDock').hidden = false; C.$('#pBtn').textContent = G.n + 1 >= G.total ? 'Ver ranking' : 'Siguiente';
+  } else {
+    C.beep(660); C.vibrate(30);
+    C.$('#pMsg').textContent = `¿Quién acertó primero? (+${q.d})`;
+    C.$('#pDock').hidden = true;
+    C.$('#pWho').innerHTML = G.players.map(p => `<button data-p="${C.esc(p)}">${C.avatar(p, 22)} ${C.esc(p)}</button>`).join('') + '<button data-p="">🤷 Nadie</button>';
+  }
+}
+C.$('#pWho').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !G || C.$('#pWho').dataset.lock === G.n + '') return;
+  C.$('#pWho').dataset.lock = G.n;
+  const p = b.dataset.p;
+  if (p) { G.scores[p] += G.q.d; C.statPlayer('intruso', p, 'acierto'); C.stat('intruso', 'aciertos'); }
+  C.$('#pWho').innerHTML = ''; C.$('#pMsg').textContent = p ? `✅ +${G.q.d} para ${p}` : 'Nadie suma';
+  C.$('#pDock').hidden = false; C.$('#pBtn').textContent = G.n + 1 >= G.total ? 'Ver ranking' : 'Siguiente';
+};
+function finish() {
+  clearInterval(timer);
+  const order = G.players.slice().sort((a, b) => G.scores[b] - G.scores[a]);
+  const tie = order.length > 1 && G.scores[order[0]] === G.scores[order[1]];
+  C.$('#eTitle').textContent = tie ? '¡Empate!' : '¡Ganador!';
+  C.$('#eWin').textContent = tie ? '🤝' : '🏆 ' + order[0];
+  C.$('#eBoard').innerHTML = order.map((p, i) => `<div class="row"><span>${medal(i)}</span>${C.avatar(p, 24)} ${C.esc(p)}<b>${G.scores[p]} pts</b></div>`).join('');
+  C.shareButton?.('#end .dock', () => ({ game: 'intruso', rows: order.map(name => ({ name, value: G.scores[name], label: 'pts' })) }));
+  C.show('end'); C.beep(660); C.vibrate([50, 50, 120]);
+  C.clearGame(); C.stat('intruso', 'partidas'); C.statMax('intruso', 'puntos', G.scores[order[0]]);
+  if (!tie) C.statPlayer('intruso', order[0], 'gana');
+  if (F) setTimeout(() => C.fiesta.roundDone({ ...G.scores }), 2500);
+}
+C.$('#eAgain').onclick = () => start({ ...G, n: 0 });
+C.$('#eHome').onclick = C.$('#pQuit').onclick = () => { clearInterval(timer); G = null; C.show('home'); };
+
+// ---------- Nombre ----------
+C.$('#joinBtn').onclick = () => {
+  const c = C.$('#code').value.trim().toUpperCase();
+  if (c.length !== 4) return C.toast('El código tiene 4 letras');
+  askName('Para entrar en la sala ' + c, n => connect(c, n));
+};
+C.$('#code').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+let nameCb;
+function askName(sub, cb) {
+  if (C.myName()) return cb(C.myName());
+  nameCb = cb; C.$('#nameSub').textContent = sub; C.show('name'); C.$('#nameIn').focus();
+}
+C.$('#nameOk').onclick = () => {
+  const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+  C.setMyName(n); nameCb && nameCb(n);
+};
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+
+// ---------- Sala ----------
+// Estado: {game, phase:'lobby'|'q'|'rev'|'end', n, total, secs, dif, q:{c,d,o}, x, answered, scores, names, res, k, ex, picks}
+// Los aciertos, por orden de llegada al anfitrión, suman 1000, 800, 650, 500, 400… (mínimo 300). Las respuestas viajan codificadas en x.
+let room = null, S = null, answers = {}, myAns = null, lastN = -1, rTimer = null, localEnd = 0, lastRev = -1;
+const SPEED = [1000, 800, 650, 500, 400];
+const nameOf = id => ((room.players.find(p => p.id === id) || {}).name) || (S && S.names && S.names[id]) || '¿?';
+function connect(code, name) {
+  if (room) room.leave();
+  S = null; lastN = -1; answers = {};
+  history.replaceState(null, '', '?sala=' + code);
+  C.saveGame({ sala: code });
+  C.$('#rCode').textContent = code; C.show('lobby'); renderLobby();
+  room = Room.join(code, name, {
+    onPlayers() {
+      if (room.isHost && !room.state) publish({ phase: 'lobby', n: 0, scores: {}, names: {} });
+      if (room.isHost && S && S.phase === 'q') checkAll();
+      renderLobby(); if (S && S.phase !== 'lobby') renderRoom();
+    },
+    onState(s) { if (s && s.game === 'intruso') { S = s; renderRoom(); } },
+    onMsg(d, from) {
+      if (!room.isHost || !S || S.phase !== 'q' || !d || d.n !== S.n || from in answers) return;
+      answers[from] = +d.a; publish({ ...S, answered: Object.keys(answers) }); checkAll();
+    },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+}
+function publish(s) { S = { ...s, game: 'intruso' }; room.setState(S); renderRoom(); }
+function leaveRoom() { C.clearGame(); clearInterval(rTimer); room && room.leave(); room = null; S = null; history.replaceState(null, '', location.pathname); C.show('home'); }
+C.$('#rLeave').onclick = C.$('#rqLeave').onclick = C.$('#reLeave').onclick = leaveRoom;
+
+function renderLobby() {
+  if (!room) return;
+  C.$('#rPlayers').innerHTML = room.players.map(p => `<div class="row ${p.online ? '' : 'off'}">${p.id === room.host ? '👑' : ''}${C.avatar(p.name, 22)} ${C.esc(p.name)}${p.id === room.me ? ' (tú)' : ''}</div>`).join('') || '<p class="sub">Conectando…</p>';
+  C.$('#rStart').hidden = !room.isHost;
+  C.$('#rWait').textContent = room.isHost ? 'Comparte el código y pulsa Empezar cuando estéis todos.' : 'Esperando a que el anfitrión empiece…';
+  C.$('#rOpts').innerHTML = room.isHost ? [DIFS.find(d => d[0] === opts.dif)[1], opts.num + ' rondas', (+opts.time || 20) + ' s por ronda'].map(s => `<span>${s}</span>`).join('') : '';
+}
+C.$('#rStart').onclick = C.$('#reAgain').onclick = async () => {
+  if (!room || !room.isHost) return C.toast('Solo el anfitrión puede empezar');
+  await loaded;
+  const names = {}; room.players.forEach(p => names[p.id] = p.name);
+  newQ({ n: 0, total: +opts.num, secs: +opts.time || 20, dif: opts.dif, scores: {}, names });
+};
+const enc = (k, n) => (k + n * 3 + 1) % 5, dec = (x, n) => ((x - n * 3 - 1) % 5 + 5) % 5;
+function newQ(base) {
+  answers = {};
+  const q = draw(base.dif, base.n, base.total);
+  publish({ ...base, phase: 'q', n: base.n + 1, q: { c: q.c, d: q.d, o: q.o, i: q.i }, x: q.k.map(k => enc(k, base.n + 1)), answered: [], res: null, k: null, ex: null, picks: null });
+}
+function checkAll() {
+  const on = room.players.filter(p => p.online).map(p => p.id);
+  if (on.length && on.every(id => id in answers)) reveal2();
+}
+function reveal2() {
+  if (!S || S.phase !== 'q') return;
+  const k = S.x.map(x => dec(x, S.n)), r = R[S.q.i], scores = { ...S.scores }, names = { ...S.names }, res = {};
+  const ex = k.map(i => S.q.o[i] === r.x ? r.ex : r.ex2);
+  room.players.forEach(p => names[p.id] = p.name);
+  let rank = 0;
+  Object.keys(answers).forEach(id => {
+    if (k.includes(answers[id])) { const p = SPEED[rank] || 300; rank++; res[id] = p; scores[id] = (scores[id] || 0) + p; }
+    else res[id] = 0;
+  });
+  publish({ ...S, phase: 'rev', scores, names, res, k, ex, picks: { ...answers } });
+}
+C.$('#rqAns').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !S || S.phase !== 'q' || myAns !== null) return;
+  myAns = +b.dataset.i; b.classList.add('me'); C.$('#rqAns').classList.add('lock'); C.vibrate(20);
+  C.$('#rqMsg').textContent = 'Respuesta enviada…';
+  if (room.isHost) { if (!(room.me in answers)) answers[room.me] = myAns; publish({ ...S, answered: Object.keys(answers) }); checkAll(); }
+  else room.send({ a: myAns, n: S.n });
+};
+C.$('#rqNext').onclick = () => {
+  if (!room.isHost || !S || S.phase !== 'rev') return;
+  if (S.n >= S.total) publish({ ...S, phase: 'end' });
+  else newQ(S);
+};
+function rboard(el, s, withRes) {
+  const ids = [...new Set([...Object.keys(s.names || {}), ...room.players.map(p => p.id)])];
+  const sorted = ids.sort((a, b) => ((s.scores || {})[b] || 0) - ((s.scores || {})[a] || 0));
+  el.innerHTML = sorted.map((id, p) => {
+    const r = withRes && s.res ? (id in s.res ? (s.res[id] ? `<small>+${s.res[id]}</small>` : '<small>❌</small>') : '<small>—</small>') : '';
+    const on = (room.players.find(x => x.id === id) || {}).online;
+    return `<div class="row ${on ? '' : 'off'}"><span>${medal(p)}</span>${C.avatar(nameOf(id), 22)} ${C.esc(nameOf(id))}${id === room.me ? ' (tú)' : ''} ${r}<b>${(s.scores || {})[id] || 0}</b></div>`;
+  }).join('');
+}
+function renderRoom() {
+  if (!room || !S) return;
+  clearInterval(rTimer);
+  if (S.phase === 'lobby') { C.show('lobby'); renderLobby(); return; }
+  if (S.phase === 'end') {
+    const top = Object.keys(S.scores).sort((a, b) => S.scores[b] - S.scores[a])[0];
+    C.$('#reWin').textContent = top ? '🏆 ' + nameOf(top) : '🤷';
+    rboard(C.$('#reBoard'), S, false);
+    C.$('#reAgain').hidden = !room.isHost;
+    if (lastRev !== 'end' + S.n) {
+      lastRev = 'end' + S.n; C.stat('intruso', 'partidas');
+      if (room.isHost && top) C.statPlayer('intruso', nameOf(top), 'gana');
+    }
+    C.shareButton?.('#rend .dock', () => ({ game: 'intruso', rows: Object.keys(S.scores).sort((a, b) => S.scores[b] - S.scores[a]).map(id => ({ name: nameOf(id), value: S.scores[id], label: 'pts' })) }));
+    C.show('rend'); return;
+  }
+  C.$('#rqN').textContent = `Ronda ${S.n}/${S.total}`;
+  C.$('#rqPts').textContent = (S.scores[room.me] || 0) + ' pts';
+  if (S.n !== lastN) {
+    lastN = S.n; myAns = null;
+    paintHead(C.$('#rqHead'), S.q); paintAns(C.$('#rqAns'), S.q);
+    localEnd = Date.now() + S.secs * 1000; lastRev = -1;
+    C.$('#rqMsg').textContent = ''; C.$('#rqWhy').innerHTML = '';
+  }
+  const btns = C.$$('#rqAns button');
+  if (myAns !== null && btns[myAns]) btns[myAns].classList.add('me');
+  if (S.phase === 'q') {
+    C.$('#rqAns').classList.toggle('lock', myAns !== null);
+    C.$('#rqDock').hidden = true; C.$('#rqTimer').hidden = false;
+    const n = (S.answered || []).length, on = room.players.filter(p => p.online).length;
+    C.$('#rqMsg').textContent = myAns !== null ? `Respuesta enviada · ${n}/${on} han respondido` : n ? `${n}/${on} han respondido` : '';
+    rboard(C.$('#rqBoard'), S, false);
+    const end = localEnd, bar = C.$('#rqTimer i');
+    const tick = () => {
+      const left = end - Date.now();
+      bar.style.width = Math.max(0, left / (S.secs * 10)) + '%';
+      if (left <= 0) {
+        clearInterval(rTimer);
+        if (myAns === null) { C.$('#rqAns').classList.add('lock'); C.$('#rqMsg').textContent = '⏰ ¡Tiempo!'; }
+        if (room.isHost) reveal2();
+      }
+    };
+    tick(); rTimer = setInterval(tick, 150);
+  } else {
+    C.$('#rqAns').classList.add('lock'); C.$('#rqTimer').hidden = true;
+    const q = { ...S.q, k: S.k, ex: S.ex };
+    showKeys(C.$('#rqAns'), q, myAns); paintWhy(C.$('#rqWhy'), q);
+    const r = S.res && S.res[room.me];
+    C.$('#rqMsg').textContent = r ? `✅ ¡Bien visto! +${r}` : myAns === null ? '⏰ Sin respuesta' : '❌ ¡No era ese!';
+    if (lastRev !== S.n) {
+      lastRev = S.n; r ? C.beep(880) : C.beep(220, .2, 'square');
+      C.stat('intruso', 'rondas'); C.stat('intruso', r ? 'aciertos' : 'fallos');
+      if (room.isHost && S.res) Object.keys(S.res).forEach(id => S.res[id] && C.statPlayer('intruso', nameOf(id), 'acierto'));
+    }
+    rboard(C.$('#rqBoard'), S, true);
+    C.$('#rqDock').hidden = !room.isHost;
+    C.$('#rqNext').textContent = S.n >= S.total ? 'Ver ranking final' : 'Siguiente ronda';
+  }
+  C.show('rq');
+}
+
+const sala = new URLSearchParams(location.search).get('sala');
+if (sala) askName('Para entrar en la sala ' + sala.toUpperCase(), n => connect(sala.toUpperCase(), n));
+else C.ready.then(() => (F = C.fiesta.active() && C.fiesta.config('intruso'))
+  ? loaded.then(() => start({ mode: 'todos', players: F.players, total: F.preguntas || 5, secs: +opts.time, dif: '0' }))
+  : C.resumePrompt({
+    onResume: s => {
+      if (s.sala) return askName('Para volver a la sala ' + s.sala, n => connect(s.sala, n));
+      loaded.then(() => { G = s.G; used = new Set(s.used || []); nextQ(); });
+    },
+    onNew: () => {},
+  }));
+</script>
+</body>
+</html>

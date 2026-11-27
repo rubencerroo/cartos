@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="¿Qué prefieres?">
+<meta name="theme-color" content="#5E35B1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>¿Qué prefieres?</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--a:#E53935;--b:#1E88E5}
+.bar{display:flex;align-items:center;gap:6px;margin:6px 0 4px}
+.link{background:none;border:0;color:var(--primary);font-size:15px;font-weight:600;padding:4px}
+.bar .sub{margin:0 auto 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding-bottom:8px}
+.deck{min-height:110px;border:0;border-radius:20px;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;text-align:left;transition:transform .15s,opacity .15s;position:relative}
+.deck:active{transform:scale(.94)}.deck.off{opacity:.35}
+.deck .e{font-size:32px}.deck b{font-size:16px;display:block}.deck small{opacity:.85;font-size:12px}
+.deck .tick{position:absolute;top:10px;right:12px;font-size:18px}
+.modes{margin:4px 0 12px}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
+#game{padding:0;overflow:hidden}
+.half{flex:1;border:0;color:#fff;font-size:min(7.5vw,36px);font-weight:800;padding:20px 28px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;transition:flex .35s,filter .35s;position:relative}
+#ha{background:var(--a);padding-top:calc(env(safe-area-inset-top) + 50px)}#hb{background:var(--b);padding-bottom:calc(env(safe-area-inset-bottom) + 50px)}
+.half.win{flex:1.7}.half.lose{filter:grayscale(.8) brightness(.6)}
+.half span{animation:pop .3s}
+.half big{display:block;font-size:1.6em;font-weight:900}
+.half small{display:block;font-size:15px;font-weight:600;opacity:.9;margin-top:8px}
+.half .cnt{position:absolute;right:16px;top:50%;transform:translateY(-50%);min-width:44px;height:44px;border-radius:22px;background:rgba(0,0,0,.25);font-size:22px;display:flex;align-items:center;justify-content:center;padding:0 10px}
+#ha .cnt{top:calc(50% + env(safe-area-inset-top)/2 + 20px)}#hb .cnt{top:calc(50% - env(safe-area-inset-bottom)/2 - 20px)}
+.mine{outline:6px solid #fff;outline-offset:-6px}
+.or{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:#fff;color:#111;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none;transition:top .35s}
+.top{position:absolute;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;align-items:center;gap:8px;color:#fff;font-weight:700;font-size:14px;pointer-events:none}
+.top button{pointer-events:auto;background:rgba(0,0,0,.25);color:#fff;border:0;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700}
+.top .tag{background:rgba(0,0,0,.25);border-radius:12px;padding:8px 12px}
+.bot{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}
+.bot button{pointer-events:auto;background:rgba(0,0,0,.28);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-size:15px;font-weight:700}
+.bot button[hidden]{display:none}
+.list{flex:1;margin:10px 0}
+.item{padding:10px 12px;border-radius:12px;margin-bottom:8px;background:rgba(127,127,127,.12);font-size:15px;display:flex;align-items:center;gap:8px}
+.item div{flex:1}.item b{color:var(--primary)}.item s{color:var(--muted);text-decoration:none;font-size:13px;display:block}
+.item .x{background:none;border:0;color:var(--muted);font-size:20px}
+.stats{display:flex;gap:10px;margin-top:10px}.stats div{flex:1;border-radius:14px;padding:12px;color:#fff;text-align:center;font-weight:800;font-size:22px}
+.stats small{display:block;font-size:12px;font-weight:600;opacity:.85}
+.form{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+#plist .chip.off{opacity:.45}
+</style>
+</head>
+<body>
+<section id="home" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Qué prefieres?</h1>
+  <div class="chips modes" id="modes">
+    <button class="chip" data-m="solo">🙋 Solo o en pareja</button>
+    <button class="chip" data-m="grupo">👥 Grupo (un móvil)</button>
+  </div>
+  <div class="bar"><span class="sub" id="count"></span><button class="link" id="all">Todos</button><button class="link" id="none">Ninguno</button></div>
+  <div class="grid" id="decks"></div>
+  <div class="dock">
+    <button class="btn" id="start">Jugar</button>
+    <div class="row2"><button class="btn sec" id="host">📡 Sala multi-móvil</button><button class="btn sec" id="mineBtn">✏️ Vuestras</button></div>
+  </div>
+</section>
+
+<section id="mine" class="screen">
+  <a class="home" href="#" id="mineBack">‹ Volver</a>
+  <h1>Vuestras preguntas</h1>
+  <p class="sub">Se guardan en este móvil y salen en el tema «Vuestras».</p>
+  <div class="form">
+    <input class="field" id="qa" placeholder="Opción A (p. ej. Ser pirata)" maxlength="80">
+    <input class="field" id="qb" placeholder="Opción B (p. ej. Ser astronauta)" maxlength="80">
+    <button class="btn" id="qadd">Añadir</button>
+  </div>
+  <div class="list" id="mlist"></div>
+</section>
+
+<section id="name" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Para que el grupo sepa qué has elegido.</p>
+  <input class="field" id="myName" placeholder="Tu nombre" maxlength="20">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section id="lobby" class="screen">
+  <a class="home" href="#" id="leave">‹ Salir de la sala</a>
+  <h1>Sala</h1>
+  <p class="sub">Comparte el código: entrad desde Cartos → «Unirme a una sala».</p>
+  <div class="code" id="code"></div>
+  <h2>Jugadores</h2>
+  <div class="chips" id="plist"></div>
+  <p class="sub" id="lobbyMsg"></p>
+  <div class="dock"><button class="btn" id="rstart">Empezar</button></div>
+</section>
+
+<section id="game" class="screen">
+  <button class="half" id="ha"><span></span></button>
+  <button class="half" id="hb"><span></span></button>
+  <div class="or" id="or">O</div>
+  <div class="top"><button id="quit">✕</button><span class="tag" id="theme"></span><span style="margin-left:auto" class="tag" id="prog"></span></div>
+  <div class="bot"><button id="undo">↩︎ Deshacer</button><button id="skip">Saltar ⏭</button><button id="reveal">Ver % 📊</button><button id="next">Siguiente ➜</button></div>
+</section>
+
+<section id="end" class="screen">
+  <h1 id="endTitle">Vuestras elecciones</h1>
+  <div class="stats"><div style="background:var(--a)" id="sa"></div><div style="background:var(--b)" id="sb"></div></div>
+  <div class="list" id="list"></div>
+  <div class="dock"><button class="btn" id="again">Volver al menú</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const $ = C.$, esc = C.esc;
+let DECKS = [], queue = [], cur = null, picks = [], idx = 0;
+let mode = C.get('qp.mode', 'solo'), sel = C.get('qp.sel', null), custom = C.get('qp.custom', []);
+let chosen = false, counts = [0, 0], hist = [], revealed = false;
+let room = null, S = {}, F = null;
+const CUSTOM = { name: 'Vuestras', emoji: '✏️', color: '#455A64' };
+const allDecks = () => { const D = DECKS.filter(d => !d.adult || C.setting('adult')); return custom.length ? [...D, { ...CUSTOM, q: custom }] : D; };
+const save = () => C.saveGame({ queue, idx, picks, mode });
+const saveSel = () => C.set('qp.sel', sel);
+const pct = (n, t) => t ? Math.round(n * 100 / t) : 0;
+
+function renderHome() {
+  const D = allDecks();
+  $('#decks').innerHTML = D.map((d, i) => `<button class="deck ${sel.includes(d.name) ? '' : 'off'}" style="background:${d.color}" data-i="${i}">
+    <span class="tick">${sel.includes(d.name) ? '✓' : ''}</span><span class="e">${d.emoji}</span><span><b>${esc(d.name)}</b><small>${d.q.length} preguntas${d.adult ? ' · adultos' : ''}</small></span></button>`).join('');
+  const on = D.filter(d => sel.includes(d.name));
+  $('#count').textContent = `${on.length} temas · ${on.reduce((t, d) => t + d.q.length, 0)} preguntas`;
+  $('#start').disabled = !on.length;
+  C.$$('#modes .chip').forEach(c => c.classList.toggle('sel', c.dataset.m === mode));
+}
+$('#decks').onclick = e => {
+  const b = e.target.closest('.deck'); if (!b) return;
+  const n = allDecks()[+b.dataset.i].name;
+  sel = sel.includes(n) ? sel.filter(x => x !== n) : [...sel, n]; saveSel(); renderHome();
+};
+$('#modes').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; mode = c.dataset.m; C.set('qp.mode', mode); renderHome(); };
+$('#all').onclick = () => { sel = allDecks().map(d => d.name); saveSel(); renderHome(); };
+$('#none').onclick = () => { sel = []; saveSel(); renderHome(); };
+
+// Baraja sin repetir: una misma pareja (en cualquier orden) solo entra una vez
+function buildQueue() {
+  const seen = new Set(), out = [];
+  for (const d of allDecks()) if (sel.includes(d.name)) for (const q of d.q) {
+    const [a, b] = q.split('|'); if (!b) continue;
+    const k = [a, b].map(s => s.trim().toLowerCase()).sort().join('|');
+    if (seen.has(k)) continue; seen.add(k);
+    out.push({ a, b, theme: d.emoji + ' ' + d.name });
+  }
+  return C.shuffle(out);
+}
+
+$('#start').onclick = () => { queue = buildQueue(); picks = []; idx = 0; show('game'); nextQ(); };
+
+function setHalves(a, b) {
+  for (const [h, t] of [['#ha', a], ['#hb', b]]) { const s = document.createElement('span'); s.innerHTML = t; $(h).replaceChildren(s); $(h).classList.remove('win', 'lose', 'mine'); }
+}
+function show(id) { C.show(id); }
+function btns(v) { for (const id of ['undo', 'skip', 'reveal', 'next']) $('#' + id).hidden = !v.includes(id); }
+
+function nextQ() {
+  if (idx >= queue.length) return finish();
+  cur = queue[idx++]; chosen = revealed = false; counts = [0, 0]; hist = [];
+  setHalves(esc(cur.a), esc(cur.b));
+  $('#theme').textContent = cur.theme;
+  $('#prog').textContent = `${idx}/${queue.length}`;
+  btns(['skip']); if (mode === 'grupo') drawCounts();
+  save();
+}
+function mark(w) { $(w ? '#hb' : '#ha').classList.add('win'); $(w ? '#ha' : '#hb').classList.add('lose'); }
+function resultHalves(na, nb, la = '', lb = '') {
+  const t = na + nb;
+  setHalves(`<big>${pct(na, t)}%</big>${esc(cur.a)}<small>${la}</small>`, `<big>${pct(nb, t)}%</big>${esc(cur.b)}<small>${lb}</small>`);
+  if (na !== nb) mark(nb > na ? 1 : 0);
+}
+function drawCounts() {
+  for (const [h, n] of [['#ha', counts[0]], ['#hb', counts[1]]]) {
+    let c = $(h + ' .cnt'); if (!c) { c = document.createElement('b'); c.className = 'cnt'; $(h).append(c); }
+    c.textContent = '+' + n; c.hidden = false;
+  }
+  btns(counts[0] + counts[1] ? ['undo', 'reveal'] : ['skip']);
+}
+function tap(w) {
+  if (room) return roomVote(w);
+  if (mode === 'grupo') {
+    if (revealed) return nextQ();
+    counts[w]++; hist.push(w); C.vibrate(20); C.beep(w ? 520 : 700, .06); return drawCounts();
+  }
+  if (chosen) return nextQ();
+  C.vibrate(30); chosen = true; mark(w); btns(['next']);
+  picks.push({ ...cur, w }); save();
+}
+$('#ha').onclick = () => tap(0);
+$('#hb').onclick = () => tap(1);
+$('#undo').onclick = () => { if (hist.length) counts[hist.pop()]--; drawCounts(); };
+$('#reveal').onclick = () => {
+  if (room) return hostReveal();
+  revealed = true; resultHalves(counts[0], counts[1], `${counts[0]} voto${counts[0] === 1 ? "" : "s"}`, `${counts[1]} voto${counts[1] === 1 ? "" : "s"}`);
+  picks.push({ ...cur, na: counts[0], nb: counts[1] }); save(); btns(['next']); C.beep(880, .12);
+};
+$('#next').onclick = () => room ? hostNext() : nextQ();
+$('#skip').onclick = () => room ? hostNext() : nextQ();
+$('#quit').onclick = () => { if (room) return leaveRoom(); C.clearGame(); picks.length || F ? finish() : show('home'); };
+
+function finish() {
+  if (F) { C.clearGame(); return C.fiesta.roundDone({}); }
+  const grp = picks.some(p => 'na' in p);
+  let a, b;
+  if (grp) { a = picks.filter(p => p.na > p.nb).length; b = picks.filter(p => p.nb > p.na).length; }
+  else { a = picks.filter(p => !p.w).length; b = picks.length - a; }
+  if (!room) { C.clearGame(); C.stat('queprefieres', 'rondas', picks.length); if (picks.length) C.stat('queprefieres', 'partidas'); }
+  $('#endTitle').textContent = grp ? 'Lo que eligió el grupo' : 'Tus elecciones';
+  $('#sa').innerHTML = `${a}<small>gana arriba</small>`; $('#sb').innerHTML = `${b}<small>gana abajo</small>`;
+  $('#list').innerHTML = picks.length ? picks.map(p => {
+    if (!grp) return `<div class="item"><div><b>${esc(p.w ? p.b : p.a)}</b><s>antes que ${esc(p.w ? p.a : p.b)}</s></div></div>`;
+    const t = p.na + p.nb, w = p.nb > p.na;
+    return `<div class="item"><div><b>${pct(w ? p.nb : p.na, t)}% ${esc(w ? p.b : p.a)}</b><s>${pct(w ? p.na : p.nb, t)}% ${esc(w ? p.a : p.b)}</s></div></div>`;
+  }).join('') : '<p class="sub">No habéis elegido nada.</p>';
+  show('end');
+}
+$('#again').onclick = () => { if (room) leaveRoom(); renderHome(); show('home'); };
+
+// ---- Preguntas propias ----
+function renderMine() {
+  $('#mlist').innerHTML = custom.length ? custom.map((q, i) => { const [a, b] = q.split('|');
+    return `<div class="item"><div><b>${esc(a)}</b><s>o ${esc(b)}</s></div><button class="x" data-i="${i}">✕</button></div>`; }).join('')
+    : '<p class="sub">Aún no hay ninguna.</p>';
+}
+$('#mineBtn').onclick = () => { renderMine(); show('mine'); };
+$('#mineBack').onclick = e => { e.preventDefault(); renderHome(); show('home'); };
+$('#qadd').onclick = () => {
+  const a = $('#qa').value.replace(/\|/g, '/').trim(), b = $('#qb').value.replace(/\|/g, '/').trim();
+  if (!a || !b) return C.toast('Escribe las dos opciones');
+  custom = [...custom, `${a}|${b}`]; C.set('qp.custom', custom);
+  if (!sel.includes(CUSTOM.name)) { sel = [...sel, CUSTOM.name]; saveSel(); }
+  $('#qa').value = $('#qb').value = ''; $('#qa').focus(); renderMine(); C.toast('Añadida ✓');
+};
+$('#qa').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#qb').focus(); } };
+$('#qb').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#qadd').click(); } };
+$('#mlist').onclick = e => { const x = e.target.closest('.x'); if (!x) return; custom = custom.filter((_, i) => i !== +x.dataset.i); C.set('qp.custom', custom); renderMine(); };
+
+// ---- Sala multi-móvil: el host publica la pregunta, cada uno vota en su móvil ----
+const isHost = () => room && room.isHost;
+const online = () => (room ? room.players : []).filter(p => p.online);
+function publish(s) { S = s; room.setState({ game: 'queprefieres', ...s }); draw(); }
+$('#host').onclick = () => { if (!sel.length) return C.toast('Elige algún tema'); enterRoom(Room.newCode()); };
+$('#nameOk').onclick = () => { const n = $('#myName').value.trim(); if (!n) return; C.setMyName(n); enterRoom(pending); };
+let pending = null;
+function enterRoom(code) {
+  pending = code;
+  if (!C.myName()) { $('#myName').value = ''; show('name'); return $('#myName').focus(); }
+  history.replaceState(null, '', `?sala=${code}`);
+  $('#code').textContent = code;
+  room = Room.join(code, C.myName(), {
+    onPlayers() { if (isHost() && !S.phase) publish({ phase: 'lobby', n: 0, total: 0, votes: {}, names: {} }); draw(); },
+    onState(s) { S = s || {}; draw(); },
+    onMsg(m, from) {
+      if (!isHost() || S.phase !== 'q' || m.n !== S.n || (m.vote !== 0 && m.vote !== 1)) return;
+      const p = room.players.find(p => p.id === from);
+      publish({ ...S, votes: { ...S.votes, [from]: m.vote }, names: { ...S.names, [from]: p ? p.name : '?' } });
+      autoReveal();
+    },
+  });
+  show('lobby'); draw();
+}
+function leaveRoom() { room && room.leave(); room = null; S = {}; history.replaceState(null, '', location.pathname); renderHome(); show('home'); }
+$('#leave').onclick = e => { e.preventDefault(); leaveRoom(); };
+$('#rstart').onclick = () => { queue = buildQueue(); idx = 0; hostNext(); };
+function hostNext() {
+  if (!isHost()) return;
+  if (idx >= queue.length) return publish({ ...S, phase: 'end', hist: (S.hist || []) });
+  cur = queue[idx++];
+  publish({ phase: 'q', n: idx, total: queue.length, a: cur.a, b: cur.b, theme: cur.theme, votes: {}, names: {}, hist: S.hist || [] });
+}
+function tally() { const v = Object.values(S.votes || {}); return { na: v.filter(x => x === 0).length, nb: v.filter(x => x === 1).length }; }
+function hostReveal() {
+  if (!isHost() || S.phase !== 'q') return;
+  const t = tally();
+  publish({ ...S, phase: 'reveal', hist: [...(S.hist || []), { a: S.a, b: S.b, ...t }].slice(-60) });
+  C.beep(880, .12);
+}
+function autoReveal() { if (online().every(p => p.id in S.votes)) setTimeout(hostReveal, 600); }
+function roomVote(w) {
+  if (S.phase === 'reveal') return isHost() && hostNext();
+  if (S.phase !== 'q') return;
+  C.vibrate(30);
+  if (isHost()) { publish({ ...S, votes: { ...S.votes, [room.me]: w }, names: { ...S.names, [room.me]: C.myName() } }); autoReveal(); }
+  else { room.send({ vote: w, n: S.n }); S = { ...S, votes: { ...S.votes, [room.me]: w } }; draw(); }
+}
+let drawnKey = '';
+function draw() {
+  if (!room) return;
+  const host = isHost();
+  if (!S.phase || S.phase === 'lobby') {
+    if (!$('#lobby').classList.contains('on') && !$('#name').classList.contains('on')) show('lobby');
+    $('#plist').innerHTML = room.players.map(p => `<span class="chip ${p.online ? '' : 'off'}">${p.id === room.host ? '👑 ' : ''}${esc(p.name)}</span>`).join('');
+    $('#rstart').hidden = !host;
+    $('#lobbyMsg').textContent = host ? 'Cuando estéis todos, dale a Empezar.' : 'Esperando a que el anfitrión empiece…';
+    return;
+  }
+  if (S.phase === 'end') {
+    picks = (S.hist || []).map(h => ({ a: h.a, b: h.b, na: h.na, nb: h.nb }));
+    return finish();
+  }
+  show('game'); cur = { a: S.a, b: S.b };
+  $('#theme').textContent = S.theme; $('#prog').textContent = `${S.n}/${S.total}`;
+  const mine = S.votes && S.votes[room.me], nv = Object.keys(S.votes || {}).length;
+  if (S.phase === 'q') {
+    const k = 'q' + S.n + (mine ?? '');
+    if (drawnKey !== k) { drawnKey = k; setHalves(esc(S.a), esc(S.b)); if (mine != null) $(mine ? '#hb' : '#ha').classList.add('mine'); }
+    $('#prog').textContent = `${S.n}/${S.total} · 🗳️ ${nv}/${online().length}`;
+    btns(host ? (nv ? ['skip', 'reveal'] : ['skip']) : []);
+  } else {
+    const names = w => Object.entries(S.votes || {}).filter(([, v]) => v === w).map(([id]) => esc((S.names || {})[id] || '?')).join(', ');
+    const t = tally(), k = 'r' + S.n;
+    if (drawnKey !== k) { drawnKey = k; resultHalves(t.na, t.nb, names(0), names(1)); if (mine != null) $(mine ? '#hb' : '#ha').classList.add('mine'); }
+    btns(host ? ['next'] : []);
+  }
+}
+
+Promise.all([C.json('questions.json'), C.ready]).then(([d]) => {
+  DECKS = d;
+  if (!sel) { sel = DECKS.filter(x => !x.adult).map(x => x.name); saveSel(); }
+  renderHome();
+  const sala = new URLSearchParams(location.search).get('sala');
+  F = !sala && C.fiesta?.active() && C.fiesta.config('queprefieres');
+  if (F) { mode = 'grupo'; sel = allDecks().filter(d => !d.adult).map(d => d.name); queue = buildQueue().slice(0, F.preguntas); picks = []; idx = 0; show('game'); nextQ(); }
+  else if (sala) enterRoom(sala.toUpperCase());
+  else C.resumePrompt({
+    onResume: g => { ({ queue, idx, picks, mode } = g); idx = Math.max(0, idx - 1); show('game'); nextQ(); },
+    onNew: () => {},
+  });
+});
+</script>
+</body>
+</html>

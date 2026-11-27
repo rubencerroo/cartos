@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#00897B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Mímica</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00897B}
+@media (prefers-color-scheme:dark){:root{--primary:#4DB6AC}}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.plist{display:flex;flex-direction:column;gap:6px}
+.prow{display:flex;align-items:center;gap:8px}
+.prow span{flex:1;font-size:17px}
+.prow button{border:0;background:none;color:var(--muted);font-size:20px;padding:4px 8px}
+.add{display:flex;gap:8px}.add .btn{width:auto;height:50px}
+.teams{display:flex;flex-direction:column;gap:8px}
+.team b{display:block;margin-bottom:4px}
+.team span{color:var(--muted);font-size:15px}
+.center{align-items:center;justify-content:center;text-align:center}
+.who{font-size:min(9vw,40px);font-weight:900;line-height:1.1;margin:8px 0}
+.tteam{font-size:20px;font-weight:800;color:var(--primary)}
+.mode{margin:18px 0;padding:12px 16px;border-radius:16px;background:color-mix(in srgb,var(--primary) 15%,var(--card));font-weight:800;font-size:18px}
+.top{display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.timer{font-size:44px;font-weight:900;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--bad)}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0}
+.bar i{display:block;height:100%;background:var(--primary);transition:width 1s linear}
+.wordbox{margin:auto 0;text-align:center}
+.wcat{color:var(--muted);font-size:16px;font-weight:700}
+.word{font-size:min(12vw,56px);font-weight:900;line-height:1.1;margin:10px 0;word-break:break-word}
+.pts{display:inline-block;padding:4px 12px;border-radius:10px;background:var(--line);font-weight:800}
+.row2{display:flex;gap:10px}
+.btn.ok{background:var(--ok)}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow span{flex:1}.srow.sel{border-color:var(--primary)}
+.log{display:flex;flex-direction:column;gap:4px;width:100%;text-align:left;margin:10px 0}
+.log div{display:flex;justify-content:space-between;padding:6px 10px;border-radius:10px;background:var(--card)}
+.log .no{opacity:.5;text-decoration:line-through}
+.big{font-size:100px;line-height:1;margin-top:10px}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🎭 Mímica</h1>
+  <p class="sub">Representa sin hablar. Tu equipo adivina todo lo que pueda antes de que acabe el tiempo.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Equipos</div>
+  <div class="chips" id="nteams"></div>
+  <div class="teams" id="teams" style="margin-top:8px"></div>
+  <button class="chip" id="mix" style="margin-top:8px;align-self:flex-start">🔀 Mezclar equipos</button>
+  <div class="lbl">Tiempo por turno</div>
+  <div class="chips" id="times"></div>
+  <div class="lbl">Pases por turno</div>
+  <div class="chips" id="passes"></div>
+  <div class="lbl">Fin de partida</div>
+  <div class="chips" id="goals"></div>
+  <div class="lbl">Dificultad</div>
+  <div class="chips" id="difs"></div>
+  <div class="lbl">Categorías</div>
+  <div class="chips" id="cats"></div>
+  <div class="lbl">Variedad</div>
+  <div class="chips"><button class="chip" id="vary">🎲 Tipo de mímica por ronda</button></div>
+  <div class="lbl">Sala (cada uno con su móvil)</div>
+  <p class="sub" style="margin-top:0">Quien actúa ve la palabra en su móvil; los demás ven el tiempo y el marcador.</p>
+  <div class="add"><input class="field" id="codeIn" placeholder="Código" maxlength="4" autocapitalize="characters"><button class="btn sec" id="joinBtn">Unirme</button></div>
+  <div class="dock"><button class="btn" id="start">Empezar</button><button class="btn sec" id="hostBtn">📱 Crear sala</button></div>
+</section>
+
+<section id="sname" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🎭 Mímica</h1>
+  <div class="lbl">¿Cómo te llamas?</div>
+  <input class="field" id="nameIn" placeholder="Tu nombre" maxlength="16">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section id="lobby" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="sub">Código de la sala</p>
+  <div class="code" id="code"></div>
+  <p class="sub" style="text-align:center">Los demás entran desde Cartos → Unirme a una sala</p>
+  <div class="chips" id="rTeamsN"></div>
+  <div class="teams" id="rPlayers" style="margin-top:8px"></div>
+  <p class="sub" id="rWait"></p>
+  <div class="dock"><button class="btn sec" id="rMix">🔀 Mezclar equipos</button><button class="btn" id="rStart">Empezar</button></div>
+</section>
+
+<section id="rgame" class="screen">
+  <div class="top"><span id="rTeam"></span><span class="timer" id="rTimer"></span><span id="rPts"></span></div>
+  <div class="bar"><i id="rBar"></i></div>
+  <div id="rMain" class="wordbox"></div>
+  <div class="dock" id="rDock"></div>
+</section>
+
+<section id="pass" class="screen center">
+  <p class="sub" id="rnd"></p>
+  <div>Pasa el móvil a</div>
+  <div class="who" id="who"></div>
+  <div class="tteam" id="tteam"></div>
+  <div class="mode" id="mode"></div>
+  <p class="sub">Que nadie más mire la pantalla 🤫</p>
+  <div class="dock" style="width:100%"><button class="btn" id="go">¡Empezar turno!</button><button class="btn sec" id="seeScore">Marcador</button></div>
+</section>
+
+<section id="play" class="screen">
+  <div class="top"><span id="ptm"></span><span class="timer" id="timer"></span><span id="ppts"></span></div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="sub" id="pmode" style="text-align:center"></div>
+  <div class="wordbox">
+    <div class="wcat" id="wcat"></div>
+    <div class="word" id="word"></div>
+    <span class="pts" id="wpts"></span>
+  </div>
+  <div class="dock row2" style="flex-direction:row"><button class="btn sec" id="skip">Pasar</button><button class="btn ok" id="hit">¡Acierto!</button></div>
+</section>
+
+<section id="turn" class="screen center">
+  <div class="big">⏰</div>
+  <h1>¡Tiempo!</h1>
+  <p class="sub" id="tsum"></p>
+  <div class="log" id="tlog"></div>
+  <div class="dock" style="width:100%"><button class="btn" id="next">Seguir</button></div>
+</section>
+
+<section id="scores" class="screen">
+  <h1 id="sh">Marcador</h1>
+  <p class="sub" id="ssub"></p>
+  <div class="score" id="slist"></div>
+  <div class="dock"><button class="btn" id="sback">Seguir</button><button class="btn sec" id="quit">Terminar partida</button></div>
+</section>
+
+<section id="end" class="screen center">
+  <div class="big">🏆</div>
+  <h1 id="winner"></h1>
+  <div class="score" id="elist" style="margin-top:16px"></div>
+  <div class="dock" style="width:100%"><button class="btn" id="again">Otra partida</button><button class="btn sec" id="toSetup">Cambiar ajustes</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const TIMES = [30, 45, 60, 90, 120];
+const PASSES = [0, 1, 2, 3, Infinity];
+const GOALS = [['r', 3, '3 rondas'], ['r', 5, '5 rondas'], ['r', 8, '8 rondas'], ['p', 15, '15 puntos'], ['p', 25, '25 puntos'], ['p', 40, '40 puntos']];
+const DIFS = ['Fácil (1)', 'Media (2)', 'Difícil (3)'];
+const MODES = ['🙂 Mímica normal', '✋ Solo con una mano', '🪑 Sentado en una silla', '🐢 A cámara lenta', '🦶 Sin mover los pies', '🧎 De rodillas', '😶 Solo con la cara y las manos', '🤖 Como un robot'];
+const TNAMES = ['Equipo Rojo', 'Equipo Azul', 'Equipo Verde', 'Equipo Amarillo'];
+
+let DATA = null;
+const cfg = Object.assign({ nteams: 2, time: 60, pass: 2, goal: 0, difs: [1, 2, 3], cats: null, vary: true }, C.get('mimica.cfg', {}));
+let players = C.players(), assign = [], picker = null, F = null;
+let G = null, timerId = null;
+
+function saveCfg() { if (F) return; C.set('mimica.cfg', { ...cfg, pass: cfg.pass === Infinity ? -1 : cfg.pass }); }
+if (cfg.pass === -1) cfg.pass = Infinity;
+
+function chips(el, items, isSel, onTap) {
+  el.innerHTML = '';
+  items.forEach((it, i) => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (isSel(it, i) ? ' sel' : '');
+    b.textContent = it.label;
+    b.onclick = () => { onTap(it, i); renderSetup(); };
+    el.append(b);
+  });
+}
+
+function autoAssign(shuffle) {
+  const list = shuffle ? C.shuffle(players.slice()) : players.slice();
+  assign = Array.from({ length: cfg.nteams }, () => []);
+  list.forEach((p, i) => assign[i % cfg.nteams].push(p));
+}
+
+function renderSetup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 2, onChange: n => { players = n.slice(); autoAssign(); renderSetup(); } });
+  chips(C.$('#nteams'), [2, 3, 4].map(n => ({ n, label: n + ' equipos' })), it => it.n === cfg.nteams, it => { cfg.nteams = it.n; autoAssign(); });
+  C.$('#teams').innerHTML = assign.map((t, i) => `<div class="card team"><b>${TNAMES[i]}</b><span>${t.length ? t.map(p => C.avatar(p, 22) + ' ' + C.esc(p)).join(', ') : 'Sin jugadores'}</span></div>`).join('');
+  chips(C.$('#times'), TIMES.map(t => ({ t, label: t + ' s' })), it => it.t === cfg.time, it => cfg.time = it.t);
+  chips(C.$('#passes'), PASSES.map(p => ({ p, label: p === Infinity ? 'Sin límite' : String(p) })), it => it.p === cfg.pass, it => cfg.pass = it.p);
+  chips(C.$('#goals'), GOALS.map((g, i) => ({ i, label: g[2] })), it => it.i === cfg.goal, it => cfg.goal = it.i);
+  chips(C.$('#difs'), DIFS.map((label, i) => ({ d: i + 1, label })), it => cfg.difs.includes(it.d), it => {
+    cfg.difs = cfg.difs.includes(it.d) ? cfg.difs.filter(d => d !== it.d) : [...cfg.difs, it.d];
+  });
+  if (DATA) chips(C.$('#cats'), DATA.cats.map(c => ({ id: c.id, label: c.e + ' ' + c.n })), it => cfg.cats.includes(it.id), it => {
+    cfg.cats = cfg.cats.includes(it.id) ? cfg.cats.filter(c => c !== it.id) : [...cfg.cats, it.id];
+  });
+  C.$('#vary').classList.toggle('sel', cfg.vary);
+  const ok = DATA && cfg.difs.length && cfg.cats.length && players.length >= cfg.nteams;
+  C.$('#start').disabled = !ok;
+  C.$('#start').textContent = players.length < cfg.nteams ? `Añade al menos ${cfg.nteams} jugadores` : 'Empezar';
+  saveCfg();
+}
+
+C.$('#mix').onclick = () => { autoAssign(true); renderSetup(); };
+C.$('#vary').onclick = () => { cfg.vary = !cfg.vary; renderSetup(); };
+
+function buildPool() {
+  const pool = [];
+  DATA.cats.filter(c => cfg.cats.includes(c.id)).forEach(c => cfg.difs.forEach(d => {
+    (c.w[d] || '').split('|').filter(Boolean).forEach(w => pool.push({ w, d, cat: c.e + ' ' + c.n }));
+  }));
+  return C.shuffle(pool);
+}
+
+function newGame() {
+  G = {
+    teams: assign.map((m, i) => ({ name: TNAMES[i], members: m.slice(), score: 0, next: 0 })),
+    pool: buildPool(), turnTeam: 0, round: 1, mode: MODES[0], over: false
+  };
+  G.mode = pickMode();
+  showPass();
+}
+
+function pickMode() { return cfg.vary ? C.pick(MODES) : MODES[0]; }
+
+function nextWord() {
+  if (!G.pool.length) { G.pool = buildPool(); C.toast('Se acabaron las palabras: barajando de nuevo'); }
+  return G.pool.pop();
+}
+
+function goalText() {
+  const g = GOALS[cfg.goal];
+  return g[0] === 'r' ? `Ronda ${G.round} de ${g[1]}` : `Ronda ${G.round} · gana quien llegue a ${g[1]}`;
+}
+
+function showPass() {
+  const t = G.teams[G.turnTeam];
+  C.$('#rnd').textContent = goalText();
+  const w = t.members[t.next % t.members.length];
+  C.$('#who').innerHTML = C.avatar(w, 40) + ' ' + C.esc(w);
+  C.$('#tteam').textContent = t.name;
+  C.$('#mode').textContent = G.mode;
+  C.$('#mode').style.display = cfg.vary ? '' : 'none';
+  C.show('pass');
+}
+
+function startTurn() {
+  const t = G.teams[G.turnTeam];
+  G.turn = { left: cfg.time, passes: cfg.pass, log: [], pts: 0, cur: nextWord() };
+  C.$('#ptm').textContent = t.name;
+  C.$('#pmode').textContent = cfg.vary ? G.mode : '';
+  renderWord(); tick(true);
+  C.show('play');
+  C.beep(880, .15); C.vibrate(80);
+  timerId = setInterval(tick, 1000);
+}
+
+function renderWord() {
+  const T = G.turn;
+  C.$('#wcat').textContent = T.cur.cat;
+  C.$('#word').textContent = T.cur.w;
+  C.$('#word').classList.remove('pop'); void C.$('#word').offsetWidth; C.$('#word').classList.add('pop');
+  C.$('#wpts').textContent = T.cur.d + (T.cur.d === 1 ? ' punto' : ' puntos');
+  C.$('#ppts').textContent = '+' + T.pts;
+  C.$('#skip').textContent = T.passes === Infinity ? 'Pasar' : `Pasar (${T.passes})`;
+  C.$('#skip').disabled = T.passes <= 0;
+}
+
+function tick(init) {
+  const T = G.turn;
+  if (!init) T.left--;
+  C.$('#timer').textContent = T.left;
+  C.$('#timer').classList.toggle('low', T.left <= 10);
+  C.$('#barfill').style.width = (T.left / cfg.time * 100) + '%';
+  if (init) return;
+  if (T.left > 0 && T.left <= 5) { C.beep(660, .08); C.vibrate(40); }
+  else if (T.left === 10) { C.beep(520, .12); C.vibrate(60); }
+  if (T.left <= 0) endTurn();
+}
+
+function answer(ok) {
+  const T = G.turn;
+  if (!ok) { if (T.passes <= 0) return; T.passes--; }
+  else { T.pts += T.cur.d; C.beep(990, .1); C.vibrate(30); }
+  T.log.push({ ...T.cur, ok });
+  T.cur = nextWord();
+  renderWord();
+}
+C.$('#hit').onclick = () => answer(true);
+C.$('#skip').onclick = () => answer(false);
+
+function endTurn() {
+  clearInterval(timerId); timerId = null;
+  C.beep(300, .6, 'square'); C.vibrate(600);
+  const T = G.turn, t = G.teams[G.turnTeam];
+  T.log.push({ ...T.cur, ok: false, last: true });
+  t.score += T.pts; t.next++;
+  const hits = T.log.filter(l => l.ok).length;
+  C.stat('mimica', 'aciertos', hits); C.stat('mimica', 'pases', T.log.filter(l => !l.ok && !l.last).length); C.statMax('mimica', 'aciertos', hits);
+  C.$('#tsum').textContent = `${t.name}: ${hits} ${hits === 1 ? 'acierto' : 'aciertos'} · +${T.pts} puntos`;
+  C.$('#tlog').innerHTML = T.log.map(l => `<div class="${l.ok ? '' : 'no'}"><span>${C.esc(l.w)}</span><span>${l.ok ? '+' + l.d : l.last ? '⏰' : '—'}</span></div>`).join('');
+  C.show('turn');
+}
+
+function advance() {
+  G.turnTeam++;
+  C.saveGame({ G });
+  if (G.turnTeam >= G.teams.length && F) { C.clearGame(); const pts = {}; G.teams.forEach(t => t.members.forEach(p => pts[p] = t.score)); return C.fiesta.roundDone(pts); }
+  if (G.turnTeam >= G.teams.length) {
+    G.turnTeam = 0;
+    const g = GOALS[cfg.goal];
+    const done = g[0] === 'r' ? G.round >= g[1] : G.teams.some(t => t.score >= g[1]);
+    if (done) return finish();
+    G.round++; C.stat('mimica', 'rondas');
+    G.mode = pickMode();
+    C.saveGame({ G });
+    return showScores(`Fin de la ronda ${G.round - 1}`);
+  }
+  showPass();
+}
+
+function rankHtml() {
+  const s = G.teams.slice().sort((a, b) => b.score - a.score);
+  return s.map((t, i) => `<div class="srow${i === 0 && t.score > 0 ? ' sel' : ''}"><span>${['🥇', '🥈', '🥉', '4º'][i]} ${C.esc(t.name)}</span><b>${t.score}</b></div>`).join('');
+}
+
+function showScores(title) {
+  C.$('#sh').textContent = title || 'Marcador';
+  C.$('#ssub').textContent = goalText();
+  C.$('#slist').innerHTML = rankHtml();
+  C.show('scores');
+}
+
+function finish() {
+  const max = Math.max(...G.teams.map(t => t.score));
+  const win = G.teams.filter(t => t.score === max);
+  C.$('#winner').textContent = win.length > 1 ? '¡Empate!' : `¡Gana ${win[0].name}!`;
+  C.clearGame(); C.stat('mimica', 'partidas');
+  const pts = {};
+  win.forEach(t => t.members.forEach(p => { C.statPlayer('mimica', p, 'gana'); pts[p] = 3; }));
+  C.$('#elist').innerHTML = rankHtml();
+  C.shareButton?.('#end .dock', () => ({ game: 'mimica', rows: G.teams.slice().sort((a, b) => b.score - a.score).map(t => ({ name: t.name, value: t.score, label: 'pts' })) }));
+  C.show('end');
+  C.beep(660, .15); setTimeout(() => C.beep(880, .15), 160); setTimeout(() => C.beep(1100, .3), 320);
+}
+
+C.$('#start').onclick = newGame;
+C.$('#go').onclick = startTurn;
+C.$('#seeScore').onclick = () => showScores();
+C.$('#next').onclick = advance;
+C.$('#sback').onclick = showPass;
+C.$('#quit').onclick = finish;
+C.$('#again').onclick = newGame;
+C.$('#toSetup').onclick = () => { C.clearGame(); renderSetup(); C.show('setup'); };
+
+// ---- Modo sala: el anfitrión guarda el estado S; actor o anfitrión marcan aciertos ----
+let room = null, S = null, skew = 0, lastLeft = null, pendingJoin = null;
+const isHost = () => room && room.isHost;
+const online = () => room ? room.players.filter(p => p.online !== false).map(p => p.id) : [];
+const nameOf = id => (room && room.players.find(p => p.id === id) || {}).name || '?';
+const pub = () => { S.now = Date.now(); room.setState(S); render(); };
+const leftOf = () => S && S.phase === 'play' ? Math.max(0, Math.ceil((S.endsAt - (Date.now() - skew)) / 1000)) : 0;
+
+function askName(then) {
+  pendingJoin = then;
+  C.$('#nameIn').value = C.myName() || '';
+  C.show('sname');
+}
+function nameOk() {
+  const v = C.$('#nameIn').value.trim();
+  if (!v) { C.toast('Escribe tu nombre'); return; }
+  C.setMyName(v);
+  const f = pendingJoin; pendingJoin = null; f && f();
+}
+C.$('#nameOk').onclick = nameOk;
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') nameOk(); };
+
+function joinRoom(code) {
+  history.replaceState(null, '', '?sala=' + code);
+  room = Room.join(code, C.myName(), {
+    onPlayers() {
+      if (isHost() && !S && !room.state) {
+        S = { game: 'mimica', phase: 'lobby', cfg: { time: cfg.time, pass: cfg.pass === Infinity ? -1 : cfg.pass, goal: cfg.goal, vary: cfg.vary, nteams: cfg.nteams, difs: cfg.difs, cats: cfg.cats }, teams: [], used: [] };
+      }
+      if (isHost() && S) {
+        const before = JSON.stringify(S.teams); seat();
+        if (before !== JSON.stringify(S.teams) || room.state !== S) pub(); else render();
+      } else render();
+    },
+    onState(st) { if (!st) return; S = st; skew = Date.now() - st.now; render(); },
+    onMsg(d, from) { if (isHost() && S) act(d.a, from); },
+  });
+  C.$('#code').textContent = code;
+  C.show('lobby');
+}
+
+function seat(reset) {
+  const n = S.cfg.nteams;
+  if (reset || S.teams.length !== n) S.teams = Array.from({ length: n }, (_, i) => ({ name: TNAMES[i], ids: [], score: 0, next: 0 }));
+  const ids = room.players.map(p => p.id);
+  S.teams.forEach(t => t.ids = t.ids.filter(id => ids.includes(id)));
+  online().forEach(id => {
+    if (S.teams.some(t => t.ids.includes(id))) return;
+    S.teams.reduce((a, b) => b.ids.length < a.ids.length ? b : a).ids.push(id);
+  });
+}
+
+function pickActor() {
+  const t = S.teams[S.tt], on = online();
+  const live = t.ids.filter(id => on.includes(id));
+  const list = live.length ? live : t.ids;
+  S.actor = list.length ? list[t.next % list.length] : null;
+}
+
+function roomWord() {
+  const used = new Set(S.used);
+  let pool = buildPoolFrom(S.cfg).filter(x => !used.has(x.w));
+  if (!pool.length) { S.used = []; pool = buildPoolFrom(S.cfg); }
+  const x = C.pick(pool); S.used.push(x.w); return x;
+}
+function buildPoolFrom(c) {
+  const pool = [];
+  DATA.cats.filter(k => c.cats.includes(k.id)).forEach(k => c.difs.forEach(d => (k.w[d] || '').split('|').filter(Boolean).forEach(w => pool.push({ w, d, cat: k.e + ' ' + k.n }))));
+  return pool;
+}
+
+function act(a, from) {
+  const actorOrHost = from === S.actor || from === room.me;
+  if (a === 'start' && S.phase === 'lobby' && from === room.me) {
+    seat(); if (S.teams.some(t => !t.ids.length)) { C.toast('Cada equipo necesita al menos un jugador'); return; }
+    S.teams.forEach(t => { t.score = 0; t.next = 0; });
+    Object.assign(S, { phase: 'ready', round: 1, tt: 0, mode: S.cfg.vary ? C.pick(MODES) : MODES[0] });
+    pickActor();
+  } else if (a === 'mix' && S.phase === 'lobby') {
+    const ids = C.shuffle(online()); seat(true); S.teams.forEach(t => t.ids = []);
+    ids.forEach((id, i) => S.teams[i % S.teams.length].ids.push(id));
+  } else if (a && a.n && S.phase === 'lobby') {
+    S.cfg.nteams = a.n; seat(true);
+  } else if (a === 'go' && S.phase === 'ready' && actorOrHost) {
+    Object.assign(S, { phase: 'play', endsAt: Date.now() + S.cfg.time * 1000, pts: 0, passes: S.cfg.pass, log: [], cur: roomWord() });
+  } else if ((a === 'hit' || a === 'skip') && S.phase === 'play' && actorOrHost) {
+    if (a === 'skip') { if (S.passes === 0) return; if (S.passes > 0) S.passes--; }
+    else S.pts += S.cur.d;
+    S.log.push({ ...S.cur, ok: a === 'hit' });
+    S.cur = roomWord();
+  } else if (a === 'end' && S.phase === 'play') {
+    S.log.push({ ...S.cur, ok: false, last: true });
+    const t = S.teams[S.tt]; t.score += S.pts; t.next++;
+    S.phase = 'turn';
+  } else if (a === 'next' && (S.phase === 'turn' && actorOrHost || S.phase === 'scores' && from === room.me)) {
+    if (S.phase === 'scores') { S.phase = 'ready'; pickActor(); }
+    else if (++S.tt < S.teams.length) { S.phase = 'ready'; pickActor(); }
+    else {
+      S.tt = 0;
+      const g = GOALS[S.cfg.goal];
+      if (g[0] === 'r' ? S.round >= g[1] : S.teams.some(t => t.score >= g[1])) S.phase = 'end';
+      else { S.round++; S.mode = S.cfg.vary ? C.pick(MODES) : MODES[0]; S.phase = 'scores'; }
+    }
+  } else if (a === 'again' && S.phase === 'end' && from === room.me) {
+    S.phase = 'lobby'; S.used = [];
+  } else return;
+  pub();
+}
+const send = a => isHost() ? act(a, room.me) : room.send({ a });
+
+function roomRank() {
+  return S.teams.slice().sort((a, b) => b.score - a.score).map((t, i) => `<div class="srow${i === 0 && t.score > 0 ? ' sel' : ''}"><span>${['🥇', '🥈', '🥉', '4º'][i]} ${C.esc(t.name)}</span><b>${t.score}</b></div>`).join('');
+}
+function btn(id, label, cls = '') { return `<button class="btn ${cls}" data-a="${id}">${label}</button>`; }
+
+function render() {
+  if (!room || !S) return;
+  const me = room.me, host = isHost();
+  if (S.phase === 'lobby') {
+    C.$('#rTeamsN').innerHTML = host ? [2, 3, 4].map(n => `<button class="chip${n === S.cfg.nteams ? ' sel' : ''}" data-n="${n}">${n} equipos</button>`).join('') : '';
+    C.$$('#rTeamsN .chip').forEach(b => b.onclick = () => send({ n: +b.dataset.n }));
+    C.$('#rPlayers').innerHTML = S.teams.map(t => `<div class="card team"><b>${t.name}</b>${t.ids.map(id => `<span class="pl">${C.esc(nameOf(id))}${id === me ? ' (tú)' : ''}</span>`).join(', ') || '<span>Sin jugadores</span>'}</div>`).join('');
+    C.$('#rStart').style.display = C.$('#rMix').style.display = host ? '' : 'none';
+    C.$('#rWait').textContent = host ? 'Tiempo, pases y categorías son los de la pantalla de ajustes.' : 'Esperando a que el anfitrión empiece…';
+    C.show('lobby'); return;
+  }
+  const t = S.teams[S.tt], actor = me === S.actor, can = actor || host;
+  let main = '', dock = '';
+  C.$('#rTeam').textContent = t.name;
+  C.$('#rPts').textContent = S.phase === 'play' ? '+' + S.pts : '';
+  C.$('#rTimer').textContent = S.phase === 'play' ? leftOf() : '';
+  C.$('#rBar').style.width = S.phase === 'play' ? (leftOf() / S.cfg.time * 100) + '%' : '0';
+  const modeHtml = S.cfg.vary ? `<div class="mode">${S.mode}</div>` : '';
+  if (S.phase === 'ready') {
+    main = `<p class="sub">Ronda ${S.round}</p><div>${actor ? 'Te toca actuar' : 'Actúa'}</div><div class="who">${C.esc(nameOf(S.actor))}</div><div class="tteam">${t.name}</div>${modeHtml}<div class="score">${roomRank()}</div>`;
+    if (can) dock = btn('go', actor ? '¡Empezar turno!' : `Empezar turno de ${C.esc(nameOf(S.actor))}`);
+  } else if (S.phase === 'play') {
+    if (actor) main = `<div class="wcat">${S.cur.cat}</div><div class="word">${C.esc(S.cur.w)}</div><span class="pts">${S.cur.d} ${S.cur.d === 1 ? 'punto' : 'puntos'}</span>`;
+    else main = `<div>Actúa</div><div class="who">${C.esc(nameOf(S.actor))}</div>${modeHtml}<div class="timer" style="font-size:90px">${leftOf()}</div>`;
+    if (can) dock = `<div class="row2">${btn('skip', S.passes < 0 ? 'Pasar' : `Pasar (${S.passes})`, 'sec')}${btn('hit', '¡Acierto!', 'ok')}</div>`;
+  } else if (S.phase === 'turn') {
+    const hits = S.log.filter(l => l.ok).length;
+    main = `<h1>¡Tiempo!</h1><p class="sub">${t.name}: ${hits} ${hits === 1 ? 'acierto' : 'aciertos'} · +${S.pts} puntos</p><div class="log">${S.log.map(l => `<div class="${l.ok ? '' : 'no'}"><span>${C.esc(l.w)}</span><span>${l.ok ? '+' + l.d : l.last ? '⏰' : '—'}</span></div>`).join('')}</div>`;
+    if (can) dock = btn('next', 'Seguir');
+  } else if (S.phase === 'scores') {
+    main = `<h1>Fin de la ronda ${S.round - 1}</h1><div class="score">${roomRank()}</div>`;
+    if (host) dock = btn('next', 'Siguiente ronda');
+  } else if (S.phase === 'end') {
+    const max = Math.max(...S.teams.map(x => x.score)), win = S.teams.filter(x => x.score === max);
+    main = `<div class="big">🏆</div><h1>${win.length > 1 ? '¡Empate!' : `¡Gana ${win[0].name}!`}</h1><div class="score">${roomRank()}</div>`;
+    if (host) dock = btn('again', 'Otra partida');
+  }
+  C.$('#rMain').innerHTML = main;
+  C.$('#rDock').innerHTML = dock;
+  if (S.phase === 'end') C.shareButton?.('#rDock', () => ({ game: 'mimica', rows: S.teams.slice().sort((a, b) => b.score - a.score).map(t => ({ name: t.name, value: t.score, label: 'pts' })) }));
+  C.$$('#rDock [data-a]').forEach(b => b.onclick = () => {
+    const a = b.dataset.a;
+    if (a === 'skip' && S.passes === 0) return;
+    if (a === 'hit') { C.beep(990, .1); C.vibrate(30); }
+    send(a);
+  });
+  if (S.phase === 'play' && S.passes === 0) { const s = C.$('#rDock [data-a="skip"]'); s && (s.disabled = true); }
+  C.show('rgame');
+}
+
+setInterval(() => {
+  if (!S || S.phase !== 'play') { lastLeft = null; return; }
+  const l = leftOf();
+  if (l !== lastLeft) {
+    if (lastLeft !== null) {
+      if (l > 0 && l <= 5) { C.beep(660, .08); C.vibrate(40); }
+      else if (l === 10) { C.beep(520, .12); C.vibrate(60); }
+      else if (l === 0) { C.beep(300, .6, 'square'); C.vibrate(600); }
+    }
+    lastLeft = l;
+    C.$('#rTimer').textContent = l;
+    C.$('#rBar').style.width = (l / S.cfg.time * 100) + '%';
+    const big = C.$('#rMain .timer'); big && (big.textContent = l);
+  }
+  if (l === 0 && isHost()) act('end', room.me);
+}, 250);
+
+C.$('#rStart').onclick = () => send('start');
+C.$('#rMix').onclick = () => send('mix');
+C.$('#hostBtn').onclick = () => askName(() => joinRoom(Room.newCode()));
+const tryJoin = () => {
+  const c = C.$('#codeIn').value.trim().toUpperCase();
+  if (!/^[A-Z]{4}$/.test(c)) { C.toast('El código tiene 4 letras'); return; }
+  askName(() => joinRoom(c));
+};
+C.$('#joinBtn').onclick = tryJoin;
+C.$('#codeIn').onkeydown = e => { if (e.key === 'Enter') tryJoin(); };
+
+const salaCode = new URLSearchParams(location.search).get('sala');
+C.ready.then(() => {
+  autoAssign();
+  renderSetup();
+  if (salaCode) C.myName() ? joinRoom(salaCode.toUpperCase()) : askName(() => joinRoom(salaCode.toUpperCase()));
+  else Promise.all([wordsReady, C.ready]).then(() => {
+    F = C.fiesta?.active() && C.fiesta.config('mimica');
+    if (F) { players = F.players.slice(); cfg.nteams = F.equipos; cfg.time = F.tiempo; autoAssign(true); return newGame(); }
+    C.show('setup'); C.resumePrompt({ onResume: g => { G = g.G; showPass(); }, onNew: () => {} });
+  });
+});
+const wordsReady = C.json('palabras.json').then(d => {
+  DATA = d;
+  const ids = d.cats.map(c => c.id);
+  cfg.cats = (cfg.cats || ids).filter(id => ids.includes(id));
+  if (!cfg.cats.length) cfg.cats = ids;
+  C.ready.then(renderSetup);
+});
+</script>
+</body>
+</html>

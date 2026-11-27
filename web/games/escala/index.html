@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#00897B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Escala del 1 al 10</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00897B;--lo:#43A047;--hi:#E53935}
+@media (prefers-color-scheme:dark){:root{--primary:#4DB6AC}}
+.scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.tema{text-align:center}
+.tema b{display:block;font-size:26px;font-weight:900;margin-bottom:10px}
+.ends{display:flex;justify-content:space-between;gap:10px;font-size:15px;font-weight:700}
+.ends span:first-child{color:var(--lo)}.ends span:last-child{color:var(--hi);text-align:right}
+.big{font-size:120px;font-weight:900;text-align:center;line-height:1;color:var(--primary)}
+.hold{flex:1;min-height:260px;border:2px dashed var(--line);border-radius:24px;background:var(--card);color:var(--fg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;font-size:18px;font-weight:700;touch-action:none}
+.hold .in{display:none;width:100%}.hold.on .in{display:block}.hold.on .out{display:none}
+.dial{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.dial button{height:58px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:24px;font-weight:900}
+.dial button.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+input[type=range]{width:100%;accent-color:var(--primary);height:40px}
+.scale{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.cell .n{width:100%;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff}
+.cell.s .n{outline:3px solid var(--fg);transform:scale(1.08)}
+.cell .v{font-size:11px;background:var(--line);border-radius:6px;padding:2px 3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:17px}
+.row:last-child{border:0}.row b{font-size:19px}.row .plus{color:var(--ok);font-weight:800;margin-left:6px;font-size:14px}
+.center{text-align:center}
+.pick{display:flex;flex-direction:column;gap:8px}.pick:empty{display:none}
+.pick button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:16px;padding:10px;font-size:15px}
+.pick button b{display:block;font-size:19px}
+.who{font-size:22px;font-weight:900;color:var(--primary)}
+</style>
+</head>
+<body>
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Escala del 1 al 10</h1>
+  <p class="sub">El pistero ve un número secreto y un tema. Da una pista en voz alta y el resto adivina el número.</p>
+  <div class="scroll">
+    <div class="card"><b>Puntos</b><br><span class="sub">Exacto 3 · a 1 de distancia 2 · a 2 de distancia 1. El pistero gana según lo bien que acierten.</span></div>
+    <div class="card"><b>Categorías</b><div class="chips" id="cats" style="margin-top:8px"></div></div>
+    <div class="card"><b>Temas propios</b><br><span class="sub">Uno por línea: Tema / extremo 1 / extremo 10</span>
+      <textarea class="field" id="propios" rows="4" style="height:auto;padding:10px;margin-top:6px;user-select:text;-webkit-user-select:text" placeholder="Jefe / majísimo / tirano"></textarea></div>
+    <input class="field" id="joinCode" placeholder="Código de sala" maxlength="4" autocapitalize="characters">
+    <button class="btn sec" id="joinBtn">Unirme a una sala</button>
+  </div>
+  <div class="dock">
+    <button class="btn" id="localBtn">📱 Un móvil</button>
+    <button class="btn sec" id="hostBtn">📡 Crear sala multi-móvil</button>
+  </div>
+</section>
+
+<section class="screen" id="players">
+  <a class="home" href="#" data-go="menu">‹ Atrás</a>
+  <h1>Jugadores</h1>
+  <p class="sub">Mínimo 2. Se turnan como pistero.</p>
+  <div id="pList"></div>
+  <div class="dock"><button class="btn" id="pGo">Empezar</button></div>
+</section>
+
+<section class="screen" id="pass">
+  <p class="sub center">Ronda <span id="passRound"></span> · Solo mira el pistero</p>
+  <div class="center who" id="passWho"></div>
+  <p class="sub center" id="pickTxt">Pistero, elige tema:</p><div class="pick" id="pick"></div>
+  <div class="hold" id="hold" style="margin-top:14px">
+    <div class="out">👆 Mantén pulsado para ver</div>
+    <div class="in"><div class="tema" id="holdTema"></div><div class="big" id="holdNum"></div></div>
+  </div>
+  <div class="dock"><button class="btn" id="passOk">Ya lo tengo, ¡a dar la pista!</button></div>
+</section>
+
+<section class="screen" id="guess">
+  <p class="sub center">Pista de <b id="guessWho"></b> · el grupo decide</p>
+  <div class="card tema" id="guessTema"></div>
+  <div class="big" id="guessNum">5</div>
+  <input type="range" min="1" max="10" value="5" id="guessRange">
+  <div class="dock"><button class="btn" id="guessOk">Revelar</button></div>
+</section>
+
+<section class="screen" id="name">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Para que te vean en la sala.</p>
+  <input class="field" id="myName" placeholder="Tu nombre" maxlength="16">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button></div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="../../">‹ Cartos</a>
+  <p class="sub center">Código de sala</p>
+  <div class="code" id="lobbyCode"></div>
+  <p class="sub center">Desde el hub: "Unirme a una sala"</p>
+  <div class="card scroll" id="lobbyList"></div>
+  <div class="dock"><button class="btn" id="lobbyGo">Empezar</button><p class="sub center" id="lobbyWait">Esperando al anfitrión…</p></div>
+</section>
+
+<section class="screen" id="clue">
+  <p class="sub center">Ronda <span id="clueRound"></span> · Pistero: <b id="clueWho"></b></p>
+  <div class="card tema" id="clueTema"></div>
+  <div class="pick" id="cluePick"></div>
+  <div id="cluePist" class="scroll" style="justify-content:center">
+    <p class="center sub">Tu número secreto</p>
+    <div class="big" id="clueSecret">?</div>
+    <p class="center">Di en voz alta algo que encaje con ese número.</p>
+  </div>
+  <div id="clueVote" class="scroll">
+    <div class="dial" id="dial"></div>
+    <button class="btn" id="voteBtn">Enviar</button>
+  </div>
+  <div class="dock"><p class="sub center" id="clueStatus"></p><button class="btn" id="revealBtn">Revelar</button></div>
+</section>
+
+<section class="screen" id="reveal">
+  <p class="sub center" id="revWho"></p>
+  <div class="card tema" id="revTema"></div>
+  <div class="center" style="font-size:20px;font-weight:800;margin:10px 0" id="revMsg"></div>
+  <div class="scale" id="revScale"></div>
+  <div class="card scroll" id="revScores" style="margin-top:12px"></div>
+  <div class="dock"><button class="btn" id="nextBtn">Siguiente ronda</button><p class="sub center" id="nextWait">Esperando al anfitrión…</p></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+let CATS = {}, bag = [];
+const pts = (a, b) => Math.max(0, 3 - Math.abs(a - b));
+const color = i => `hsl(${120 - (i - 1) * 13.3},65%,45%)`;
+const okCat = k => !k.includes('+18') || C.setting('adult');
+const selCats = () => C.get('escala.cats', Object.keys(CATS).filter(k => !k.includes('+18'))).filter(okCat);
+const av = n => C.avatar ? C.avatar(n, 24) + ' ' : '';
+const propios = () => C.get('escala.propios', '').split('\n').map(l => l.split('/').map(s => s.trim())).filter(t => t.length === 3 && t.every(Boolean));
+function newBag() {
+  const pool = [...selCats().flatMap(k => CATS[k] || []), ...propios()];
+  bag = C.shuffle(pool.length ? pool : CATS['🎲 Variados']);
+}
+const nextTema = () => { if (!bag.length) { newBag(); C.toast('Se acabaron los temas: barajando de nuevo'); } return bag.pop(); };
+const pickHTML = ops => ops.map((t, i) => `<button data-i="${i}">${temaHTML(t)}</button>`).join('');
+function drawCats() {
+  const s = selCats();
+  C.$('#cats').innerHTML = Object.keys(CATS).filter(okCat).map(k => `<button class="chip${s.includes(k) ? ' sel' : ''}">${C.esc(k)}</button>`).join('');
+  C.$$('#cats .chip').forEach(b => b.onclick = () => {
+    const k = b.textContent, cur = selCats();
+    C.set('escala.cats', cur.includes(k) ? cur.filter(x => x !== k) : [...cur, k]); drawCats();
+  });
+}
+C.$('#propios').value = C.get('escala.propios', '');
+C.$('#propios').oninput = e => C.set('escala.propios', e.target.value);
+const temaHTML = t => `<b>${C.esc(t[0])}</b><div class="ends"><span>1 = ${C.esc(t[1])}</span><span>10 = ${C.esc(t[2])}</span></div>`;
+const loaded = Promise.all([C.json('temas.json'), C.ready]).then(([t]) => { CATS = t; drawCats(); });
+C.$$('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); C.show(a.dataset.go); });
+
+function renderReveal({ who, tema, secret, votes, scores, gained }) {
+  C.$('#revWho').textContent = `Pista de ${who}`;
+  C.$('#revTema').innerHTML = temaHTML(tema);
+  const avg = votes.length ? votes.reduce((s, v) => s + pts(v.n, secret), 0) / votes.length : 0;
+  C.$('#revMsg').textContent = `Era el ${secret} · ${avg >= 2.5 ? '¡Telepatía! 🎯' : avg >= 1.5 ? '¡Muy cerca! 👏' : avg >= .5 ? 'Algo es algo 🤏' : 'Ni de lejos 🙈'}`;
+  C.$('#revScale').innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map(n =>
+    `<div class="cell${n === secret ? ' s' : ''}"><div class="n" style="background:${color(n)}">${n === secret ? '★' : n}</div>${votes.filter(v => v.n === n).map(v => `<div class="v">${C.esc(v.name)}</div>`).join('')}</div>`).join('');
+  C.$('#revScores').innerHTML = Object.entries(scores).sort((a, b) => b[1] - a[1]).map(([n, s]) =>
+    `<div class="row"><span>${av(n)}${C.esc(n)}${gained[n] ? `<span class="plus">+${gained[n]}</span>` : ''}</span><b>${s}</b></div>`).join('');
+  C.shareButton?.('#reveal .dock', () => ({ game: 'escala', rows: Object.entries(scores).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value, label: 'pts' })) }));
+  C.show('reveal'); C.vibrate(60); C.beep(avg >= 1.5 ? 880 : 330, .25);
+}
+
+/* ---------- Un móvil ---------- */
+const L = { players: C.players(), scores: {}, round: 0, pist: -1 };
+let picker = null, F = null;
+C.$('#localBtn').onclick = async () => {
+  await C.ready;
+  picker ||= C.playerPicker(C.$('#pList'), { min: 2, onChange: a => L.players = a });
+  picker.refresh(); L.players = C.players(); C.show('players');
+};
+const lSave = screen => C.saveGame({ ...L, bag, screen });
+C.$('#pGo').onclick = async () => {
+  L.players = F ? F.players : C.players();
+  if (L.players.length < 2) return C.toast('Hacen falta 2 jugadores');
+  await loaded; C.clearGame();
+  L.scores = Object.fromEntries(L.players.map(p => [p, 0])); L.round = 0; L.pist = -1; newBag(); localRound();
+};
+function localRound() {
+  L.round++; L.pist = (L.pist + 1) % L.players.length;
+  const ops = [nextTema(), nextTema()]; L.secret = 1 + (Math.random() * 10 | 0);
+  C.$('#passRound').textContent = L.round;
+  C.$('#passWho').textContent = `Pistero: ${L.players[L.pist]}`;
+  C.$('#pick').innerHTML = pickHTML(ops); C.$('#pickTxt').style.display = ''; lSave('pass');
+  hold.style.display = C.$('#passOk').style.display = 'none';
+  C.$$('#pick button').forEach(b => b.onclick = () => {
+    L.tema = ops[b.dataset.i]; C.$('#pick').innerHTML = ''; C.$('#pickTxt').style.display = 'none';
+    hold.style.display = C.$('#passOk').style.display = '';
+    C.$('#holdTema').innerHTML = temaHTML(L.tema); C.$('#holdNum').textContent = L.secret;
+  });
+  C.show('pass');
+}
+const hold = C.$('#hold');
+hold.onpointerdown = e => { hold.setPointerCapture(e.pointerId); hold.classList.add('on'); C.vibrate(20); };
+hold.onpointerup = hold.onpointercancel = () => hold.classList.remove('on');
+hold.oncontextmenu = e => e.preventDefault();
+C.$('#passOk').onclick = () => {
+  C.$('#guessWho').textContent = L.players[L.pist];
+  C.$('#guessTema').innerHTML = temaHTML(L.tema);
+  C.$('#guessRange').value = 5; C.$('#guessNum').textContent = 5;
+  C.show('guess');
+};
+C.$('#guessRange').oninput = e => { C.$('#guessNum').textContent = e.target.value; C.vibrate(5); };
+C.$('#guessOk').onclick = () => {
+  const n = +C.$('#guessRange').value, p = pts(n, L.secret), gained = {};
+  L.players.forEach(pl => { L.scores[pl] += p; gained[pl] = p; });
+  R = null;
+  L.rev = { who: L.players[L.pist], tema: L.tema, secret: L.secret, votes: [{ name: 'Grupo', n }], scores: L.scores, gained };
+  C.stat('escala', 'rondas');
+  lReveal();
+  if (F && L.round >= L.players.length) { C.clearGame(); C.fiesta.roundDone(L.scores); }
+};
+function lReveal() {
+  renderReveal(L.rev); lSave('reveal');
+  C.$('#nextBtn').style.display = ''; C.$('#nextWait').style.display = 'none';
+}
+C.ready.then(() => !sala && (F = C.fiesta.active() && C.fiesta.config('escala')) && (L.players = F.players, C.$('#pGo').onclick()));
+C.ready.then(() => !sala && !F && C.resumePrompt({
+  onResume: async s => {
+    if (s.sala) return enterRoom(s.sala);
+    await loaded; Object.assign(L, s); bag = s.bag || []; if (!bag.length) newBag();
+    if (s.screen === 'reveal' && L.rev) return lReveal();
+    L.round--; L.pist = (L.pist - 1 + L.players.length) % L.players.length; localRound();
+  },
+  onNew() {},
+}));
+
+/* ---------- Sala ---------- */
+let R = null, room = null, S = {}, secret = null, mySecret = null, myVote = null;
+const nameOf = id => (room.players.find(p => p.id === id) || {}).name || S.names?.[id] || '¿?';
+const isHost = () => room && room.isHost;
+
+C.$('#hostBtn').onclick = () => enterRoom(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); c.length === 4 ? enterRoom(c) : C.toast('Código de 4 letras'); };
+C.$('#nameOk').onclick = () => { const n = C.$('#myName').value.trim(); if (!n) return; C.setMyName(n); enterRoom(R.code); };
+async function enterRoom(code) {
+  R = { code };
+  if (!C.myName()) { C.$('#myName').value = ''; return C.show('name'); }
+  await loaded;
+  history.replaceState(null, '', `?sala=${code}`); C.saveGame({ sala: code });
+  C.$('#lobbyCode').textContent = code;
+  room = Room.join(code, C.myName(), {
+    onPlayers() { if (isHost() && !S.phase) publish({ phase: 'lobby', round: 0, scores: {}, names: {} }); draw(); },
+    onState(s) { S = s || {}; draw(); },
+    onMsg(d, from) {
+      if (d.t === 'secret') { mySecret = d; draw(); }
+      if (!isHost()) return;
+      if (d.t === 'pick' && from === S.pistero && S.opciones) publish({ tema: S.opciones[d.i] || S.opciones[0], opciones: null });
+      if (d.t === 'need' && from === S.pistero && secret) room.send({ t: 'secret', n: secret, round: S.round }, from);
+      if (d.t === 'vote' && S.phase === 'clue' && d.round === S.round && from !== S.pistero) castVote(from, d.n);
+    },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+  C.show('lobby');
+}
+function publish(patch) {
+  S = { ...S, ...patch, game: 'escala' };
+  S.names = { ...S.names, ...Object.fromEntries(room.players.map(p => [p.id, p.name])) };
+  room.setState(S); draw();
+}
+const votes = {};
+function castVote(id, n) {
+  if (!S.tema) return;
+  votes[id] = n;
+  publish({ voted: Object.keys(votes) });
+}
+function startRound() {
+  const online = room.players.filter(p => p.online !== false);
+  if (online.length < 2) return C.toast('Hacen falta 2 jugadores');
+  if (!S.round) newBag();
+  const ids = online.map(p => p.id), i = ids.indexOf(S.pistero);
+  const pistero = ids[(i + 1) % ids.length];
+  secret = 1 + (Math.random() * 10 | 0);
+  Object.keys(votes).forEach(k => delete votes[k]);
+  publish({ phase: 'clue', round: S.round + 1, pistero, tema: null, opciones: [nextTema(), nextTema()], voted: [], reveal: null });
+  if (pistero === room.me) mySecret = { n: secret, round: S.round };
+  else room.send({ t: 'secret', n: secret, round: S.round }, pistero);
+  draw();
+}
+function doReveal() {
+  const scores = { ...S.scores }, gained = {}, list = Object.entries(votes);
+  list.forEach(([id, n]) => { gained[id] = pts(n, secret); scores[id] = (scores[id] || 0) + gained[id]; });
+  gained[S.pistero] = list.length ? Math.round(list.reduce((s, [, n]) => s + pts(n, secret), 0) / list.length) : 0;
+  scores[S.pistero] = (scores[S.pistero] || 0) + gained[S.pistero];
+  publish({ phase: 'reveal', scores, reveal: { secret, votes: { ...votes }, gained } });
+  C.stat('escala', 'rondas');
+}
+C.$('#lobbyGo').onclick = startRound;
+C.$('#revealBtn').onclick = () => (S.voted || []).length ? doReveal() : C.toast('Nadie ha votado aún');
+C.$('#nextBtn').onclick = () => R ? startRound() : localRound();
+C.$('#dial').innerHTML = Array.from({ length: 10 }, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join('');
+C.$$('#dial button').forEach(b => b.onclick = () => { myVote = +b.dataset.n; C.$$('#dial button').forEach(x => x.classList.toggle('sel', x === b)); C.vibrate(10); });
+C.$('#voteBtn').onclick = () => {
+  if (!myVote) return C.toast('Elige un número');
+  if (isHost()) castVote(room.me, myVote); else room.send({ t: 'vote', n: myVote, round: S.round }, room.host);
+  C.toast('¡Enviado!'); C.$('#voteBtn').textContent = `Enviado: ${myVote} (puedes cambiarlo)`;
+};
+
+let lastRound = -1;
+function draw() {
+  if (!room) return;
+  const host = isHost();
+  if (!S.phase || S.phase === 'lobby') {
+    C.$('#lobbyList').innerHTML = room.players.map(p => `<div class="row"><span>${av(p.name)}${C.esc(p.name)}${p.id === room.host ? ' 👑' : ''}</span><span>${p.online === false ? '💤' : '🟢'}</span></div>`).join('');
+    C.$('#lobbyGo').style.display = host ? '' : 'none'; C.$('#lobbyWait').style.display = host ? 'none' : '';
+    return C.show('lobby');
+  }
+  if (S.phase === 'clue') {
+    const pist = S.pistero === room.me;
+    if (S.round !== lastRound) { lastRound = S.round; myVote = null; C.$$('#dial button').forEach(x => x.classList.remove('sel')); C.$('#voteBtn').textContent = 'Enviar'; }
+    if (pist && (!mySecret || mySecret.round !== S.round)) room.send({ t: 'need' }, room.host);
+    C.$('#clueRound').textContent = S.round; C.$('#clueWho').textContent = nameOf(S.pistero);
+    C.$('#clueTema').innerHTML = S.tema ? temaHTML(S.tema) : `<b>${pist ? 'Elige tema' : 'El pistero está eligiendo tema…'}</b>`;
+    C.$('#cluePick').innerHTML = pist && !S.tema ? pickHTML(S.opciones || []) : '';
+    C.$$('#cluePick button').forEach(b => b.onclick = () => isHost() ? publish({ tema: S.opciones[b.dataset.i], opciones: null }) : room.send({ t: 'pick', i: +b.dataset.i }, room.host));
+    C.$('#clueSecret').textContent = S.tema && mySecret && mySecret.round === S.round ? mySecret.n : '…';
+    C.$('#cluePist').style.display = pist && S.tema ? '' : 'none'; C.$('#clueVote').style.display = !pist && S.tema ? '' : 'none';
+    const total = room.players.filter(p => p.online !== false && p.id !== S.pistero).length;
+    C.$('#clueStatus').textContent = `Votos: ${(S.voted || []).length}/${total}` + ((S.voted || []).length ? ' · ' + S.voted.map(nameOf).join(', ') : '');
+    C.$('#revealBtn').style.display = host ? '' : 'none';
+    return C.show('clue');
+  }
+  if (S.phase === 'reveal' && S.reveal) {
+    const r = S.reveal, sc = {}, gn = {};
+    Object.entries(S.scores).forEach(([id, s]) => sc[nameOf(id)] = s);
+    Object.entries(r.gained).forEach(([id, g]) => gn[nameOf(id)] = g);
+    renderReveal({ who: nameOf(S.pistero), tema: S.tema, secret: r.secret, votes: Object.entries(r.votes).map(([id, n]) => ({ name: nameOf(id), n })), scores: sc, gained: gn });
+    C.$('#nextBtn').style.display = host ? '' : 'none'; C.$('#nextWait').style.display = host ? 'none' : '';
+  }
+}
+
+var sala = new URLSearchParams(location.search).get('sala');
+if (sala) enterRoom(sala.toUpperCase());
+</script>
+</body>
+</html>

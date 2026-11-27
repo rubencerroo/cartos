@@ -1,0 +1,31 @@
+{
+  "roles": {
+    "lobo": { "nombre": "Lobo", "emoji": "🐺", "bando": "lobos", "desc": "Cada noche, con la manada, elegís a quién devorar. De día, disimula." },
+    "aldeano": { "nombre": "Aldeano", "emoji": "🧑‍🌾", "bando": "aldea", "desc": "Sin poderes, pero con voto. Escucha, sospecha y señala a los lobos." },
+    "vidente": { "nombre": "Vidente", "emoji": "🔮", "bando": "aldea", "desc": "Cada noche miras en tu bola de cristal el rol de una persona." },
+    "bruja": { "nombre": "Bruja", "emoji": "🧪", "bando": "aldea", "desc": "Tienes una poción de vida para salvar a la víctima y una de muerte para eliminar a alguien. Cada una se usa una sola vez." },
+    "cazador": { "nombre": "Cazador", "emoji": "🏹", "bando": "aldea", "desc": "Si mueres, disparas tu última flecha y te llevas a alguien contigo." },
+    "cupido": { "nombre": "Cupido", "emoji": "💘", "bando": "aldea", "desc": "La primera noche flechas a dos personas. Si una muere, la otra muere de pena." },
+    "nina": { "nombre": "Niña curiosa", "emoji": "👧", "bando": "aldea", "desc": "Mientras los lobos cazan puedes espiar entre los dedos. Quizá veas a uno… o quizá te vean a ti." }
+  },
+  "narr": {
+    "dormir": "Cae la noche {n}. La aldea se duerme. Cerrad los ojos.",
+    "cupido_on": "Cupido despierta y lanza sus flechas.",
+    "cupido_off": "Cupido vuelve a dormir.",
+    "vidente_on": "La vidente despierta y consulta su bola de cristal.",
+    "vidente_off": "La vidente vuelve a dormir.",
+    "lobos_on": "Los lobos despiertan y eligen a su presa.",
+    "lobos_off": "Los lobos, saciados, vuelven a dormir.",
+    "bruja_on": "La bruja despierta y abre su caja de pociones.",
+    "bruja_off": "La bruja vuelve a dormir.",
+    "amanece": "Sale el sol. La aldea despierta.",
+    "nadie": "Milagro: esta noche no ha muerto nadie.",
+    "muertos": "Esta noche ha muerto {nombres}.",
+    "votar": "Se acabó el debate. Votad a quién linchar.",
+    "linchado": "La aldea ha decidido: {nombre} será linchado.",
+    "empate": "Empate. Hoy nadie sube al cadalso.",
+    "gana_aldea": "La aldea ha acabado con los lobos. ¡Gana la aldea!",
+    "gana_lobos": "Los lobos dominan la aldea. ¡Ganan los lobos!",
+    "gana_amantes": "Solo quedan los enamorados. ¡Gana el amor!"
+  }
+}

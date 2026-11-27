@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#AD1457">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Brindis temático</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#AD1457}
+@media (prefers-color-scheme:dark){:root{--primary:#F06292}}
+:root[data-theme=light]{--primary:#AD1457}:root[data-theme=dark]{--primary:#F06292}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+#aviso{align-items:center;justify-content:center;text-align:center}
+#aviso .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.erow{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.erow span{flex:1}.erow .del{border:0;background:none;color:var(--muted);font-size:18px}
+.br-new{display:flex;gap:8px;margin-top:10px}.br-new .btn{width:auto;height:50px}
+#play{background:var(--primary);color:#fff}
+#play .home{color:#fff}
+.br-top{display:flex;justify-content:flex-end;font-weight:700;opacity:.85;font-size:15px;margin:4px 0}
+.br-glass{display:flex;justify-content:center;gap:0;font-size:76px;line-height:1;margin:6px 0 4px;height:90px}
+.br-glass span{display:inline-block}
+.br-glass .l{animation:brL 1.1s ease-in-out}.br-glass .r{animation:brR 1.1s ease-in-out}
+@keyframes brL{0%{transform:translateX(-60px) rotate(-30deg);opacity:0}55%{transform:translateX(8px) rotate(14deg);opacity:1}70%{transform:translateX(-4px) rotate(-4deg)}100%{transform:none}}
+@keyframes brR{0%{transform:translateX(60px) scaleX(-1) rotate(-30deg);opacity:0}55%{transform:translateX(-8px) scaleX(-1) rotate(14deg);opacity:1}70%{transform:translateX(4px) scaleX(-1) rotate(-4deg)}100%{transform:scaleX(-1)}}
+.br-glass .r{transform:scaleX(-1)}
+.br-spark{text-align:center;font-size:28px;height:30px;animation:brS 1.1s ease-out}
+@keyframes brS{0%,50%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.3)}100%{opacity:.9;transform:none}}
+:root[data-motion=reduce] .br-glass span,:root[data-motion=reduce] .br-spark,:root[data-motion=reduce] .br-card{animation:none}
+.br-tag{display:inline-block;align-self:center;background:rgba(255,255,255,.2);border-radius:99px;padding:6px 14px;font-weight:800;font-size:15px;margin-top:8px}
+.br-card{font-size:clamp(26px,8vw,40px);font-weight:900;line-height:1.15;text-align:center;margin:16px 0 18px;animation:brIn .5s ease-out}
+.br-card b{text-decoration:underline}
+@keyframes brIn{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.br-picks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.br-picks .chip{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4)}
+.br-picks .chip.sel{background:#fff;color:var(--primary);border-color:#fff}
+.br-sc{text-align:center;font-size:14px;opacity:.85;margin-top:12px}
+#play .btn{background:#fff;color:var(--primary)}
+#play .btn.sec{background:rgba(255,255,255,.18);color:#fff}
+.score{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow span{flex:1}.srow b{min-width:28px;text-align:center}
+#fin{text-align:center}
+#fin .big{font-size:90px;line-height:1}
+#fin .score{text-align:left}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Se puede brindar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🥂 Brindis temático</h1>
+  <p class="sub">Sale un brindis y brindan (beben) los que cumplan. Toca sus nombres para apuntarlo.</p>
+  <div class="lbl">Jugadores (opcional)</div>
+  <div id="plist"></div>
+  <div class="lbl">Categorías</div>
+  <div class="chips" id="cats"></div>
+  <div class="lbl">Variantes</div>
+  <div class="chips" id="vars"></div>
+  <div class="lbl">Brindis por partida</div>
+  <div class="chips" id="lims"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="dock"><button class="btn sec" id="miasBtn">✏️ Nuestros brindis</button><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section id="mias" class="screen">
+  <a class="home" href="#" id="miBack">‹ Volver</a>
+  <h1>✏️ Nuestros brindis</h1>
+  <p class="sub">Brindis de vuestro grupo. Salen antes que los de serie. Escribe lo que va después de «Brindan los que…».</p>
+  <form class="br-new" id="miAdd"><input class="field" id="miTxt" maxlength="90" placeholder="…hayan venido en bici" autocomplete="off"><button class="btn">＋</button></form>
+  <div id="miList"></div>
+</section>
+
+<section id="play" class="screen">
+  <a class="home" href="#" id="quit">‹ Terminar</a>
+  <div class="br-top" id="count"></div>
+  <div class="br-glass" id="glass"><span class="l">🥂</span><span class="r">🥂</span></div>
+  <div class="br-spark" id="spark">✨</div>
+  <div class="br-tag" id="tag"></div>
+  <div class="br-card" id="card"></div>
+  <p class="hint" id="pickHint" style="color:#fff;opacity:.8;text-align:center"></p>
+  <div class="br-picks" id="picks"></div>
+  <div class="br-sc" id="sc"></div>
+  <div class="dock"><button class="btn sec" id="endBtn">Ranking</button><button class="btn" id="next">¡Salud! Siguiente</button></div>
+</section>
+
+<section id="fin" class="screen">
+  <div class="big">🏁</div>
+  <h1>Fin de los brindis</h1>
+  <p class="sub" id="finSub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const ID = 'brindis';
+const CATS = { suave: '🙂 Suaves', fiesta: '🎉 De fiesta', amor: '💘 De amor', trabajo: '💼 Trabajo y clase', absurdo: '🤪 Absurdos' };
+const VARS = { doble: '✌️ Doble', inverso: '🔄 Inverso', por: '🫵 Por alguien' };
+const LIMS = { 15: '15', 25: '25', 40: '40', 0: '∞ Hasta acabar' };
+const MODES = { alc: '🍺 Con tragos', puntos: '⭐ Sin alcohol: puntos' };
+const AVISO = 8;
+let DATA = {}, F = null, picker = null;
+let cfg = Object.assign({ cats: ['suave', 'fiesta', 'absurdo'], vars: ['doble', 'inverso', 'por'], lim: '25', mode: 'alc' }, C.get(ID + '.cfg', {}));
+let players = C.players().slice();
+const S = { players: [], drinks: {}, mode: 'alc', vars: [], deck: [], n: 0, limit: 0, cur: null, sel: [] };
+
+const mias = () => C.get(ID + '.mias', []);
+const sober = () => S.mode !== 'alc';
+const unit = n => sober() ? (n === 1 ? 'punto' : 'puntos') : (n === 1 ? 'trago' : 'tragos');
+const cats = () => C.setting('adult') ? { ...CATS, adulto: '🔥 +18 suave' } : CATS;
+function save() { C.saveGame(S); }
+
+// --- Configuración ---
+function chips(el, opts, key, multi) {
+  const on = k => multi ? cfg[key].includes(k) : cfg[key] === k;
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${on(k) ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const k = b.dataset.k;
+    if (!multi) cfg[key] = k;
+    else if (on(k)) { if (key !== 'cats' || cfg.cats.length > 1) cfg[key] = cfg[key].filter(x => x !== k); }
+    else cfg[key] = cfg[key].concat(k);
+    C.set(ID + '.cfg', cfg); setup();
+  };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  cfg.cats = cfg.cats.filter(k => cats()[k]); if (!cfg.cats.length) cfg.cats = ['suave'];
+  chips(C.$('#cats'), cats(), 'cats', true);
+  chips(C.$('#vars'), VARS, 'vars', true);
+  chips(C.$('#lims'), LIMS, 'lim');
+  chips(C.$('#modes'), MODES, 'mode');
+}
+const resume = s => { Object.assign(S, s); C.show('play'); render(true); };
+C.$('#ageOk').onclick = () => {
+  if (F) return start(F.players, { cats: Object.keys(cats()), vars: Object.keys(VARS), mode: 'alc' }, F.preguntas || 8);
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: resume, onNew: () => {} });
+};
+C.$('#go').onclick = () => start(players, cfg, +cfg.lim);
+function start(names, c, limit) {
+  const pool = c.cats.filter(k => DATA[k] && cats()[k]).flatMap(k => DATA[k]);
+  Object.assign(S, { players: names.slice(), drinks: Object.fromEntries(names.map(n => [n, 0])), mode: c.mode, vars: c.vars.slice(), deck: C.shuffle(mias().slice()).concat(C.shuffle(pool)), n: 0, limit, cur: null, sel: [] });
+  C.show('play'); next();
+}
+
+const enterSubmit = el => { el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.form.requestSubmit(); } }; };
+
+// --- Nuestros brindis ---
+enterSubmit(C.$('#miTxt'));
+function miRender() {
+  C.$('#miList').innerHTML = mias().map((t, i) => `<div class="erow"><span>🥂 Brindan los que ${C.esc(t)}</span><button class="del" data-i="${i}">✕</button></div>`).join('') || '<p class="hint">Aún no tenéis brindis propios.</p>';
+}
+C.$('#miasBtn').onclick = () => { miRender(); C.show('mias'); };
+C.$('#miBack').onclick = e => { e.preventDefault(); setup(); C.show('setup'); };
+C.$('#miAdd').onsubmit = e => {
+  e.preventDefault();
+  const v = C.$('#miTxt').value.trim().replace(/^(¡?brindan\s+)?los que\s+/i, '').replace(/[!.¡]+$/, ''); if (!v) return;
+  C.set(ID + '.mias', mias().concat(v)); C.$('#miTxt').value = ''; miRender();
+};
+C.$('#miList').onclick = e => { const b = e.target.closest('.del'); if (!b) return; const L = mias(); L.splice(+b.dataset.i, 1); C.set(ID + '.mias', L); miRender(); };
+
+// --- Partida ---
+function kind() {
+  const r = Math.random(), v = S.vars;
+  if (v.includes('por') && S.players.length >= 2 && r < .12) return 'por';
+  if (v.includes('doble') && r >= .12 && r < .27) return 'doble';
+  if (v.includes('inverso') && r >= .27 && r < .40) return 'inverso';
+  return 'normal';
+}
+function next() {
+  if (S.cur) apply();
+  if ((S.limit && S.n >= S.limit) || !S.deck.length) return finish();
+  const k = kind();
+  if (k === 'por') {
+    const p = C.pick(S.players);
+    S.cur = { k, por: C.pick(DATA.por).replace('{p}', p), p };
+    S.sel = S.players.filter(x => x !== p);
+  } else {
+    S.cur = { k, t: S.deck.shift() };
+    S.sel = [];
+  }
+  S.n++;
+  C.stat(ID, 'brindis');
+  C.vibrate([60, 40, 60]); C.beep(1320, .08, 'sine'); setTimeout(() => C.beep(1760, .18, 'sine'), 90);
+  save(); render(true);
+}
+function apply() {
+  const n = S.cur.k === 'doble' ? 2 : 1;
+  for (const p of S.sel) add(p, n);
+  S.cur = null; S.sel = [];
+}
+function add(name, n) {
+  const before = S.drinks[name] || 0;
+  S.drinks[name] = before + n;
+  C.statPlayer(ID, name, 'bebe', n);
+  if (!sober() && Math.floor(S.drinks[name] / AVISO) > Math.floor(before / AVISO)) C.toast(`💧 ${name} lleva ${S.drinks[name]} tragos: toca un vaso de agua y un descanso`);
+}
+function render(anim) {
+  const c = S.cur; if (!c) return;
+  if (anim) for (const el of [C.$('#glass .l'), C.$('#glass .r'), C.$('#spark'), C.$('#card')]) { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = ''; }
+  C.$('#count').textContent = S.limit ? `Brindis ${S.n}/${S.limit}` : `Brindis ${S.n}`;
+  const b = sober() ? 'suman' : 'beben';
+  C.$('#tag').textContent = { normal: `🥂 Brindis · ${b} 1`, doble: `✌️ Brindis doble · ${b} 2`, inverso: `🔄 Brindis inverso · ${b} 1`, por: `🫵 Brindis por alguien · ${b} todos` }[c.k];
+  C.$('#card').innerHTML = c.k === 'por' ? `¡Todos brindan ${C.esc(c.por).replace(C.esc(c.p), `<b>${C.esc(c.p)}</b>`)}!`
+    : `¡Brindan los que ${c.k === 'inverso' ? '<b>NO</b> ' : ''}${C.esc(c.t)}!`;
+  const has = S.players.length > 0;
+  C.$('#pickHint').textContent = !has ? '' : c.k === 'por' ? `Todos menos ${c.p} brindan. Quita a quien no beba.` : '¿Quién brinda? Tócalos:';
+  C.$('#picks').innerHTML = S.players.map(p => `<button class="chip${S.sel.includes(p) ? ' sel' : ''}" data-p="${C.esc(p)}">${C.avatar(p, 22)} ${C.esc(p)}</button>`).join('');
+  C.$('#sc').textContent = has ? (sober() ? '⭐ ' : '🍺 ') + S.players.map(p => `${p} ${S.drinks[p] || 0}`).join(' · ') : '';
+  C.$('#endBtn').hidden = !has && !!F;
+}
+C.$('#picks').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const p = b.dataset.p;
+  S.sel = S.sel.includes(p) ? S.sel.filter(x => x !== p) : S.sel.concat(p);
+  C.vibrate(20); save(); render();
+};
+C.$('#next').onclick = next;
+C.$('#endBtn').onclick = () => { if (S.cur) apply(); finish(); };
+C.$('#quit').onclick = e => { e.preventDefault(); if (S.cur) apply(); finish(); };
+
+function finish() {
+  S.cur = null;
+  C.clearGame();
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.players.map(p => [p, S.drinks[p] || 0])));
+  C.stat(ID, 'partidas');
+  const rank = S.players.map(p => [p, S.drinks[p] || 0]).sort((a, b) => b[1] - a[1]);
+  const tot = rank.reduce((a, r) => a + r[1], 0);
+  if (rank[0]?.[1]) C.statPlayer(ID, rank[0][0], 'gana');
+  C.$('#finSub').textContent = `${S.n} brindis` + (rank.length ? ` · ${tot} ${unit(tot)} en total` : '') + (sober() ? '' : ' · ¡Bebed agua!');
+  C.$('#rank').innerHTML = rank.map((r, i) => `<div class="srow"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${C.avatar(r[0], 28)} ${C.esc(r[0])}</span><b>${r[1]}</b></div>`).join('') || '<p class="hint">Sin jugadores apuntados: ¡salud igualmente!</p>';
+  C.shareButton?.('#fin .dock', () => ({ game: ID, subtitle: C.$('#finSub').textContent, rows: rank.map(r => ({ name: r[0], value: r[1], label: unit(r[1]) })) }));
+  C.show('fin');
+}
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+Promise.all([C.json('brindis.json').then(d => { DATA = d; }), C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config(ID);
+  C.show('aviso');
+});
+</script>
+</body>
+</html>

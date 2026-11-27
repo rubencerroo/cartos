@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#5E35B1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Ranking imposible</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00897B}
+@media (prefers-color-scheme:dark){:root{--primary:#4DB6AC}}
+.row{display:flex;gap:8px;align-items:center}
+.crit{font-size:20px;font-weight:800;line-height:1.25;flex:1}
+.mini{border:0;background:var(--line);color:var(--fg);border-radius:12px;height:40px;padding:0 12px;font-size:15px;font-weight:700}
+.list{position:relative;display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.it{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 8px 8px 12px;min-height:60px;touch-action:none;transition:transform .18s;position:relative}
+.it .n{width:30px;height:30px;border-radius:50%;background:var(--primary);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:none}
+.it .t{flex:1;font-size:18px;font-weight:700}
+.it .ar{display:flex;flex-direction:column;gap:2px}
+.it .ar button{border:0;background:var(--line);color:var(--fg);width:38px;height:24px;border-radius:8px;font-size:13px}
+.it .ar button:disabled{opacity:.25}
+.it.drag{transition:none;z-index:5;box-shadow:0 10px 30px rgba(0,0,0,.25);transform-origin:center;border-color:var(--primary)}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:700}
+.timer{font-size:28px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--primary);text-align:center}
+.timer.low{color:var(--bad)}
+.who{font-size:30px;font-weight:900;text-align:center;color:var(--primary)}
+.center{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;text-align:center}
+.score{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+.score b{flex:1}.bar2{height:8px;border-radius:4px;background:var(--primary)}
+.hist .card{margin-bottom:10px}
+.hist ol{margin:6px 0 0;padding-left:22px}
+.pl{display:flex;gap:8px;margin-top:8px}
+.x{border:0;background:none;color:var(--muted);font-size:18px}
+</style>
+</head>
+<body>
+<section class="screen on" id="setup">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Ranking imposible</h1>
+  <div class="sub">5 cosas sin relación, un criterio absurdo. Ordenadlas.</div>
+  <h2>Modo</h2>
+  <div class="chips" id="modes">
+    <button class="chip sel" data-m="grupo">🗣️ Debate en grupo</button>
+    <button class="chip" data-m="secreto">🤫 Cada uno en secreto</button>
+    <button class="chip" data-m="adivina">🔮 Adivina el ranking</button>
+  </div>
+  <div id="plBox" hidden>
+    <h2>Jugadores</h2>
+    <div id="pls"></div>
+  </div>
+  <h2>Categorías</h2>
+  <div class="chips" id="cats"></div>
+  <h2>Lo vuestro</h2>
+  <div class="pl"><input class="field" id="myThing" placeholder="Una cosa (p. ej. el coche de Paco)" maxlength="40"><button class="mini" id="addThing">+</button></div>
+  <div class="pl"><input class="field" id="myCrit" placeholder="Un criterio (De más a menos…)" maxlength="80"><button class="mini" id="addCrit">+</button></div>
+  <div class="chips" id="mine" style="margin-top:8px"></div>
+  <h2>Temporizador</h2>
+  <div class="chips" id="times"></div>
+  <div class="dock"><button class="btn" id="start">Empezar</button></div>
+</section>
+
+<section class="screen" id="pass">
+  <div class="center">
+    <div class="sub">Pásale el móvil a</div>
+    <div class="who" id="passWho"></div>
+    <div class="sub">Que nadie mire 👀</div>
+  </div>
+  <div class="dock"><button class="btn" id="passGo">Soy yo, a ordenar</button></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="row"><a class="home" href="../../">‹ Cartos</a><span style="flex:1"></span><span class="sub" id="roundLbl"></span></div>
+  <div class="card row"><div class="crit" id="crit"></div><button class="mini" id="reCrit" aria-label="Otro criterio">🎲</button></div>
+  <div class="sub" id="playWho" style="text-align:center"></div>
+  <div class="timer" id="timer" hidden></div>
+  <div class="ends"><span>▲ MÁS</span><span>MENOS ▼</span></div>
+  <div class="list" id="list"></div>
+  <div class="dock">
+    <div class="row" id="rerolls"><button class="btn sec" id="reThings">🎲 Otras cosas</button><button class="btn sec" id="histBtn">📜 Historial</button></div>
+    <button class="btn" id="done">Fijar ranking</button>
+  </div>
+</section>
+
+<section class="screen" id="result">
+  <h1>Resultado</h1>
+  <div class="sub" id="resCrit"></div>
+  <h2 id="resAvgH">Ranking medio</h2>
+  <div class="card"><ol id="resAvg" style="margin:0;padding-left:22px"></ol></div>
+  <h2 id="resH">¿Quién piensa como el grupo?</h2>
+  <div id="resScores"></div>
+  <div class="dock"><button class="btn" id="next">Siguiente ronda</button><button class="btn sec" id="resHist">📜 Historial y marcador</button></div>
+</section>
+
+<section class="screen" id="hist">
+  <h1>Historial</h1>
+  <div id="totals"></div>
+  <div class="hist" id="histList"></div>
+  <div class="dock"><button class="btn" id="histBack">Volver</button><button class="btn sec" id="newGame">Nueva partida</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+let DATA, mode = 'grupo', cats = C.get('ranking.cats', null), secs = C.get('ranking.secs', 0);
+let players = C.players(), picker = null, F = null, round, history = [], totals = {}, timerH, back = 'play';
+let mine = C.get('ranking.mias', { cosas: [], criterios: [] }), usedT = new Set(), usedC = new Set();
+const TIMES = [[0, 'Sin tiempo'], [60, '1 min'], [90, '1:30'], [120, '2 min'], [180, '3 min']];
+
+function chipsSel(box, attr, val) { C.$$(box + ' .chip').forEach(b => b.classList.toggle('sel', b.dataset[attr] === String(val))); }
+
+function renderSetup() {
+  C.$('#cats').innerHTML = DATA.categorias.map(c => `<button class="chip${cats.includes(c.id) ? ' sel' : ''}" data-c="${c.id}">${c.emoji} ${C.esc(c.nombre)}</button>`).join('');
+  C.$('#times').innerHTML = TIMES.map(([s, l]) => `<button class="chip${s === secs ? ' sel' : ''}" data-s="${s}">${l}</button>`).join('');
+  picker ||= C.playerPicker(C.$('#pls'), { min: 2, onChange: n => { players = n.slice(); } });
+  C.$('#plBox').hidden = mode === 'grupo';
+  C.$('#mine').innerHTML = [...mine.cosas.map((t, i) => ['cosas', i, t]), ...mine.criterios.map((t, i) => ['criterios', i, '📏 ' + t])]
+    .map(([k, i, t]) => `<span class="chip">${C.esc(t)} <button class="x" data-k="${k}" data-i="${i}">×</button></span>`).join('');
+}
+
+C.$('#modes').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mode = b.dataset.m; chipsSel('#modes', 'm', mode); renderSetup(); };
+C.$('#cats').onclick = e => {
+  const b = e.target.closest('[data-c]'); if (!b) return; const id = b.dataset.c;
+  cats = cats.includes(id) ? cats.filter(c => c !== id) : [...cats, id];
+  if (!cats.length) { cats = [id]; return C.toast('Deja al menos una'); }
+  C.set('ranking.cats', cats); renderSetup();
+};
+C.$('#times').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; secs = +b.dataset.s; C.set('ranking.secs', secs); renderSetup(); };
+function addMine(k, inp) {
+  const v = C.$(inp).value.trim(); if (!v) return;
+  if (!mine[k].includes(v)) mine[k].push(v);
+  C.set('ranking.mias', mine); C.$(inp).value = ''; renderSetup();
+}
+C.$('#addThing').onclick = () => addMine('cosas', '#myThing');
+C.$('#addCrit').onclick = () => addMine('criterios', '#myCrit');
+C.$('#mine').onclick = e => { const b = e.target.closest('.x'); if (!b) return; mine[b.dataset.k].splice(+b.dataset.i, 1); C.set('ranking.mias', mine); renderSetup(); };
+
+function pool() { return [...DATA.categorias.filter(c => cats.includes(c.id)).flatMap(c => c.cosas), ...mine.cosas]; }
+// Sin repetir en la partida: si se agotan, se vuelve a empezar
+function fresh(all, used, n) {
+  let left = [...new Set(all)].filter(x => !used.has(x));
+  if (left.length < n) { used.clear(); left = [...new Set(all)]; }
+  const r = C.shuffle(left).slice(0, n); r.forEach(x => used.add(x)); return r;
+}
+function newThings() { return fresh(pool(), usedT, 5); }
+function newCrit() { return fresh([...DATA.criterios, ...mine.criterios], usedC, 1)[0]; }
+
+C.$('#start').onclick = () => {
+  if (mode !== 'grupo' && players.length < 2) return C.toast('Añade al menos 2 jugadores');
+  history = []; totals = {}; usedT.clear(); usedC.clear(); newRound();
+};
+
+function newRound() {
+  const things = newThings();
+  const k = history.length % players.length;
+  round = { crit: newCrit(), things, order: [...things], turn: 0, ranks: {}, seq: [...players.slice(k), ...players.slice(0, k)] };
+  if (history.length) C.saveGame({ mode, players, history, totals, usedT: [...usedT], usedC: [...usedC] });
+  startTurn();
+}
+
+function startTurn() {
+  round.order = C.shuffle(round.things);
+  if (mode !== 'grupo') {
+    const w = round.seq[round.turn];
+    C.$('#passWho').innerHTML = C.avatar(w, 32) + ' ' + C.esc(w);
+    C.$('#passGo').textContent = mode === 'adivina' ? (round.turn ? `Adivinar el orden de ${round.seq[0]}` : 'Ordenar en secreto') : 'Soy yo, a ordenar';
+    C.show('pass');
+  }
+  else openPlay();
+}
+C.$('#passGo').onclick = openPlay;
+
+function openPlay() {
+  const sec = mode !== 'grupo', first = !sec || round.turn === 0, n = round.seq.length, w = round.seq[round.turn];
+  C.$('#crit').textContent = round.crit;
+  C.$('#roundLbl').textContent = 'Ronda ' + (history.length + 1);
+  C.$('#playWho').textContent = !sec ? '' : mode === 'adivina' && round.turn ? `${w}: ¿cómo lo ha ordenado ${round.seq[0]}? · ${round.turn}/${n - 1}` : `Turno de ${w} · ${round.turn + 1}/${n}`;
+  C.$('#reCrit').hidden = !first;
+  C.$('#rerolls').style.display = first ? '' : 'none';
+  C.$('#done').textContent = sec ? (round.turn < n - 1 ? 'Listo, siguiente' : 'Listo, ver resultado') : 'Fijar ranking';
+  renderList(); C.show('play'); startTimer();
+}
+
+function startTimer() {
+  clearInterval(timerH); const el = C.$('#timer'); el.hidden = !secs; if (!secs) return;
+  let left = secs; const draw = () => { el.textContent = `${left / 60 | 0}:${String(left % 60).padStart(2, '0')}`; el.classList.toggle('low', left <= 10); };
+  draw();
+  timerH = setInterval(() => {
+    left--; draw();
+    if (left <= 5 && left > 0) C.beep(660, .08);
+    if (left <= 0) { clearInterval(timerH); C.beep(330, .5, 'square'); C.vibrate(400); C.toast('¡Tiempo!'); }
+  }, 1000);
+}
+
+C.$('#reCrit').onclick = () => { round.crit = newCrit(); C.$('#crit').textContent = round.crit; C.$('#crit').classList.remove('pop'); void C.$('#crit').offsetWidth; C.$('#crit').classList.add('pop'); };
+C.$('#reThings').onclick = () => { round.things = newThings(); round.order = [...round.things]; renderList(true); };
+
+function renderList(anim) {
+  const n = round.order.length;
+  C.$('#list').innerHTML = round.order.map((t, i) => `<div class="it${anim ? ' pop' : ''}" data-i="${i}"><span class="n">${i + 1}</span><span class="t">${C.esc(t)}</span>
+    <span class="ar"><button data-mv="-1" ${i ? '' : 'disabled'} aria-label="Subir">▲</button><button data-mv="1" ${i < n - 1 ? '' : 'disabled'} aria-label="Bajar">▼</button></span></div>`).join('');
+}
+function move(i, j) { const o = round.order; const [x] = o.splice(i, 1); o.splice(j, 0, x); C.vibrate(10); renderList(); }
+
+// Arrastrar: el elemento sigue al dedo y los demás se apartan
+const list = C.$('#list');
+let drag = null;
+list.addEventListener('pointerdown', e => {
+  const it = e.target.closest('.it'); if (!it) return;
+  const mv = e.target.closest('[data-mv]');
+  if (mv) { const i = +it.dataset.i, j = i + +mv.dataset.mv; if (!mv.disabled) move(i, j); return; }
+  const items = C.$$('#list .it'), rects = items.map(x => x.getBoundingClientRect());
+  drag = { it, items, rects, i: +it.dataset.i, to: +it.dataset.i, y0: e.clientY, on: false, id: e.pointerId };
+  it.setPointerCapture(e.pointerId);
+});
+list.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dy = e.clientY - drag.y0;
+  if (!drag.on) { if (Math.abs(dy) < 6) return; drag.on = true; drag.it.classList.add('drag'); C.vibrate(15); }
+  const { rects, i, items } = drag, r = rects[i], mid = r.top + r.height / 2 + dy;
+  let to = 0; rects.forEach((q, k) => { if (k !== i && mid > q.top + q.height / 2) to++; });
+  to = Math.min(to, items.length - 1);
+  if (to !== drag.to) C.vibrate(8);
+  drag.to = to;
+  drag.it.style.transform = `translateY(${dy}px) scale(1.03)`;
+  const step = r.height + 8;
+  items.forEach((x, k) => { if (k === i) return; x.style.transform = (k > i && k <= to) ? `translateY(${-step}px)` : (k < i && k >= to) ? `translateY(${step}px)` : ''; });
+});
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const { i, to, on } = drag; drag = null;
+  if (on) move(i, to);
+}
+list.addEventListener('pointerup', endDrag);
+list.addEventListener('pointercancel', endDrag);
+
+C.$('#done').onclick = () => {
+  clearInterval(timerH);
+  if (mode === 'grupo') {
+    history.push({ crit: round.crit, order: [...round.order] });
+    C.toast('Ranking guardado ✔'); C.beep(880, .12); C.stat('ranking', 'rondas');
+    return newRound();
+  }
+  round.ranks[round.seq[round.turn]] = [...round.order];
+  if (++round.turn < round.seq.length) return startTurn();
+  mode === 'adivina' ? showGuess() : showResult();
+};
+
+// Media de posiciones; la puntuación es 100 menos la distancia (suma de |diferencia de puesto|) normalizada
+function showResult() {
+  const names = Object.keys(round.ranks), things = round.things, n = things.length;
+  const avg = Object.fromEntries(things.map(t => [t, names.reduce((s, p) => s + round.ranks[p].indexOf(t), 0) / names.length]));
+  const order = C.shuffle(things).sort((a, b) => avg[a] - avg[b]);
+  const maxD = Math.floor(n * n / 2);
+  const scores = names.map(p => {
+    const d = things.reduce((s, t) => s + Math.abs(round.ranks[p].indexOf(t) - order.indexOf(t)), 0);
+    return { p, pts: Math.round(100 * (1 - d / maxD)) };
+  }).sort((a, b) => b.pts - a.pts);
+  scores.forEach(s => totals[s.p] = (totals[s.p] || 0) + s.pts);
+  C.stat('ranking', 'rondas'); C.statPlayer('ranking', scores[0].p, 'gana');
+  history.push({ crit: round.crit, order, scores, ranks: round.ranks });
+  C.$('#resAvgH').textContent = 'Ranking medio'; C.$('#resH').textContent = '¿Quién piensa como el grupo?';
+  C.$('#resCrit').textContent = round.crit;
+  C.$('#resAvg').innerHTML = order.map(t => `<li>${C.esc(t)}</li>`).join('');
+  C.$('#resScores').innerHTML = scores.map((s, k) => `<div class="score">${k ? '' : '🏆'}${C.avatar(s.p, 28)}<b>${C.esc(s.p)}</b><div class="bar2" style="width:${Math.max(s.pts, 2)}px"></div><span>${s.pts}%</span></div>`).join('');
+  C.beep(880, .12); setTimeout(() => C.beep(1175, .2), 130);
+  C.shareButton?.('#result .dock', () => ({ game: 'ranking', subtitle: 'Total tras ' + history.length + (history.length === 1 ? ' ronda' : ' rondas'), rows: Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value, label: 'pts' })) }));
+  C.show('result');
+}
+// Adivina: 1 punto por cada posición clavada del ranking secreto
+function showGuess() {
+  const [boss, ...rest] = round.seq, order = round.ranks[boss];
+  const scores = rest.map(p => ({ p, hits: order.filter((t, i) => round.ranks[p][i] === t).length })).sort((a, b) => b.hits - a.hits);
+  scores.forEach(s => totals[s.p] = (totals[s.p] || 0) + s.hits);
+  C.stat('ranking', 'rondas'); if (scores[0].hits) C.statPlayer('ranking', scores[0].p, 'gana');
+  history.push({ crit: round.crit, order, by: boss });
+  C.$('#resCrit').textContent = round.crit;
+  C.$('#resAvgH').textContent = `El ranking de ${boss}`; C.$('#resH').textContent = 'Posiciones acertadas';
+  C.$('#resAvg').innerHTML = order.map(t => `<li>${C.esc(t)}</li>`).join('');
+  C.$('#resScores').innerHTML = scores.map((s, k) => `<div class="score">${k || !s.hits ? '' : '🏆'}${C.avatar(s.p, 28)}<b>${C.esc(s.p)}</b><div class="bar2" style="width:${Math.max(s.hits * 20, 2)}px"></div><span>${s.hits}/${order.length}</span></div>`).join('');
+  C.beep(880, .12); setTimeout(() => C.beep(1175, .2), 130);
+  C.shareButton?.('#result .dock', () => ({ game: 'ranking', subtitle: 'Total tras ' + history.length + (history.length === 1 ? ' ronda' : ' rondas'), rows: Object.entries(totals).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value, label: 'pts' })) }));
+  C.show('result');
+}
+C.$('#next').onclick = () => {
+  if (F && history.length >= F.preguntas) {
+    C.clearGame();
+    return C.fiesta.roundDone(Object.fromEntries(Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([p], k) => [p, 3 - k])));
+  }
+  newRound();
+};
+
+function showHist(from) {
+  back = from; clearInterval(timerH);
+  const tot = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+  C.$('#totals').innerHTML = tot.length ? `<h2>Marcador</h2><div class="card">${tot.map(([p, v], k) => `<div class="score">${['🥇', '🥈', '🥉'][k] || ''}${C.avatar(p, 28)}<b>${C.esc(p)}</b><span>${v} pts</span></div>`).join('')}</div><h2>Rankings</h2>` : '';
+  C.$('#histList').innerHTML = history.length ? history.map((h, k) => `<div class="card"><b>${k + 1}. ${C.esc(h.crit)}</b>${h.by ? ` <span class="sub">(de ${C.esc(h.by)})</span>` : ''}<ol>${h.order.map(t => `<li>${C.esc(t)}</li>`).join('')}</ol></div>`).join('') : '<div class="sub">Aún no hay rankings fijados.</div>';
+  C.show('hist');
+}
+C.$('#histBtn').onclick = () => showHist('play');
+C.$('#resHist').onclick = () => showHist('result');
+C.$('#histBack').onclick = () => { C.show(back); if (back === 'play') startTimer(); };
+C.$('#newGame').onclick = () => {
+  if (history.length) {
+    C.stat('ranking', 'partidas');
+  }
+  C.clearGame(); renderSetup(); C.show('setup');
+};
+
+Promise.all([C.json('cosas.json'), C.ready]).then(([d]) => {
+  DATA = d;
+  if (!cats || !cats.length) cats = d.categorias.filter(c => !c.extra).map(c => c.id);
+  renderSetup();
+  F = C.fiesta?.active() && C.fiesta.config('ranking');
+  if (F) { mode = 'secreto'; players = F.players.slice(); return C.$('#start').onclick(); }
+  C.resumePrompt({
+    onResume: g => { ({ mode, players, history, totals } = g); usedT = new Set(g.usedT); usedC = new Set(g.usedC); chipsSel('#modes', 'm', mode); newRound(); },
+    onNew: () => {},
+  });
+});
+</script>
+</body>
+</html>

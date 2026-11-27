@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#37474F">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>Detective</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--det:#455A64;--clue:#F9A825}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1}
+.lbl{font-weight:700;margin:14px 0 8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:16px;font-weight:600;color:var(--fg);text-align:left;width:100%}
+.pl small{margin-left:auto;color:var(--muted);font-weight:600}
+.pl.off{opacity:.5}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}
+.off .dot{background:var(--muted)}
+.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:8px;padding:2px 6px;background:var(--line);margin-left:6px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 8px;font-weight:700;color:var(--muted);font-size:14px}
+.top b{color:var(--fg);font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin-bottom:12px;position:sticky;top:0;z-index:2;background:var(--bg);padding:4px 0}
+.tabs button{flex:1;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-weight:700;font-size:15px}
+.tabs button.on{background:var(--det);border-color:var(--det);color:#fff}
+.rule{background:rgba(229,57,53,.12);color:var(--fg);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;margin-bottom:10px}
+.case{background:linear-gradient(160deg,rgba(69,90,100,.22),transparent 70%),var(--card)}
+.case h2{margin:0 0 6px;font-size:20px}
+.case p{margin:0;font-size:15px;line-height:1.45}
+.clue{display:flex;gap:10px;align-items:flex-start;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--clue);margin-bottom:8px;font-size:16px;line-height:1.4}
+.clue.x{border-left-color:var(--det)}
+.clue i{font-style:normal;font-size:20px}
+.next{font-size:13px;color:var(--muted);text-align:center;margin:6px 0 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it{position:relative;display:flex;align-items:center;gap:8px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;font-size:15px;font-weight:600;text-align:left;min-height:48px;line-height:1.2}
+.it .e{font-size:24px;flex:none}
+.it.x{opacity:.45;text-decoration:line-through}
+.it.q{border-color:var(--clue);box-shadow:0 0 0 2px var(--clue) inset}
+.it.sel{background:var(--det);border-color:var(--det);color:#fff}
+.it.sus{grid-column:1/-1}
+.it.sus small{display:block;font-weight:400;font-size:13px;color:var(--muted);margin-top:2px}
+.it.sel small{color:#eceff1}
+.it.x small{text-decoration:line-through}
+.hint{font-size:13px;color:var(--muted);margin:-2px 0 8px}
+.votes{font-size:14px;color:var(--muted);text-align:center;margin:8px 0}
+.warn{background:rgba(249,168,37,.18);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;margin-bottom:10px}
+.big{font-size:min(7vw,30px);font-weight:900;line-height:1.15;margin:8px 0;text-align:center}
+.emo{font-size:64px;text-align:center;margin:8px 0}
+.sol{display:flex;justify-content:center;gap:10px;margin:10px 0;flex-wrap:wrap}
+.sol div{flex:1;min-width:90px;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;font-weight:700;font-size:14px}
+.sol div span{display:block;font-size:34px}
+.stats{display:flex;justify-content:space-around;text-align:center;margin:10px 0;font-size:13px;color:var(--muted)}
+.stats b{display:block;font-size:24px;color:var(--fg)}
+.pass{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.dif .chip{flex:1}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🕵️ Detective</h1>
+  <p class="sub">De 3 a 8 jugadores. Un misterio, un culpable, un lugar y un objeto. Las pistas están repartidas en secreto entre vuestros móviles: solo hablando lo resolveréis.</p>
+  <div class="card"><b>Cómo se juega</b><p class="sub" style="margin:6px 0 0">Cada uno recibe sus pistas y tiene que contarlas en voz alta (¡sin enseñar el móvil!). Cada 3 minutos se desbloquea una pista extra para todos. Tachad en vuestras notas lo descartado y, cuando lo tengáis claro, acusad todos a la vez: quién, dónde y con qué. Cuanto más rápido y con menos fallos, más puntos.</p></div>
+  <div class="lbl">Tu nombre</div>
+  <input class="field" id="myName" maxlength="16" placeholder="Tu nombre">
+  <div class="lbl">Unirme a una sala</div>
+  <div class="row"><input class="field" id="joinCode" maxlength="4" placeholder="CÓDIGO" style="text-transform:uppercase;letter-spacing:4px;text-align:center"><button class="btn sec" id="joinBtn" style="height:50px">Unirme</button></div>
+  <div class="dock">
+    <button class="btn" id="hostBtn">📡 Crear sala</button>
+    <button class="btn sec" id="soloBtn">📱 Un solo móvil</button>
+  </div>
+</section>
+
+<section class="screen" id="name">
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub">Así te verán los demás.</p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre">
+  <div class="dock">
+    <button class="btn" id="nameOk">Entrar</button>
+    <button class="btn sec" id="nameCancel">Cancelar</button>
+  </div>
+</section>
+
+<section class="screen" id="lobby">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <p class="sub" style="text-align:center;margin-bottom:0">Código de la sala</p>
+  <div class="code" id="code">····</div>
+  <p class="sub" style="text-align:center">Entrad desde Cartos → «Unirme a una sala» <span id="status"></span></p>
+  <div class="lbl">Jugadores (<span id="lCount">0</span>)</div>
+  <div class="list" id="lPlayers"></div>
+  <div id="lDif"></div>
+  <div class="dock" id="lDock"></div>
+</section>
+
+<section class="screen" id="solo">
+  <a class="home" href="#" id="soloBack">‹ Volver</a>
+  <h1>📱 Un solo móvil</h1>
+  <p class="sub">Las pistas se leen por turnos pasando el móvil. Cada uno lee las suyas sin que las vean los demás.</p>
+  <div class="lbl">Jugadores (3 a 8)</div>
+  <div id="soloPlayers"></div>
+  <div class="lbl">Dificultad</div>
+  <div class="chips dif" id="soloDif"></div>
+  <div class="dock"><button class="btn" id="soloStart">🔎 Empezar caso</button></div>
+</section>
+
+<section class="screen" id="play">
+  <a class="home" href="#" data-quit>‹ Salir</a>
+  <div id="pBody" style="display:flex;flex-direction:column;flex:1"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const MIN = 3, MAX = 8, EXTRA_MS = 180e3, TRIES = 3;
+const DIFS = [['0', 'Cualquiera'], ['1', 'Fácil'], ['2', 'Media'], ['3', 'Difícil']];
+let room = null, S = null, ME = null, DATA = null, solo = false, tab = 'pistas', pick = [null, null, null], soloDif = '0', tick = null, seen = null;
+const dataP = C.json('casos.json').then(d => DATA = d);
+const caso = () => DATA && S && DATA.find(c => c.id === S.caso);
+const nameOf = id => (S && S.names && S.names[id]) || (room && (room.players.find(p => p.id === id) || {}).name) || id;
+const isHost = () => solo || (room && room.isHost);
+const elapsed = () => S && S.t0 ? Math.max(0, (S.tEnd || Date.now()) - S.t0) : 0;
+const clock = ms => { const s = Math.floor(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const points = (secs, fails) => Math.max(50, 1000 - Math.floor(secs / 2) - 200 * fails);
+
+// ---------- Sala ----------
+C.$('#myName').value = C.myName();
+function askName(then) {
+  C.$('#nameIn').value = C.myName();
+  C.$('#nameOk').onclick = () => {
+    const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+    C.setMyName(n); then(n);
+  };
+  C.show('name'); setTimeout(() => C.$('#nameIn').focus(), 50);
+}
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+C.$('#nameCancel').onclick = () => { history.replaceState(null, '', location.pathname); C.show('menu'); };
+C.$('#joinCode').onkeydown = e => { if (e.key === 'Enter') C.$('#joinBtn').click(); };
+
+function enter(code) {
+  const typed = C.$('#myName').value.trim(); if (typed) C.setMyName(typed);
+  const go = n => {
+    solo = false; ME = C.get('detective.mine.' + code, null);
+    room = Room.join(code, n, {
+      onPlayers() { if (room.isHost) hostSync(); render(); },
+      onState(s) {
+        if (s && s.game && s.game !== 'detective') { location.href = `../${s.game}/?sala=${room.code}`; return; }
+        S = s; if (room.isHost) hostSync(); render();
+      },
+      onMsg(d, from) {
+        if (d.t === 'priv') { ME = d.caso ? d : null; C.set('detective.mine.' + room.code, ME); render(); }
+        else if (room.isHost) hostMsg(d, from);
+      },
+      onStatus(s) { C.$('#status').textContent = s === 'open' ? '' : '· Reconectando…'; if (s === 'open') room.send({ t: 'hi' }); },
+    });
+    history.replaceState(null, '', `?sala=${code}`);
+    C.$('#code').textContent = code; S = null; render();
+  };
+  C.myName() ? go(C.myName()) : askName(go);
+}
+C.$('#hostBtn').onclick = () => enter(Room.newCode());
+C.$('#joinBtn').onclick = () => { const c = C.$('#joinCode').value.trim().toUpperCase(); if (c.length !== 4) return C.toast('El código tiene 4 letras'); enter(c); };
+C.$$('[data-quit]').forEach(b => b.onclick = e => {
+  e.preventDefault(); if (!confirm(solo ? '¿Abandonar el caso?' : '¿Salir de la sala?')) return;
+  C.clearGame(); room && room.leave(); room = null; S = null; solo = false; clearInterval(tick); tick = null;
+  history.replaceState(null, '', location.pathname); C.show('menu');
+});
+
+// ---------- Host (en modo un móvil, este mismo móvil hace de host) ----------
+function pub(patch) { S = { ...S, ...patch }; solo ? C.saveGame({ solo: S }) : room.setState(S); render(); }
+function hostSync() {
+  if (!S) return pub({ game: 'detective', phase: 'lobby', names: {}, order: [], dif: '0' }), hostSync();
+  const names = { ...S.names }; room.players.forEach(p => names[p.id] = p.name);
+  if (JSON.stringify(names) !== JSON.stringify(S.names)) pub({ names });
+  const deal = C.get('detective.deal.' + room.code, null);
+  if (S.phase !== 'lobby' && deal && deal.caso === S.caso) room.players.filter(p => p.online).forEach(p => sendPriv(p.id, deal));
+}
+function sendPriv(id, deal) {
+  const p = { t: 'priv', caso: deal.caso, idx: deal.hands[id] || [] };
+  if (!S.order.includes(id)) return;
+  if (id === room.me) { const was = JSON.stringify(ME); ME = p; C.set('detective.mine.' + room.code, ME); if (was !== JSON.stringify(p)) render(); } else room.send(p, id);
+}
+function act(d) { isHost() ? hostMsg(d, solo ? 'solo' : room.me) : room.send(d); }
+
+function chooseCase(dif) {
+  const done = C.get('detective.hechos', []);
+  let pool = DATA.filter(c => dif === '0' || String(c.dificultad) === dif);
+  const fresh = pool.filter(c => !done.includes(c.id));
+  if (fresh.length) pool = fresh; else C.set('detective.hechos', done.filter(id => !pool.some(c => c.id === id)));
+  return C.pick(pool);
+}
+function deal(c, ids) {
+  const hands = Object.fromEntries(ids.map(id => [id, []]));
+  C.shuffle(c.pistas.map((_, i) => i)).forEach((i, k) => hands[ids[k % ids.length]].push(i));
+  ids.forEach(id => hands[id].sort((a, b) => a - b));
+  return hands;
+}
+async function start(ids, dif) {
+  await dataP;
+  if (ids.length < MIN) return C.toast(`Hacen falta ${MIN} jugadores`);
+  const c = chooseCase(dif), hands = deal(c, ids);
+  const base = { phase: solo ? 'pass' : 'play', caso: c.id, order: ids, t0: Date.now(), tEnd: null, extra: 0, fails: 0, votes: {}, last: null, result: null, turn: 0 };
+  pick = [null, null, null]; tab = 'pistas';
+  if (solo) return pub({ ...base, hands });
+  C.set('detective.deal.' + room.code, { caso: c.id, hands });
+  pub(base);
+  ids.forEach(id => sendPriv(id, { caso: c.id, hands }));
+}
+function finish(ok) {
+  const secs = Math.floor((Date.now() - S.t0) / 1000);
+  pub({ phase: 'end', tEnd: Date.now(), result: { ok, secs, fails: S.fails, pts: ok ? points(secs, S.fails) : 0 } });
+}
+function accuse(t) {
+  const c = caso(), hits = t.filter((v, i) => v === c.solucion[i]).length;
+  if (hits === 3) return finish(true);
+  if (S.fails + 1 >= TRIES) { S.fails++; return finish(false); }
+  C.beep(200, .3); C.vibrate([80, 60, 80]);
+  pub({ fails: S.fails + 1, votes: {}, last: { wrong: t, hits } });
+}
+function hostMsg(d, from) {
+  if (d.t === 'hi') { const dl = C.get('detective.deal.' + room.code, null); return dl && dl.caso === S.caso && sendPriv(from, dl); }
+  if (!S) return;
+  if (d.t === 'dif' && S.phase === 'lobby') return pub({ dif: d.dif });
+  if (d.t === 'new') { clearInterval(tick); tick = null; return pub({ phase: 'lobby', order: [], votes: {}, result: null, caso: null }); }
+  if (d.t === 'seen' && S.phase === 'pass') return S.turn + 1 < S.order.length ? pub({ turn: S.turn + 1 }) : pub({ phase: 'play', t0: Date.now() });
+  if (d.t === 'vote' && S.phase === 'play' && (solo || S.order.includes(from))) {
+    if (solo) return accuse(d.v);
+    const votes = { ...S.votes, [from]: d.v };
+    if (Object.keys(votes).length < S.order.length) return pub({ votes });
+    const all = Object.values(votes).map(v => v.join());
+    if (all.every(v => v === all[0])) { S.votes = votes; return accuse(d.v); }
+    return pub({ votes: {}, last: { split: true } });
+  }
+  if (d.t === 'unvote' && S.phase === 'play') { const votes = { ...S.votes }; delete votes[from]; return pub({ votes }); }
+}
+function hostTick() {
+  if (!S || S.phase !== 'play' || !isHost()) return;
+  const c = caso(); if (!c) return;
+  const n = Math.min(c.extras.length, Math.floor(elapsed() / EXTRA_MS));
+  if (n > S.extra) { C.beep(660, .15); C.vibrate(60); pub({ extra: n }); }
+}
+function startTick() {
+  if (tick) return;
+  tick = setInterval(() => {
+    hostTick();
+    const t = C.$('#clock'); if (t) t.textContent = clock(elapsed());
+    const nx = C.$('#nextExtra'); if (nx && caso()) nx.textContent = nextText();
+  }, 1000);
+}
+const nextText = () => {
+  const c = caso(); if (S.extra >= c.extras.length) return 'Ya están todas las pistas extra.';
+  return `Próxima pista extra en ${clock((S.extra + 1) * EXTRA_MS - elapsed())}`;
+};
+
+// ---------- Un solo móvil ----------
+let picker = null;
+C.$('#soloBtn').onclick = () => {
+  solo = true; S = null; C.show('solo');
+  const el = C.$('#soloPlayers');
+  if (C.playerPicker) picker = C.playerPicker(el, { min: MIN });
+  else { el.innerHTML = '<textarea class="field" id="soloNames" style="height:120px;padding:10px" placeholder="Un nombre por línea"></textarea>'; C.$('#soloNames').value = C.players().join('\n'); }
+  const pd = () => paintDif(C.$('#soloDif'), soloDif, v => { soloDif = v; pd(); }); pd();
+};
+C.$('#soloBack').onclick = e => { e.preventDefault(); solo = false; C.show('menu'); };
+C.$('#soloStart').onclick = async () => {
+  const names = picker ? picker.names() : C.$('#soloNames').value.split('\n').map(s => s.trim()).filter(Boolean);
+  if (names.length < MIN || names.length > MAX) return C.toast(`De ${MIN} a ${MAX} jugadores`);
+  if (!picker) C.setPlayers(names);
+  S = { game: 'detective', names: Object.fromEntries(names.map(n => [n, n])) };
+  await start(names, soloDif);
+};
+function paintDif(el, cur, onPick) {
+  el.innerHTML = DIFS.map(([v, t]) => `<button class="chip ${cur === v ? 'sel' : ''}" data-dif="${v}">${t}</button>`).join('');
+  [...el.querySelectorAll('[data-dif]')].forEach(b => b.onclick = () => onPick(b.dataset.dif));
+}
+
+// ---------- Notas (solo en este móvil) ----------
+const noteKey = () => `detective.notas.${S.caso}.${solo ? 'solo' : room.code}`;
+const notes = () => C.get(noteKey(), { s: {}, l: {}, o: {} });
+function cycleNote(k, i) {
+  const n = notes(), v = n[k][i] || '';
+  n[k][i] = v === '' ? 'x' : v === 'x' ? 'q' : '';
+  C.set(noteKey(), n); C.vibrate(10); render();
+}
+
+// ---------- Pantallas ----------
+function myClues() {
+  const c = caso();
+  if (solo) return [];
+  return ME && ME.caso === S.caso ? ME.idx.map(i => c.pistas[i]) : null;
+}
+function cluesHTML(list, cls = '') { return list.map(t => `<div class="clue ${cls}"><i>${cls ? '🔓' : '🔍'}</i><div>${C.esc(t)}</div></div>`).join(''); }
+function extrasHTML() {
+  const c = caso(), ex = c.extras.slice(0, S.extra);
+  return `<div class="lbl">Pistas extra para todos (${S.extra}/${c.extras.length})</div>${cluesHTML(ex, 'x')}<div class="next" id="nextExtra">${nextText()}</div>`;
+}
+function tabPistas() {
+  const c = caso();
+  let h = `<div class="rule">🤫 No enseñes el móvil: lee tus pistas en voz alta o cuéntalas con tus palabras.</div>`;
+  h += `<div class="card case"><h2>${c.emoji} ${C.esc(c.titulo)}</h2><p>${C.esc(c.intro)}</p></div>`;
+  if (solo) {
+    h += `<div class="lbl">Repasar las pistas de…</div><div class="chips">${S.order.map((n, i) => `<button class="chip" data-who="${i}">${C.esc(n)}</button>`).join('')}</div>`;
+  } else {
+    const mine = myClues();
+    h += `<div class="lbl">Tus pistas secretas</div>` + (mine ? cluesHTML(mine) || '<p class="sub">No te ha tocado ninguna pista.</p>' : '<p class="sub">Recibiendo tus pistas…</p>');
+  }
+  return h + extrasHTML();
+}
+function tabNotas() {
+  const c = caso(), n = notes();
+  const it = (k, x, i, sus) => `<button class="it ${sus ? 'sus' : ''} ${n[k][i] || ''}" data-note="${k}${i}"><span class="e">${x.e}</span><span>${C.esc(x.n)}${sus ? `<small>${C.esc(x.d)}</small>` : ''}</span></button>`;
+  return `<p class="hint">Toca para tachar (✗) y otra vez para marcar como sospechoso (⭐). Estas notas solo están en tu móvil.</p>
+    <div class="lbl">🧑 Sospechosos</div><div class="grid">${c.sospechosos.map((x, i) => it('s', x, i, true)).join('')}</div>
+    <div class="lbl">📍 Lugares</div><div class="grid">${c.lugares.map((x, i) => it('l', x, i)).join('')}</div>
+    <div class="lbl">🔧 Objetos</div><div class="grid">${c.objetos.map((x, i) => it('o', x, i)).join('')}</div>`;
+}
+function tabAcusar() {
+  const c = caso(), mine = !solo && S.votes[room.me];
+  let h = '';
+  if (S.last && S.last.split) h += `<div class="warn">⚖️ No votasteis todos lo mismo. Poneos de acuerdo y volved a votar.</div>`;
+  if (S.last && S.last.wrong) h += `<div class="warn">❌ Fallasteis: ${S.last.wrong.map((v, i) => [c.sospechosos, c.lugares, c.objetos][i][v].n).map(C.esc).join(', ')}. Acertasteis ${S.last.hits} de 3. Os quedan ${TRIES - S.fails} intentos.</div>`;
+  if (mine) {
+    const v = mine;
+    h += `<div class="emo">🗳️</div><p class="sub" style="text-align:center">Has votado: <b>${C.esc(c.sospechosos[v[0]].n)}</b> en <b>${C.esc(c.lugares[v[1]].n)}</b> con <b>${C.esc(c.objetos[v[2]].n)}</b>.</p>`;
+    h += `<div class="votes">Han votado ${Object.keys(S.votes).length} de ${S.order.length}. Hace falta que todos votéis lo mismo.</div><div class="dock"><button class="btn sec" id="unvote">Cambiar mi voto</button></div>`;
+    return h;
+  }
+  const it = (k, x, i) => `<button class="it ${pick[k] === i ? 'sel' : ''}" data-pick="${k}${i}"><span class="e">${x.e}</span><span>${C.esc(x.n)}</span></button>`;
+  h += `<p class="hint">${solo ? 'Elegid entre todos' : 'Todos tenéis que votar lo mismo'}: quién, dónde y con qué. Os quedan ${TRIES - S.fails} intentos.</p>`;
+  h += `<div class="lbl">¿Quién?</div><div class="grid">${c.sospechosos.map((x, i) => it(0, x, i)).join('')}</div>`;
+  h += `<div class="lbl">¿Dónde?</div><div class="grid">${c.lugares.map((x, i) => it(1, x, i)).join('')}</div>`;
+  h += `<div class="lbl">¿Con qué?</div><div class="grid">${c.objetos.map((x, i) => it(2, x, i)).join('')}</div>`;
+  if (!solo && Object.keys(S.votes).length) h += `<div class="votes">Ya han votado: ${Object.keys(S.votes).map(id => C.esc(nameOf(id))).join(', ')}</div>`;
+  return h + `<div class="dock"><button class="btn" id="voteBtn" ${pick.includes(null) ? 'disabled' : ''}>⚖️ ${solo ? 'Acusar' : 'Votar acusación'}</button></div>`;
+}
+function playView() {
+  const c = caso();
+  const top = `<div class="top"><span>${c.emoji} ${'⭐'.repeat(c.dificultad)}</span><span>⏱ <b id="clock">${clock(elapsed())}</b></span><span>❌ ${S.fails}/${TRIES}</span></div>`;
+  const tabs = `<div class="tabs">${[['pistas', '🔍 Pistas'], ['notas', '📝 Notas'], ['acusar', '⚖️ Acusar']].map(([k, t]) => `<button data-tab="${k}" class="${tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  return top + tabs + `<div id="tabBody">${tab === 'notas' ? tabNotas() : tab === 'acusar' ? tabAcusar() : tabPistas()}</div>`;
+}
+function passView() {
+  const who = seen != null ? seen : S.turn, name = S.order[who], c = caso();
+  if (seen != null || S.reading) {
+    const list = S.hands[name].map(i => c.pistas[i]);
+    return `<div class="rule">🤫 Solo ${C.esc(name)} mira la pantalla.</div><div class="lbl">Pistas de ${C.esc(name)}</div>${cluesHTML(list)}<p class="sub">Memorízalas o apúntalas: luego tendrás que contarlas con tus palabras.</p><div class="dock"><button class="btn" id="hideClues">🙈 Ocultar y pasar el móvil</button></div>`;
+  }
+  return `<div class="pass"><div class="emo">📱</div><div class="big">Pasa el móvil a<br>${C.esc(name)}</div><p class="sub">Que nadie más mire la pantalla.</p></div><div class="dock"><button class="btn" id="showClues">Soy ${C.esc(name)}: ver mis pistas</button></div>`;
+}
+function endView() {
+  const c = caso(), r = S.result, sol = c.solucion;
+  const k = 'caso.' + c.id, rec = (C.statsData().games.detective || { max: {} }).max[k];
+  let h = r.ok ? `<div class="emo">🎉</div><div class="big">¡Caso resuelto!</div>` : `<div class="emo">🕳️</div><div class="big">El culpable se ha escapado</div>`;
+  h += `<div class="sol"><div><span>${c.sospechosos[sol[0]].e}</span>${C.esc(c.sospechosos[sol[0]].n)}</div><div><span>${c.lugares[sol[1]].e}</span>${C.esc(c.lugares[sol[1]].n)}</div><div><span>${c.objetos[sol[2]].e}</span>${C.esc(c.objetos[sol[2]].n)}</div></div>`;
+  h += `<div class="card case"><p>${C.esc(c.explicacion)}</p></div>`;
+  h += `<div class="stats"><div><b>${clock(r.secs * 1000)}</b>tiempo</div><div><b>${r.fails}</b>fallos</div><div><b id="pts">${r.pts}</b>puntos</div>${rec != null ? `<div><b>${rec}</b>récord</div>` : ''}</div>`;
+  return h + `<div class="dock">${isHost() ? '<button class="btn" data-new>🔎 Otro caso</button>' : '<p class="sub" style="text-align:center">El anfitrión puede abrir otro caso.</p>'}</div>`;
+}
+let statsDone = null;
+function endStats() {
+  const key = S.caso + S.t0; if (statsDone === key) return; statsDone = key;
+  const r = S.result;
+  C.stat('detective', 'partidas'); C.set('detective.hechos', [...new Set([...C.get('detective.hechos', []), S.caso])]);
+  if (r.ok) {
+    C.stat('detective', 'resueltos'); C.statMax('detective', 'caso.' + S.caso, r.pts); C.statMax('detective', 'puntos', r.pts);
+    (solo ? S.order : [C.myName()]).forEach(n => C.statPlayer('detective', n, 'resuelve'));
+  }
+  C.clearGame();
+}
+
+function render() {
+  if (!solo && !room) return;
+  if (!solo && (!S || S.phase === 'lobby' || !S.order.includes(room.me))) return lobby();
+  if (!DATA) return dataP.then(render);
+  if (!caso()) return;
+  C.show('play');
+  const sc = document.scrollingElement.scrollTop, scr = C.$('#play').scrollTop;
+  if (S.phase === 'end') { endStats(); C.$('#pBody').innerHTML = endView();
+    C.shareButton?.('#pBody .dock', () => ({ game: 'detective', subtitle: S.result.ok ? '🎉 ¡Caso resuelto!' : '🕳️ El culpable se ha escapado', note: `${clock(S.result.secs * 1000)} · ${S.result.fails} fallos`,
+      rows: S.order.map(nameOf).map(name => ({ name, value: S.result.pts, label: 'pts' })) })); }
+  else {
+    if (!solo) C.saveGame({ sala: room.code });
+    C.$('#pBody').innerHTML = S.phase === 'pass' ? passView() : playView();
+    if (S.phase === 'play') startTick();
+  }
+  document.scrollingElement.scrollTop = sc; C.$('#play').scrollTop = scr;
+  C.$$('#pBody [data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); C.$('#play').scrollTop = 0; document.scrollingElement.scrollTop = 0; });
+  C.$$('#pBody [data-note]').forEach(b => b.onclick = () => cycleNote(b.dataset.note[0], +b.dataset.note.slice(1)));
+  C.$$('#pBody [data-pick]').forEach(b => b.onclick = () => { pick[+b.dataset.pick[0]] = +b.dataset.pick.slice(1); render(); });
+  C.$$('#pBody [data-who]').forEach(b => b.onclick = () => { if (confirm(`¿Eres ${S.order[+b.dataset.who]}? Que nadie más mire.`)) { seen = +b.dataset.who; C.$('#pBody').innerHTML = passView(); bindPass(); } });
+  const vb = C.$('#voteBtn'); if (vb) vb.onclick = () => { if (pick.includes(null)) return; C.vibrate(30); act({ t: 'vote', v: pick.slice() }); };
+  const uv = C.$('#unvote'); if (uv) uv.onclick = () => act({ t: 'unvote' });
+  C.$$('#pBody [data-new]').forEach(b => b.onclick = () => {
+    if (!solo) return act({ t: 'new' });
+    S = null; C.clearGame(); C.$('#soloBtn').click();
+  });
+  bindPass();
+}
+function bindPass() {
+  const sh = C.$('#showClues'); if (sh) sh.onclick = () => { S.reading = true; render(); };
+  const hd = C.$('#hideClues'); if (hd) hd.onclick = () => {
+    if (seen != null) { seen = null; return render(); }
+    S.reading = false; act({ t: 'seen' });
+  };
+}
+
+function lobby() {
+  C.show('lobby');
+  const ps = room.players, on = ps.filter(p => p.online);
+  C.$('#lCount').textContent = on.length;
+  C.$('#lPlayers').innerHTML = ps.map(p => `<div class="pl ${p.online ? '' : 'off'}"><span class="dot"></span>${C.avatar(p.name, 26)} ${C.esc(p.name)}${p.id === room.me ? ' (tú)' : ''}${p.id === room.host ? '<span class="tag">anfitrión</span>' : ''}</div>`).join('');
+  const late = S && S.phase !== 'lobby' ? '<p class="sub" style="text-align:center">Hay un caso en curso; entrarás en el siguiente.</p>' : '';
+  const canStart = room.isHost && S && S.phase === 'lobby';
+  C.$('#lDif').innerHTML = canStart ? '<div class="lbl">Dificultad</div><div class="chips dif" id="lDifChips"></div>' : '';
+  if (canStart) paintDif(C.$('#lDifChips'), S.dif, v => act({ t: 'dif', dif: v }));
+  C.$('#lDock').innerHTML = canStart
+    ? `<p class="sub" style="text-align:center">${on.length < MIN ? `Mínimo ${MIN} jugadores` : on.length > MAX ? `Jugarán los ${MAX} primeros` : `${on.length} detectives`}</p><button class="btn" id="startBtn" ${on.length < MIN ? 'disabled' : ''}>🔎 Abrir caso</button>`
+    : late || '<p class="sub" style="text-align:center">Esperando a que el anfitrión abra un caso…</p>';
+  const sb = C.$('#startBtn'); if (sb) sb.onclick = () => start(on.map(p => p.id).slice(0, MAX), S.dif);
+}
+
+const q = new URLSearchParams(location.search).get('sala');
+if (q) enter(q);
+else C.ready.then(() => C.resumePrompt({
+  onResume: s => {
+    if (s.sala) return enter(s.sala);
+    if (s.solo) { solo = true; S = s.solo; S.reading = false; dataP.then(render); }
+  },
+  onNew: () => {},
+}));
+</script>
+</body>
+</html>

@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="¿Quién soy?">
+<meta name="theme-color" content="#E65100">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../../icon-180.png">
+<title>¿Quién soy?</title>
+<style>
+:root{--bg:#fafafa;--fg:#1c1c1e;--muted:#6b6b70;--primary:#E65100;--card:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f2f2f7;--muted:#98989f;--primary:#FFB300;--card:#1c1c1e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,system-ui,sans-serif;overscroll-behavior:none}
+.screen{position:fixed;inset:0;display:none;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 12px)}
+.screen.on{display:flex;flex-direction:column}
+h1{margin:0;font-size:34px;font-weight:900;color:var(--primary)}
+.bar{display:flex;align-items:center;gap:6px;margin:10px 0 4px}
+.chip{border:1px solid var(--muted);background:none;color:var(--fg);border-radius:10px;padding:7px 10px;font-size:14px}
+.chip.sel{background:var(--primary);border-color:var(--primary);color:#fff}
+.link{margin-left:auto;background:none;border:0;color:var(--primary);font-size:15px;font-weight:600}
+.sub{color:var(--muted);font-size:14px;margin:4px 0 10px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+.deck{min-height:120px;gap:6px;border-radius:20px;padding:14px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
+.deck:active{transform:scale(.94)}.deck.off{opacity:.45}
+.deck .e{font-size:34px}.deck b{font-size:16px;display:block}.deck small{opacity:.85;font-size:12px}
+.full{align-items:center;justify-content:center;text-align:center;color:#fff}
+.big{font-size:110px;font-weight:900;animation:pop .4s}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+#game{padding:0;transition:background .2s}
+#game .zones{position:absolute;inset:0;display:flex}#game .zones div{flex:1}
+#word{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:0 60px;text-align:center;font-weight:900;font-size:min(13vw,72px);line-height:1.05;pointer-events:none;color:#fff}
+#word.fx{animation:pop .3s}
+.ring{position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:calc(env(safe-area-inset-right) + 14px);width:76px;height:76px;pointer-events:none}
+.ring.warn{animation:pulse .5s infinite alternate}@keyframes pulse{to{transform:scale(1.08)}}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:26px}
+#score{position:absolute;top:calc(env(safe-area-inset-top) + 20px);left:calc(env(safe-area-inset-left) + 20px);color:#fff;font-weight:700;font-size:20px;pointer-events:none}
+#hint{position:absolute;bottom:calc(env(safe-area-inset-bottom) + 8px);left:0;right:0;text-align:center;color:#fff9;font-size:12px;pointer-events:none}
+#rotate{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:#000d;color:#fff;font-size:22px;font-weight:700;text-align:center;padding:30px}
+@media (orientation:portrait){#game.on #rotate,#ready.on #rotate{display:flex}}
+#summary{overflow-y:auto;-webkit-overflow-scrolling:touch;display:none}#summary.on{display:block}
+.head{text-align:center;padding-bottom:12px}.head .n{font-size:96px;font-weight:900;color:var(--primary);line-height:1}
+.btn{border:0;border-radius:22px;padding:12px 20px;font-size:16px;font-weight:600;background:var(--primary);color:#fff}
+.btn.o{background:none;border:1px solid var(--primary);color:var(--primary)}
+.row{display:flex;gap:10px;padding:10px 14px;border-radius:12px;margin-bottom:6px;font-size:16px}
+.row.ok{background:#2e7d3233}.row.ko{background:#c6282833}.row i{font-style:normal;font-weight:700}
+.ok i{color:#43a047}.ko i{color:#e53935}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--fg);max-width:320px}
+dialog::backdrop{background:#0008}
+.in{display:block;width:100%;margin-bottom:8px;padding:10px;border-radius:10px;border:1px solid var(--muted);background:var(--bg);color:var(--fg);font:inherit;font-size:16px;-webkit-user-select:text;user-select:text}
+textarea.in{resize:vertical}
+.deck{position:relative}.deck.new{background:none;border:2px dashed var(--muted);color:var(--fg)}
+.deck .ed{position:absolute;top:8px;right:8px;background:#0003;border:0;color:#fff;border-radius:50%;width:32px;height:32px;font-size:15px}
+body.skip #rotate{display:none!important}
+.opts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px}
+#roomBar{display:none;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 12px;font-size:14px;margin-bottom:4px}
+#roomBar b{font-size:22px;letter-spacing:4px;color:var(--primary)}
+#vid{width:100%;max-height:50vh;border-radius:14px;background:#000;margin:12px 0 6px;display:none}
+#vidBtns{display:none;gap:8px;justify-content:center;margin-bottom:12px}
+#watch{align-items:center;justify-content:center;text-align:center;color:#fff;background:#E65100;transition:background .2s}
+#wWord{font-size:min(14vw,64px);font-weight:900;line-height:1.05;margin:16px 0}
+#wList{width:100%;max-width:420px;overflow-y:auto;flex:1;margin-top:10px;text-align:left}
+#join{justify-content:center;gap:12px}
+input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:max(16px,1em)!important}
+</style>
+</head>
+<body>
+
+<section id="home" class="screen">
+  <a href="../../" style="color:var(--muted);text-decoration:none;font-weight:600;font-size:15px">‹ Cartos</a>
+  <h1>¿Quién soy?</h1>
+  <div class="bar" id="times"></div>
+  <div class="opts"><button class="chip" id="optRec">🎥 Grabar partida</button><button class="chip" id="optRoom">📡 Sala</button></div>
+  <div id="roomBar">Sala <b id="roomCode"></b><span id="roomPeople" style="color:var(--muted)"></span></div>
+  <div class="sub">Elige una categoría</div>
+  <div class="grid" id="decks"></div>
+</section>
+
+<section id="ready" class="screen full">
+  <div style="font-size:26px;font-weight:700">Ponte el móvil en la frente</div>
+  <div class="big" id="count">3</div>
+  <div style="opacity:.85">Abajo = ✔ Acierto · Arriba = ✖ Pasar</div>
+  <div id="rotate">📱↻<br>Gira el móvil en horizontal</div>
+</section>
+
+<section id="game" class="screen">
+  <div class="zones"><div id="zPass"></div><div id="zOk"></div></div>
+  <div id="score">✔ 0</div>
+  <div class="ring" id="ring"><svg viewBox="0 0 76 76" width="76" height="76"><circle cx="38" cy="38" r="33" fill="none" stroke="#fff4" stroke-width="7"/><circle id="arc" cx="38" cy="38" r="33" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" transform="rotate(-90 38 38)" stroke-dasharray="207.3" stroke-dashoffset="0"/></svg><span id="secs">60</span></div>
+  <div id="word"></div>
+  <div id="hint">Inclina abajo = acierto · arriba = pasar (o toca: izq. pasar · der. acierto)</div>
+  <div id="rotate">📱↻<br>Gira el móvil en horizontal</div>
+</section>
+
+<section id="summary" class="screen">
+  <div class="head">
+    <div id="sDeck" style="font-size:18px"></div>
+    <div class="n" id="sOk"></div>
+    <div id="sOkL" style="font-size:20px"></div>
+    <div id="sKo" style="color:var(--muted);font-size:14px;margin-bottom:16px"></div>
+    <button class="btn" id="again">Otra ronda</button>
+    <button class="btn o" id="toHome">Categorías</button>
+    <video id="vid" controls playsinline></video>
+    <div id="vidBtns"><button class="btn" id="vShare">Compartir vídeo</button><button class="btn o" id="vSave">Guardar</button></div>
+  </div>
+  <div id="list"></div>
+</section>
+
+<section id="join" class="screen">
+  <h1>¿Quién soy?</h1>
+  <div class="sub">Únete para ver la palabra y los aciertos en directo</div>
+  <input id="jName" class="in" placeholder="Tu nombre" maxlength="20">
+  <button class="btn" id="jGo">Entrar</button>
+</section>
+
+<section id="watch" class="screen">
+  <a href="../../" style="position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:16px;color:#fffc;text-decoration:none;font-weight:600">‹ Cartos</a>
+  <div id="wDeck" style="font-weight:700;opacity:.9;margin-top:30px"></div>
+  <div id="wInfo" style="font-size:18px;font-weight:700"></div>
+  <div id="wWord">Esperando…</div>
+  <div id="wList"></div>
+</section>
+
+<dialog id="settings">
+  <h3 style="margin-top:0">Ajustes</h3>
+  <p id="usedTxt"></p>
+  <label style="display:flex;gap:8px;align-items:center;margin-bottom:10px"><input type="checkbox" id="invert"> Invertir inclinación</label>
+  <label style="display:flex;gap:8px;align-items:center;margin-bottom:16px"><input type="checkbox" id="adult"> Mostrar mazos +18</label>
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="chip" id="closeS">Cerrar</button>
+    <button class="chip sel" id="reset">Restablecer palabras</button>
+  </div>
+</dialog>
+
+<dialog id="editor">
+  <h3 style="margin-top:0" id="edTitle">Mazo propio</h3>
+  <input id="edName" class="in" placeholder="Nombre del mazo" maxlength="30">
+  <textarea id="edWords" class="in" rows="9" placeholder="Una palabra o frase por línea"></textarea>
+  <div class="sub" id="edCount"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+    <button class="chip" id="edDel" style="margin-right:auto;color:#e53935;border-color:#e53935">Borrar</button>
+    <button class="chip" id="edCancel">Cancelar</button>
+    <button class="chip sel" id="edSave">Guardar</button>
+  </div>
+</dialog>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script src="decks.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let used = new Set(store.get('used', []));
+let seconds = store.get('secs', 60);
+let invert = store.get('invert', false);
+let adult = store.get('adult', false);
+let custom = C.get('headup.custom', []);
+let recOn = C.get('headup.rec', false);
+let room = null, F = null, fpi = 0, fpts = {};
+const COLORS = ['#546E7A', '#EF6C00', '#00838F', '#6A1B9A', '#2E7D32', '#AD1457'];
+const saveUsed = () => store.set('used', [...used]);
+
+function show(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+  if (id !== 'ready' && id !== 'game') C.lockLandscape(false);
+}
+
+function renderHome() {
+  $('times').innerHTML = '';
+  [30, 60, 90, 120].forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (t === seconds ? ' sel' : '');
+    b.textContent = t + 's';
+    b.onclick = () => { seconds = t; store.set('secs', t); renderHome(); };
+    $('times').append(b);
+  });
+  const s = document.createElement('button');
+  s.className = 'link'; s.textContent = '⚙ Ajustes';
+  s.onclick = () => { $('usedTxt').textContent = `Las palabras que ya han salido no se repiten. Llevas ${used.size} usadas.`; $('invert').checked = invert; $('adult').checked = adult; $('adult').parentNode.hidden = !C.setting?.('adult'); $('settings').showModal(); };
+  $('times').append(s);
+  $('optRec').classList.toggle('sel', recOn);
+  $('optRoom').classList.toggle('sel', !!room);
+  $('roomBar').style.display = room ? 'flex' : 'none';
+  $('decks').innerHTML = '';
+  const all = [...custom.map((d, i) => ({ ...d, emoji: '✏️', color: COLORS[i % COLORS.length], ci: i })), ...DECKS.filter(d => (adult && C.setting?.('adult')) || !d.adult)];
+  all.forEach(d => {
+    const left = d.words.filter(w => !used.has(w)).length;
+    const el = document.createElement('div');
+    el.className = 'deck' + (left ? '' : ' off');
+    el.style.background = `linear-gradient(135deg, ${d.color}, ${d.color}a6)`;
+    el.innerHTML = `<div class="e">${d.emoji}</div><div><b>${C.esc(d.name)}</b><small>${left ? `${left} de ${d.words.length} sin usar` : 'Agotado · restablece en Ajustes'}</small></div>`;
+    el.onclick = () => left && start(d);
+    if (d.ci != null) {
+      const e = document.createElement('button'); e.className = 'ed'; e.textContent = '✎';
+      e.onclick = ev => { ev.stopPropagation(); edit(d.ci); };
+      el.append(e);
+    }
+    $('decks').append(el);
+  });
+  const n = document.createElement('div');
+  n.className = 'deck new';
+  n.innerHTML = '<div class="e">➕</div><div><b>Crear mazo</b><small>Con tus propias palabras</small></div>';
+  n.onclick = () => edit(-1);
+  $('decks').append(n);
+  show('home');
+}
+$('closeS').onclick = () => $('settings').close();
+$('reset').onclick = () => { used = new Set(); saveUsed(); $('settings').close(); renderHome(); };
+$('invert').onchange = e => { invert = e.target.checked; store.set('invert', invert); };
+$('adult').onchange = e => { adult = e.target.checked; store.set('adult', adult); renderHome(); };
+
+$('optRec').onclick = () => { recOn = !recOn; C.set('headup.rec', recOn); renderHome(); };
+
+// Sala: este móvil (el de la frente) es el anfitrión; los demás miran
+function roomPeople(players) {
+  const n = players.filter(p => p.online && p.id !== room.me).length;
+  $('roomPeople').textContent = n ? `· ${n} ${n === 1 ? 'mirando' : 'mirando'}` : '· que se unan desde Cartos';
+}
+$('optRoom').onclick = () => {
+  if (room) { room.leave(); room = null; renderHome(); return; }
+  const code = Room.newCode();
+  room = Room.join(code, C.myName() || 'Frente', { onPlayers: roomPeople });
+  $('roomCode').textContent = code; $('roomPeople').textContent = '';
+  pub({ phase: 'home' });
+  renderHome();
+};
+function pub(extra) {
+  if (!room) return;
+  room.setState({ game: 'headup', deck: deck ? deck.name : '', emoji: deck ? deck.emoji : '', color: deck ? deck.color : '#E65100', results: results || [], left, ...extra });
+}
+
+let editing = -1;
+const edWords = () => [...new Set($('edWords').value.split('\n').map(w => w.trim()).filter(Boolean))];
+const edCount = () => { const n = edWords().length; $('edCount').textContent = n + (n === 1 ? ' palabra' : ' palabras') + (n < 5 ? ' · mínimo 5' : ''); };
+function edit(i) {
+  editing = i;
+  const d = custom[i] || { name: '', words: [] };
+  $('edTitle').textContent = i < 0 ? 'Nuevo mazo' : 'Editar mazo';
+  $('edName').value = d.name; $('edWords').value = d.words.join('\n');
+  $('edDel').style.display = i < 0 ? 'none' : '';
+  edCount();
+  $('editor').showModal();
+}
+$('edWords').oninput = edCount;
+$('edCancel').onclick = () => $('editor').close();
+$('edSave').onclick = () => {
+  const name = $('edName').value.trim() || 'Mi mazo', words = edWords();
+  if (words.length < 5) { C.toast('Pon al menos 5 palabras'); return; }
+  if (editing < 0) custom.push({ name, words }); else custom[editing] = { name, words };
+  C.set('headup.custom', custom); $('editor').close(); renderHome();
+};
+$('edDel').onclick = () => {
+  if (!confirm('¿Borrar este mazo?')) return;
+  custom.splice(editing, 1); C.set('headup.custom', custom); $('editor').close(); renderHome();
+};
+
+// Sonido
+let ac;
+document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+function beep(freq, ms, type = 'sine', vol = 0.3) {
+  if (C.setting && !C.setting('sound')) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = freq; g.gain.value = vol;
+    o.connect(g); g.connect(ac.destination);
+    g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + ms / 1000);
+    o.start(); o.stop(ac.currentTime + ms / 1000);
+  } catch {}
+}
+const vib = ms => C.vibrate(ms);
+const sOk = () => { beep(880, 120); setTimeout(() => beep(1320, 180), 110); vib(60); };
+const sKo = () => { beep(220, 300, 'sawtooth', 0.2); vib(200); };
+
+// Sensor
+let tiltCb = null, armed = false;
+// iOS da z negativa con la pantalla hacia arriba; Android (como dice la spec) positiva
+const iOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let hasSensor = false;
+function askMotion() {
+  // Ambas a la vez y sin await previo: iOS exige que se pidan dentro del gesto del usuario
+  const reqs = [];
+  if (typeof DeviceMotionEvent !== 'undefined' && DeviceMotionEvent.requestPermission) reqs.push(DeviceMotionEvent.requestPermission());
+  if (typeof DeviceOrientationEvent !== 'undefined' && DeviceOrientationEvent.requestPermission) reqs.push(DeviceOrientationEvent.requestPermission());
+  return Promise.all(reqs.map(p => p.catch(() => 'denied')));
+}
+window.addEventListener('devicemotion', e => {
+  const a = e.accelerationIncludingGravity; if (!a || a.z == null) return;
+  hasSensor = true; if (!tiltCb) return;
+  // z > 0 => pantalla hacia el suelo
+  let z = a.z * (iOS ? 1 : -1) * (invert ? -1 : 1);
+  if (!armed) { if (Math.abs(z) < 4) armed = true; return; }
+  if (z > 7) { armed = false; tiltCb(true); }
+  else if (z < -7) { armed = false; tiltCb(false); }
+});
+
+// Grabación con la cámara frontal (opcional)
+let stream = null, rec = null, chunks = [], vidBlob = null;
+async function camOn() {
+  if (!recOn || stream) return;
+  const md = navigator.mediaDevices;
+  try { stream = await md.getUserMedia({ video: { facingMode: 'user' }, audio: true }); }
+  catch { try { stream = await md.getUserMedia({ video: { facingMode: 'user' } }); C.toast('Sin micrófono: se graba sin sonido'); } catch { stream = null; } }
+  if (!stream) { stream = null; recOn = false; C.set('headup.rec', false); C.toast('Sin cámara: se juega sin grabar'); }
+}
+function recStart() {
+  vidBlob = null;
+  if (!stream || typeof MediaRecorder === 'undefined') return;
+  const type = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t));
+  try { rec = new MediaRecorder(stream, type ? { mimeType: type } : {}); } catch { rec = null; return; }
+  chunks = [];
+  rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+  rec.onstop = () => { vidBlob = new Blob(chunks, { type: rec.mimeType || 'video/webm' }); showVid(); };
+  rec.start(1000);
+}
+function recStop() {
+  if (rec && rec.state !== 'inactive') rec.stop();
+  if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+}
+function showVid() {
+  const v = $('vid');
+  if (v.src) URL.revokeObjectURL(v.src);
+  const has = !!(vidBlob && vidBlob.size);
+  v.style.display = has ? 'block' : 'none';
+  $('vidBtns').style.display = has ? 'flex' : 'none';
+  if (has) v.src = URL.createObjectURL(vidBlob); else v.removeAttribute('src');
+}
+const vidName = () => 'quien-soy-' + new Date().toISOString().slice(0, 16).replace(/[-:T]/g, '') + '.' + (vidBlob.type.includes('mp4') ? 'mp4' : 'webm');
+$('vSave').onclick = () => C.saveFile(vidBlob, vidName());
+$('vShare').onclick = () => C.shareFile(vidBlob, vidName(), '¿Quién soy?');
+
+let wakeLock = null;
+async function keepAwake(on) {
+  try { if (on && 'wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); else if (wakeLock) { wakeLock.release(); wakeLock = null; } } catch {}
+}
+
+let deck, queue, current, results, left, flashing, timer;
+const landscape = () => matchMedia('(orientation: landscape)').matches;
+addEventListener('pagehide', () => C.lockLandscape(false));
+
+async function start(d) {
+  deck = d;
+  await Promise.all([askMotion(), camOn()]);
+  beep(1, 1, 'sine', 0.0001);
+  keepAwake(true);
+  C.lockLandscape(true);
+  $('ready').style.background = d.color;
+  show('ready');
+  pub({ phase: 'ready', word: '', results: [] });
+  let c = 3; $('count').textContent = c;
+  document.body.classList.remove('skip');
+  const tick = () => {
+    if (!landscape()) { setTimeout(tick, 300); return; }
+    setTimeout(() => {
+      c--;
+      if (c > 0) { const n = $('count'); n.textContent = c; n.style.animation = 'none'; n.offsetWidth; n.style.animation = ''; tick(); }
+      else play();
+    }, 1000);
+  };
+  tick();
+}
+
+function setWord(text, fx) {
+  const w = $('word'); w.textContent = text;
+  w.classList.remove('fx'); w.offsetWidth; w.classList.add('fx');
+  w.style.fontSize = fx ? 'min(15vw,80px)' : '';
+}
+
+function play() {
+  queue = deck.words.filter(w => !used.has(w)).sort(() => Math.random() - 0.5);
+  results = []; left = seconds; flashing = false; armed = false;
+  current = queue.shift();
+  $('game').style.background = deck.color;
+  $('score').textContent = '✔ 0';
+  $('hint').textContent = hasSensor ? 'Inclina abajo = acierto · arriba = pasar (o toca: izq. pasar · der. acierto)' : 'Toca: izquierda = pasar · derecha = acierto';
+  setWord(current);
+  updateRing();
+  show('game');
+  pub({ phase: 'play', word: current });
+  recStart();
+  tiltCb = answer;
+  timer = setInterval(() => {
+    left--; updateRing(); pub({ phase: 'play', word: current });
+    if (left > 0 && left <= 10) { beep(1000, 80); vib(40); }
+    if (left <= 0) end();
+  }, 1000);
+}
+
+function updateRing() {
+  $('secs').textContent = left;
+  $('arc').style.strokeDashoffset = 207.3 * (1 - left / seconds);
+  const warn = left <= 10;
+  $('arc').style.stroke = warn ? '#FFEB3B' : '#fff';
+  $('ring').classList.toggle('warn', warn);
+  if (!flashing) $('game').style.background = warn && left % 2 === 0 ? deck.color + 'bf' : deck.color;
+}
+
+function answer(ok) {
+  if (flashing || left <= 0) return;
+  results.push({ word: current, ok }); used.add(current); saveUsed();
+  flashing = true;
+  ok ? sOk() : sKo();
+  $('game').style.background = ok ? '#2E7D32' : '#C62828';
+  $('score').textContent = '✔ ' + results.filter(r => r.ok).length;
+  setWord(ok ? '¡ACIERTO!' : 'PASO', true);
+  pub({ phase: 'play', word: current, flash: ok ? 'ok' : 'ko' });
+  setTimeout(() => {
+    if (left <= 0) return;
+    if (!queue.length) { end(); return; }
+    current = queue.shift(); flashing = false;
+    pub({ phase: 'play', word: current });
+    $('game').style.background = deck.color;
+    setWord(current);
+  }, 700);
+}
+$('zPass').onclick = () => answer(false);
+$('zOk').onclick = () => answer(true);
+
+function end() {
+  clearInterval(timer); tiltCb = null; recStop();
+  if (!flashing && current) { results.push({ word: current, ok: false }); used.add(current); saveUsed(); }
+  left = 0;
+  beep(660, 600, 'square', 0.2); vib(500);
+  setTimeout(summary, 900);
+}
+
+function summary() {
+  keepAwake(false);
+  C.lockLandscape(false);
+  const ok = results.filter(r => r.ok).length;
+  C.stat('headup', 'aciertos', ok); C.stat('headup', 'pases', results.length - ok);
+  C.stat('headup', 'rondas'); C.statMax('headup', 'aciertos', ok);
+  $('sDeck').textContent = deck.emoji + ' ' + deck.name;
+  $('sOk').textContent = ok;
+  $('sOkL').textContent = ok === 1 ? 'acierto' : 'aciertos';
+  $('sKo').textContent = (results.length - ok) + (results.length - ok === 1 ? ' pasada' : ' pasadas');
+  $('list').innerHTML = results.map(r => `<div class="row ${r.ok ? 'ok' : 'ko'}"><i>${r.ok ? '✔' : '✖'}</i>${C.esc(r.word)}</div>`).join('');
+  showVid();
+  pub({ phase: 'end', word: '' });
+  show('summary');
+  $('summary').scrollTop = 0;
+  C.shareButton?.($('again').parentElement, () => ({ game: 'headup', subtitle: deck.emoji + ' ' + deck.name, rows: [{ name: C.myName() || 'Yo', value: ok, label: ok === 1 ? 'acierto' : 'aciertos' }], note: (results.length - ok) + ' pasadas' }));
+  if (F) { $('toHome').hidden = true; fpts[F.players[fpi]] = ok; fpi++; $('again').textContent = fpi < F.players.length ? 'Turno de ' + F.players[fpi] : 'Ver marcador'; }
+}
+function fiestaTurn() {
+  const ds = DECKS.filter(d => !d.adult && d.words.some(w => !used.has(w)));
+  C.toast('Turno de ' + F.players[fpi]);
+  start(C.pick(ds.length ? ds : DECKS.filter(d => !d.adult)));
+}
+$('again').onclick = () => F ? (fpi < F.players.length ? fiestaTurn() : C.fiesta.roundDone(fpts)) : deck.words.some(w => !used.has(w)) ? start(deck) : renderHome();
+$('toHome').onclick = renderHome;
+
+
+// Invitado: ?sala=CODE
+function watch(st) {
+  if (!st) return;
+  $('watch').style.background = st.flash === 'ok' ? '#2E7D32' : st.flash === 'ko' ? '#C62828' : st.color;
+  $('wDeck').textContent = st.deck ? st.emoji + ' ' + st.deck : '';
+  const ok = st.results.filter(x => x.ok).length;
+  $('wInfo').textContent = st.phase === 'play' ? `⏱ ${st.left}s · ✔ ${ok}` : st.phase === 'end' ? `Fin: ${ok} ${ok === 1 ? 'acierto' : 'aciertos'}` : '';
+  $('wWord').textContent = st.phase === 'play' ? (st.flash === 'ok' ? '¡ACIERTO!' : st.flash === 'ko' ? 'PASO' : st.word)
+    : st.phase === 'ready' ? 'Preparados…' : st.phase === 'end' ? '¡Tiempo!' : 'Esperando a que empiece…';
+  $('wList').innerHTML = st.results.slice().reverse().map(x => `<div class="row ${x.ok ? 'ok' : 'ko'}"><i>${x.ok ? '✔' : '✖'}</i>${C.esc(x.word)}</div>`).join('');
+}
+function joinRoom(code) {
+  Room.join(code, C.myName(), { onState: watch });
+  show('watch');
+}
+const sala = new URLSearchParams(location.search).get('sala');
+if (sala) {
+  if (C.myName()) joinRoom(sala);
+  else {
+    show('join');
+    $('jGo').onclick = () => { const n = $('jName').value.trim(); if (!n) return; C.setMyName(n); joinRoom(sala); };
+  }
+} else C.ready.then(() => {
+  F = C.fiesta?.active() && C.fiesta.config('headup');
+  if (F) { seconds = F.tiempo; fiestaTurn(); } else renderHome();
+});
+</script>
+</body>
+</html>

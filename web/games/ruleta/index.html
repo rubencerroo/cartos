@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#AD1457">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Ruleta de chupitos</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#AD1457}
+@media (prefers-color-scheme:dark){:root{--primary:#F06292}}
+:root[data-theme=light]{--primary:#AD1457}:root[data-theme=dark]{--primary:#F06292}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+#aviso{align-items:center;justify-content:center;text-align:center}
+#aviso .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.top{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:800;margin:4px 0 8px}
+.top .left{margin-left:auto;color:var(--muted);font-weight:600;font-size:14px}
+.wheel{position:relative;width:min(84vw,340px);aspect-ratio:1;margin:14px auto 6px;touch-action:none;user-select:none}
+.wheel canvas{width:100%;height:100%;display:block;cursor:grab}
+.wheel .pin{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:30px solid var(--fg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));z-index:1}
+.wheel .hub{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--card);border:4px solid var(--fg);display:flex;align-items:center;justify-content:center;font-size:24px;pointer-events:none}
+.hintc{text-align:center;color:var(--muted);font-size:13px;margin:0 0 8px}
+.res{background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:12px 14px;margin-bottom:6px}
+.res h2{margin:0 0 4px;font-size:22px}
+.res p{margin:0;font-size:16px;line-height:1.35}
+.res .q{margin-top:8px;font-weight:700}
+.picks{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.picks .chip.done{opacity:.5}
+.rl-new{display:flex;gap:8px;margin-top:10px}.rl-new .btn{width:auto;height:50px}
+.act{display:flex;flex-direction:column;gap:6px}
+.act div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:15px}
+.act span{flex:1}.act button{border:0;background:none;color:var(--muted);font-size:18px}
+.score{display:flex;flex-direction:column;gap:6px}
+.srow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow.cur{border-color:var(--primary)}
+.srow span{flex:1}.srow b{min-width:28px;text-align:center}
+.srow button{border:0;width:36px;height:36px;border-radius:50%;background:var(--line);color:var(--text);font-size:20px;font-weight:900}
+.erow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.erow input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--primary)}
+.erow b{font-size:20px;width:28px;text-align:center;flex:none}
+.erow .field{height:42px;font-size:15px;padding:0 10px;flex:1;min-width:0}
+.erow .del{border:0;background:none;color:var(--muted);font-size:18px;flex:none}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+#fin{text-align:center}
+#fin .big{font-size:90px;line-height:1}
+#fin .score{text-align:left}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Se puede jugar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🎡 Ruleta de chupitos</h1>
+  <p class="sub">Gira la ruleta y cumple lo que salga. Elegís vosotros qué casillas entran.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">¿A quién le toca?</div>
+  <div class="chips" id="whos"></div>
+  <div class="dock"><button class="btn sec" id="editBtn">✏️ Casillas</button><button class="btn" id="go">Empezar partida</button></div>
+</section>
+
+<section id="casillas" class="screen">
+  <a class="home" href="#" id="edBack">‹ Volver</a>
+  <h1>✏️ Casillas</h1>
+  <p class="sub">Marca las que entran en la ruleta (de 4 a 16) y cambia el texto si quieres. Las que añadas valen 1 trago.</p>
+  <div id="edList"></div>
+  <form class="rl-new" id="edAdd"><input class="field" id="edTxt" maxlength="30" placeholder="Nueva casilla (bebe 1)" autocomplete="off"><button class="btn">＋</button></form>
+  <div class="dock"><button class="btn sec" id="edReset">Restaurar las de serie</button><button class="btn" id="edOk">Guardar</button></div>
+</section>
+
+<section id="play" class="screen">
+  <a class="home" href="#" id="quit">‹ Terminar</a>
+  <div class="top"><span id="who"></span><span class="left" id="left"></span></div>
+  <div class="wheel" id="wheel"><div class="pin"></div><canvas id="cv"></canvas><div class="hub" id="hubIco">🎡</div></div>
+  <p class="hintc" id="wHint">Arrastra la ruleta para girarla o pulsa el botón</p>
+  <button class="btn" id="spin">Girar</button>
+  <div class="res" id="res" hidden></div>
+  <div class="lbl" id="actLbl">Reglas y comodines</div>
+  <div class="act" id="act"></div>
+  <div class="lbl" id="scoreLbl"></div>
+  <div class="score" id="score"></div>
+  <div class="dock"><button class="btn sec" id="endBtn">Ver ranking y terminar</button></div>
+</section>
+
+<section id="fin" class="screen">
+  <div class="big">🏁</div>
+  <h1>Fin de la partida</h1>
+  <p class="sub" id="finSub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const ID = 'ruleta';
+const MODES = { alc: '🍺 Con tragos', puntos: '⭐ Sin alcohol: puntos' };
+const WHOS = { turnos: '🔄 Por turnos', ruleta: '🎯 Ruleta de nombres' };
+const COLS = ['#E53935', '#8E24AA', '#1E88E5', '#00897B', '#F4511E', '#3949AB', '#7CB342', '#D81B60', '#FB8C00', '#5E35B1', '#039BE5', '#6D4C41'];
+const AVISO = 8, MAXN = 3, MINC = 4, MAXC = 16;
+let DEF = [], VERDADES = [], RETOS = [], F = null, picker = null;
+let cfg = Object.assign({ mode: 'alc', who: 'turnos' }, C.get(ID + '.cfg', {}));
+let players = C.players().slice();
+const S = { players: [], cast: [], turn: 0, phase: 'cast', cur: null, res: null, drinks: {}, comodin: {}, custom: [], done: [], q: '', mode: 'alc', who: 'turnos', spins: 0, limit: 0 };
+
+const casillas = () => (C.get(ID + '.cast', null) || DEF.map(c => ({ ...c, on: true }))).map(c => ({ ...c, n: Math.min(MAXN, Math.max(0, +c.n || 0)) }));
+const sober = () => S.mode !== 'alc';
+const unit = n => sober() ? (n === 1 ? 'punto' : 'puntos') : (n === 1 ? 'trago' : 'tragos');
+const tx = s => !sober() ? s : s
+  .replace(/\bbebéis\b/gi, 'sumáis').replace(/\bbeben\b/gi, 'suman').replace(/\bbebes\b/gi, 'sumas').replace(/\bbeba\b/gi, 'sume').replace(/\bbebe\b/gi, 'suma').replace(/\bbeber\b/gi, 'sumar')
+  .replace(/\btragos\b/gi, 'puntos').replace(/\btrago\b/gi, 'punto')
+  .replace(/Vaso de agua para todo el mundo\. /i, 'Descanso para todo el mundo. ');
+function save() { C.saveGame(S); }
+
+// --- Configuración ---
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${cfg[key] === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = b.dataset.k; C.set(ID + '.cfg', cfg); setup(); };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  chips(C.$('#modes'), MODES, 'mode');
+  chips(C.$('#whos'), WHOS, 'who');
+}
+C.$('#ageOk').onclick = () => {
+  if (F) return start(F.players, F.players.length * 2);
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { Object.assign(S, s); render(); C.show('play'); }, onNew: () => {} });
+};
+C.$('#go').onclick = () => {
+  if (players.length < 2) return C.toast('Hacen falta al menos 2 jugadores');
+  start(players, 0);
+};
+function start(names, limit) {
+  let cast = casillas().filter(c => c.on);
+  if (cast.length < MINC) cast = DEF.slice();
+  Object.assign(S, { players: names.slice(), cast: C.shuffle(cast.slice(0, MAXC)), turn: 0, cur: null, res: null, drinks: Object.fromEntries(names.map(n => [n, 0])), comodin: {}, custom: [], done: [], q: '', mode: F ? 'alc' : cfg.mode, who: F ? 'turnos' : cfg.who, spins: 0, limit });
+  S.phase = S.who === 'ruleta' ? 'name' : 'cast';
+  rot = 0; render(); save(); C.show('play');
+}
+
+const enterSubmit = el => { if (el) el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.form.requestSubmit(); } }; };
+
+// --- Editor de casillas ---
+enterSubmit(C.$('#edTxt'));
+let ed = [];
+function editor(list) {
+  ed = list || casillas();
+  C.$('#edList').innerHTML = ed.map((c, i) => `<div class="erow"><input type="checkbox" data-i="${i}"${c.on ? ' checked' : ''}><b>${c.e}</b><input class="field" data-i="${i}" maxlength="30" value="${C.esc(c.t)}">${c.x ? `<button class="del" data-i="${i}">✕</button>` : ''}</div>`).join('');
+  C.show('casillas');
+}
+const edRead = () => C.$$('#edList .erow').forEach((r, i) => { ed[i].on = r.querySelector('[type=checkbox]').checked; ed[i].t = r.querySelector('.field').value.trim() || ed[i].t; });
+C.$('#editBtn').onclick = () => editor();
+C.$('#edBack').onclick = e => { e.preventDefault(); C.show('setup'); };
+C.$('#edReset').onclick = () => { C.set(ID + '.cast', null); editor(); C.toast('Casillas de serie restauradas'); };
+C.$('#edList').onclick = e => { const b = e.target.closest('.del'); if (!b) return; edRead(); ed.splice(+b.dataset.i, 1); editor(ed); };
+C.$('#edAdd').onsubmit = e => {
+  e.preventDefault();
+  const v = C.$('#edTxt').value.trim(); if (!v) return;
+  if (/vaso entero|de un trago|hasta el fondo|bébete|bebete/i.test(v)) return C.toast('Mejor sin vasos enteros 😉');
+  edRead(); ed.push({ e: '✨', t: v, k: 'yo', n: 1, d: v, on: true, x: 1 }); C.$('#edTxt').value = ''; editor(ed);
+};
+C.$('#edOk').onclick = () => {
+  edRead();
+  const on = ed.filter(c => c.on).length;
+  if (on < MINC || on > MAXC) return C.toast(`Marca entre ${MINC} y ${MAXC} casillas (llevas ${on})`);
+  C.set(ID + '.cast', ed);
+  C.toast('Casillas guardadas'); C.show('setup');
+};
+
+// --- Ruleta ---
+const cv = C.$('#cv'), ctx = cv.getContext('2d');
+let rot = 0, vel = 0, raf = 0, lastIdx = -1, drag = null;
+const segs = () => S.phase === 'name' ? S.players.map(p => ({ t: p, e: C.playerInfo(p).emoji, c: C.playerInfo(p).color })) : S.cast.map((c, i) => ({ t: tx(c.t), e: c.e, c: COLS[i % COLS.length] }));
+const idxAt = r => { const n = segs().length, a = ((-r % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI); return Math.floor(a / (2 * Math.PI / n)) % n; };
+function draw() {
+  const px = Math.round(cv.clientWidth * (devicePixelRatio || 1));
+  if (!px) return;
+  if (cv.width !== px) cv.width = cv.height = px;
+  const L = segs(), n = L.length, R = px / 2, a = 2 * Math.PI / n;
+  ctx.clearRect(0, 0, px, px);
+  ctx.save(); ctx.translate(R, R); ctx.rotate(rot - Math.PI / 2);
+  L.forEach((s, i) => {
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, R - 4, i * a, (i + 1) * a); ctx.closePath();
+    ctx.fillStyle = s.c; ctx.fill(); ctx.lineWidth = px / 170; ctx.strokeStyle = '#fff'; ctx.stroke();
+    ctx.save(); ctx.rotate(i * a + a / 2); ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#fff';
+    const fs = Math.min(px / 22, R * a * .42);
+    ctx.font = `800 ${fs}px system-ui,sans-serif`;
+    let t = s.t; while (t.length > 3 && ctx.measureText(t).width > R * .52) t = t.slice(0, -2) + '…';
+    ctx.fillText(t, R - 14 * px / 340, 0);
+    ctx.font = `${fs * 1.2}px system-ui,sans-serif`; ctx.textAlign = 'center'; ctx.fillText(s.e, R * .32, 0);
+    ctx.restore();
+  });
+  ctx.restore();
+  ctx.beginPath(); ctx.arc(R, R, R - 3, 0, 2 * Math.PI); ctx.lineWidth = px / 60; ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--fg') || '#222'; ctx.stroke();
+}
+function tick(i) { if (i === lastIdx) return; lastIdx = i; C.beep(1400, .025, 'square'); C.vibrate(5); }
+function spin(v) {
+  if (S.res || raf || drag) return;
+  vel = v; lastIdx = idxAt(rot);
+  C.$('#spin').disabled = true; C.$('#wHint').textContent = '¡Girando!';
+  let t0 = performance.now();
+  const step = now => {
+    const dt = Math.min(.05, (now - t0) / 1000); t0 = now;
+    vel *= Math.exp(-(C.setting?.('reduceMotion') ? 3 : 1.3) * dt);
+    if (Math.abs(vel) < .9) vel -= Math.sign(vel) * 1.2 * dt;
+    rot += vel * dt; tick(idxAt(rot)); draw();
+    if (Math.abs(vel) > .08) raf = requestAnimationFrame(step);
+    else { raf = 0; land(idxAt(rot)); }
+  };
+  raf = requestAnimationFrame(step);
+}
+const ang = e => { const b = cv.getBoundingClientRect(); return Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2); };
+cv.onpointerdown = e => { if (S.res || raf) return; cv.setPointerCapture(e.pointerId); drag = { a: ang(e), t: performance.now(), v: 0 }; lastIdx = idxAt(rot); };
+cv.onpointermove = e => {
+  if (!drag) return;
+  const a = ang(e), now = performance.now();
+  let d = a - drag.a; if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI;
+  rot += d; drag.v = .6 * drag.v + .4 * d / Math.max(.008, (now - drag.t) / 1000); drag.a = a; drag.t = now;
+  tick(idxAt(rot)); draw();
+};
+cv.onpointerup = cv.onpointercancel = () => {
+  if (!drag) return;
+  const v = performance.now() - drag.t > 120 ? 0 : drag.v; drag = null;
+  if (Math.abs(v) < 4) return C.toast('Arrastra con más fuerza 💪');
+  spin(Math.sign(v) * Math.min(26, Math.max(9, Math.abs(v))));
+};
+C.$('#spin').onclick = () => { if (S.res) return next(); spin((10 + Math.random() * 9) * (Math.random() < .5 ? -1 : 1)); };
+
+// --- Castigos ---
+const curName = () => S.cur || S.players[S.turn % S.players.length];
+function add(name, n) {
+  if (!n) return;
+  const before = S.drinks[name] || 0;
+  S.drinks[name] = Math.max(0, before + n);
+  if (n > 0) {
+    C.statPlayer(ID, name, 'bebe', n);
+    if (!sober() && Math.floor(S.drinks[name] / AVISO) > Math.floor(before / AVISO)) C.toast(`💧 ${name} lleva ${S.drinks[name]} tragos: toca un vaso de agua y un descanso`);
+  }
+}
+function land(i) {
+  C.vibrate(40); C.beep(520, .2, 'triangle');
+  if (S.phase === 'name') { S.cur = S.players[i]; S.phase = 'cast'; render(); save(); return; }
+  const c = S.cast[i], me = curName();
+  S.res = { ...c }; S.done = []; S.q = ''; S.spins++; C.stat(ID, 'giros');
+  if (c.k === 'yo') add(me, c.n);
+  if (c.k === 'todos') S.players.forEach(p => add(p, c.n));
+  if (c.k === 'brindis') S.players.forEach(p => p !== me && add(p, c.n));
+  if (c.k === 'vecinos') { const k = S.players.indexOf(me), L = S.players.length; new Set([S.players[(k + L - 1) % L], S.players[(k + 1) % L]]).forEach(p => p !== me && add(p, c.n)); }
+  if (c.k === 'comodin') S.comodin[me] = true;
+  if (c.k === 'verdad') S.q = C.pick(VERDADES);
+  if (c.k === 'reto') S.q = C.pick(RETOS);
+  render(); save();
+}
+function next() {
+  const again = S.res?.k === 'otra';
+  S.res = null; S.done = []; S.q = '';
+  if (S.limit && S.spins >= S.limit) return finish();
+  if (!again) { if (S.who === 'ruleta') { S.cur = null; S.phase = 'name'; } else S.turn = (S.turn + 1) % S.players.length; }
+  rot = 0; render(); save();
+}
+function resHtml(c) {
+  const me = curName(), others = S.players.filter(p => p !== me);
+  let h = `<h2>${c.e} ${C.esc(tx(c.t))}</h2><p>${C.esc(tx(c.d || c.t))}</p>`;
+  if (S.q) h += `<p class="q">${c.k === 'verdad' ? '🙊' : '⚡'} ${C.esc(S.q)}</p>`;
+  const pick = (list, lbl) => `<div class="picks" id="picks">${list.map(p => `<button class="chip${S.done.includes(p) ? ' done' : ''}" data-p="${C.esc(p)}">${C.avatar(p, 22)} ${C.esc(p)}${lbl}</button>`).join('')}</div>`;
+  if (c.k === 'reparte') h += `<p class="hint">Quedan ${c.n - S.done.length} por repartir</p>` + (S.done.length < c.n ? pick(S.players, ' +1') : '');
+  if (c.k === 'elige') h += S.done.length ? '' : `<p class="hint">¿Quién? (+${c.n})</p>` + pick(others, '');
+  if (c.k === 'pierde') h += S.done.length ? '' : `<p class="hint">¿Quién ha sido el último?</p>` + pick(S.players, '');
+  if ((c.k === 'verdad' || c.k === 'reto') && !S.done.length) h += `<div class="picks" id="picks"><button class="chip" data-ok="1">✅ Lo ha hecho</button><button class="chip" data-p="${C.esc(me)}">🐔 Se raja (+${c.n})</button></div>`;
+  if (c.k === 'regla') h += S.done.length ? '' : `<form class="rl-new" id="newRule"><input class="field" id="ruleTxt" maxlength="80" placeholder="Escribe la regla nueva" autocomplete="off"><button class="btn">＋</button></form>`;
+  if (c.k === 'yo' && S.comodin[me] && !S.done.length) h += `<div class="picks" id="picks"><button class="chip" data-com="1">🃏 Usar comodín</button></div>`;
+  return h;
+}
+function render() {
+  const me = curName(), name = S.phase === 'name';
+  C.$('#who').innerHTML = name ? '🎯 ¿A quién le toca?' : `${C.avatar(me, 28)} ${C.esc(me)}`;
+  C.$('#left').textContent = S.limit ? `Giro ${Math.min(S.spins + (S.res ? 0 : 1), S.limit)}/${S.limit}` : `${S.spins} giros`;
+  C.$('#hubIco').textContent = name ? '🎯' : '🍹';
+  const sp = C.$('#spin');
+  sp.disabled = false;
+  sp.textContent = S.res ? (S.res.k === 'otra' ? `Gira otra vez, ${me}` : S.limit && S.spins >= S.limit ? 'Ver resultado' : 'Siguiente') : name ? 'Girar nombres' : 'Girar castigo';
+  C.$('#wHint').textContent = S.res ? '' : 'Arrastra la ruleta para girarla o pulsa el botón';
+  const res = C.$('#res'); res.hidden = !S.res; if (S.res) { res.innerHTML = resHtml(S.res); enterSubmit(C.$('#ruleTxt')); }
+  const act = [
+    ...Object.keys(S.comodin).filter(p => S.comodin[p]).map(p => `<div>🃏 <span>${C.esc(p)} tiene un comodín</span><button data-cm="${C.esc(p)}">✕</button></div>`),
+    ...S.custom.map((c, i) => `<div>📜 <span>${C.esc(c)}</span><button data-c="${i}">✕</button></div>`),
+  ];
+  C.$('#act').innerHTML = act.join('') || '<p class="hint" style="margin:0">Aún nada. Salen con «Inventa una regla» y «Comodín».</p>';
+  C.$('#scoreLbl').textContent = sober() ? '⭐ Puntos' : '🍺 Tragos';
+  C.$('#score').innerHTML = S.players.map(p => `<div class="srow${p === me && !name ? ' cur' : ''}"><span>${C.avatar(p, 28)} ${C.esc(p)}</span><button data-d="-1" data-p="${C.esc(p)}">−</button><b>${S.drinks[p] || 0}</b><button data-d="1" data-p="${C.esc(p)}">＋</button></div>`).join('');
+  draw(); requestAnimationFrame(draw);
+}
+C.$('#res').onclick = e => {
+  const b = e.target.closest('#picks .chip'); if (!b) return;
+  const c = S.res, p = b.dataset.p;
+  if (b.dataset.com) { add(curName(), -c.n); S.comodin[curName()] = false; S.done.push('com'); C.toast('🃏 Comodín usado'); }
+  else if (b.dataset.ok) S.done.push('ok');
+  else if (c.k === 'reparte') { if (S.done.length >= c.n) return; S.done.push(p); add(p, 1); }
+  else { if (S.done.length) return; S.done.push(p); add(p, c.n); if (c.k !== 'elige' && c.k !== 'pierde') C.stat(ID, 'rajado'); }
+  render(); save();
+};
+C.$('#res').onsubmit = e => {
+  e.preventDefault();
+  const v = C.$('#ruleTxt').value.trim(); if (!v) return;
+  if (/vaso entero|de un trago|hasta el fondo|bébete|bebete/i.test(v)) return C.toast('Mejor una regla sin vasos enteros 😉');
+  if (S.custom.length >= 5) S.custom.shift();
+  S.custom.push(v); S.done.push(v); render(); save();
+};
+C.$('#act').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.c) S.custom.splice(+b.dataset.c, 1); else S.comodin[b.dataset.cm] = false;
+  render(); save();
+};
+C.$('#score').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const p = b.dataset.p;
+  if (+b.dataset.d < 0) S.drinks[p] = Math.max(0, (S.drinks[p] || 0) - 1); else add(p, 1);
+  render(); save();
+};
+C.$('#endBtn').onclick = finish;
+C.$('#quit').onclick = e => { e.preventDefault(); finish(); };
+addEventListener('resize', () => C.$('#play').classList.contains('on') && draw());
+
+function finish() {
+  cancelAnimationFrame(raf); raf = 0;
+  C.clearGame();
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.players.map(p => [p, S.drinks[p] || 0])));
+  C.stat(ID, 'partidas');
+  const rank = S.players.map(p => [p, S.drinks[p] || 0]).sort((a, b) => b[1] - a[1]);
+  const tot = rank.reduce((a, r) => a + r[1], 0);
+  C.$('#finSub').textContent = `${S.spins} giros · ${tot} ${unit(tot)} en total${sober() ? '' : ' · ¡Bebed agua!'}`;
+  C.$('#rank').innerHTML = rank.map((r, i) => `<div class="srow"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${C.avatar(r[0], 28)} ${C.esc(r[0])}</span><b>${r[1]}</b></div>`).join('');
+  C.shareButton?.('#fin .dock', () => ({ game: ID, subtitle: C.$('#finSub').textContent, rows: rank.map(r => ({ name: r[0], value: r[1], label: unit(r[1]) })) }));
+  C.show('fin');
+}
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+Promise.all([C.json('castigos.json').then(d => { DEF = d.castigos; VERDADES = d.verdades; RETOS = d.retos; }), C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config(ID);
+  C.show('aviso');
+});
+</script>
+</body>
+</html>

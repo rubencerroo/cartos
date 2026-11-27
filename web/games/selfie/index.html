@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#D81B60">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Selfie reto</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#D81B60}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#FF6FA5}}
+:root[data-theme=dark]{--primary:#FF6FA5}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.big{font-size:96px;line-height:1;margin-top:10px}
+#reto{text-align:center}
+.rcard{margin:auto 0;padding:28px 18px;border-radius:26px;background:var(--card);border:2px solid var(--line);box-shadow:0 10px 30px rgb(0 0 0/.12);position:relative}
+.rcard .tag{font-size:13px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:var(--primary)}
+.rcard .q{font-size:min(8.5vw,36px);font-weight:900;line-height:1.15;margin-top:10px}
+.rcard .stk{position:absolute;top:-22px;right:-6px;font-size:52px;transform:rotate(12deg)}
+.who{display:flex;align-items:center;justify-content:center;gap:8px;font-size:18px;font-weight:800;min-height:36px;margin-top:6px}
+.cnt{color:var(--muted);font-size:13px}
+.nocam{color:var(--muted);font-size:14px;margin-top:10px}
+.lnk{border:0;background:none;color:var(--muted);font:inherit;font-size:15px;text-decoration:underline;padding:8px;cursor:pointer}
+#cam{padding:0;background:#000;color:#fff}
+#cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#cam video.mirror{transform:scaleX(-1)}
+.ctop{position:relative;z-index:2;margin:calc(env(safe-area-inset-top) + 12px) 12px 0;padding:10px 14px;border-radius:16px;background:rgb(0 0 0/.45);font-weight:800;text-align:center;font-size:17px}
+.cd{position:absolute;inset:0;z-index:2;display:flex;align-items:center;justify-content:center;font-size:180px;font-weight:900;text-shadow:0 4px 30px rgb(0 0 0/.6);pointer-events:none}
+.flash{position:absolute;inset:0;z-index:3;background:#fff;opacity:0;pointer-events:none}
+.flash.on{animation:fl .5s}
+@keyframes fl{from{opacity:1}to{opacity:0}}
+.cbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;justify-content:space-around;padding:16px 12px calc(env(safe-area-inset-bottom) + 18px)}
+.cbtn{width:56px;height:56px;border-radius:50%;border:0;background:rgb(255 255 255/.2);color:#fff;font-size:24px;cursor:pointer}
+.fire{width:84px;height:84px;border-radius:50%;border:6px solid #fff;background:var(--primary);color:#fff;font-size:15px;font-weight:900;cursor:pointer}
+.shot{width:100%;max-height:52vh;object-fit:contain;border-radius:18px;background:var(--card);display:block}
+.ph{display:none;font-size:90px;text-align:center;padding:30px 0}
+#photo.nopic .shot,#photo.nopic .pact{display:none}
+#photo.nopic .ph{display:block}
+.pact{display:flex;gap:8px;margin-top:10px}
+.pact .btn{flex:1;min-height:46px;font-size:15px}
+.stars{display:flex;justify-content:center;gap:6px;margin:12px 0 4px}
+.stars button{border:0;background:none;font-size:40px;cursor:pointer;filter:grayscale(1);opacity:.45;padding:0 2px}
+.stars button.on{filter:none;opacity:1}
+.vlbl{text-align:center;font-weight:800}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow span{flex:1;display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.th{position:relative;border:3px solid transparent;border-radius:12px;padding:0;overflow:hidden;background:var(--card);aspect-ratio:3/4;cursor:pointer}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th b{position:absolute;left:4px;bottom:4px;background:rgb(0 0 0/.6);color:#fff;font-size:11px;border-radius:8px;padding:1px 5px}
+.th.sel{border-color:var(--primary)}
+.th.sel::after{content:'✓';position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;background:var(--primary);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.empty{color:var(--muted);text-align:center;margin:40px 0}
+.abar{display:flex;gap:8px;margin-top:8px}
+.abar .btn{flex:1;min-height:42px;font-size:14px}
+#view img{width:100%;max-height:64vh;object-fit:contain;border-radius:14px;display:block;margin-top:8px}
+.vcap{color:var(--muted);text-align:center;margin-top:6px;font-size:14px}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>🤳 Selfie reto</h1>
+  <p class="sub">Sale un reto, os colocáis y la cámara dispara sola a los 5 segundos. Las fotos se quedan en el álbum de la noche.</p>
+  <div class="lbl">Retos</div>
+  <div class="chips" id="cats"></div>
+  <div class="lbl">Cámara</div>
+  <div class="chips" id="cams"></div>
+  <div class="lbl">Fotos</div>
+  <div class="chips" id="lens"></div>
+  <div class="lbl">Puntuación</div>
+  <div class="chips" id="votes"></div>
+  <div id="pwrap"><div class="lbl">Fotógrafos (jugadores o equipos)</div><div id="plist"></div></div>
+  <div class="dock"><button class="btn" id="go">Empezar</button><button class="btn sec" id="toAlbum">🖼️ Álbum de la noche</button></div>
+</section>
+
+<section id="reto" class="screen">
+  <a class="home" href="#" id="toSetup">‹ Ajustes</a>
+  <div class="who" id="who"></div>
+  <div class="rcard"><div class="stk" id="stk"></div><div class="tag" id="rtag"></div><div class="q" id="q"></div></div>
+  <div class="cnt" id="cnt"></div>
+  <div class="dock">
+    <button class="btn" id="shoot">📸 ¡A por la foto!</button>
+    <button class="btn sec" id="done">✅ Hecha con mi cámara</button>
+    <button class="lnk" id="skip">🔀 Otro reto</button>
+  </div>
+</section>
+
+<section id="cam" class="screen">
+  <video id="vid" playsinline muted autoplay></video>
+  <div class="ctop" id="ctxt"></div>
+  <div class="cd" id="cd"></div>
+  <div class="flash" id="flash"></div>
+  <div class="cbar">
+    <button class="cbtn" id="camx" aria-label="Cancelar">✕</button>
+    <button class="fire" id="fire">5 s</button>
+    <button class="cbtn" id="flip" aria-label="Girar cámara">🔄</button>
+  </div>
+</section>
+
+<section id="photo" class="screen">
+  <img class="shot" id="shot" alt="">
+  <div class="ph">✅</div>
+  <div class="pact">
+    <button class="btn sec" id="psave">💾 Guardar</button>
+    <button class="btn sec" id="pshare">📤 Compartir</button>
+    <button class="btn sec" id="pagain">↺ Repetir</button>
+  </div>
+  <div id="vbox"><div class="vlbl" id="vlbl"></div><div class="stars" id="stars"></div></div>
+  <div class="dock"><button class="btn" id="pnext">Siguiente ➜</button></div>
+</section>
+
+<section id="album" class="screen">
+  <a class="home" href="#" id="albBack">‹ Volver</a>
+  <h1>🖼️ Álbum de la noche</h1>
+  <p class="sub" id="asub"></p>
+  <div class="abar"><button class="btn sec" id="colBtn">🧩 Collage</button><button class="btn sec" id="wipe">🗑️ Vaciar</button></div>
+  <div class="grid" id="grid"></div>
+  <div class="dock" id="colDock" hidden><button class="btn" id="mkCol">Crear collage</button></div>
+</section>
+
+<section id="view" class="screen">
+  <a class="home" href="#" id="viewBack">‹ Álbum</a>
+  <img id="vimg" alt="">
+  <div class="vcap" id="vcap"></div>
+  <div class="dock">
+    <div class="pact"><button class="btn sec" id="vsave">💾 Guardar</button><button class="btn sec" id="vshare">📤 Compartir</button></div>
+    <button class="btn sec" id="vdel">🗑️ Borrar foto</button>
+  </div>
+</section>
+
+<section id="end" class="screen" style="text-align:center">
+  <div class="big">🏆</div>
+  <h1 id="winner"></h1>
+  <p class="sub" id="esub"></p>
+  <div class="score" id="rank"></div>
+  <div class="dock"><button class="btn" id="again">Otra partida</button><button class="btn sec" id="endAlbum">🖼️ Ver el álbum</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const CATS = { grupo: '👯 Grupo', parejas: '💑 Parejas', individual: '🙋 Individuales', absurdos: '🦄 Absurdos', adultos: '🔥 +18 suave' };
+const STK = { grupo: '👯', parejas: '💞', individual: '🤳', absurdos: '🦄', adultos: '🔥' };
+const CAMS = { user: '🤳 Frontal', environment: '📷 Trasera', none: '🚫 Sin cámara' };
+const LENS = { 5: '5', 10: '10', 20: '20', x: '∞ Sin límite' };
+const VOTES = { off: '😎 Solo fotos', on: '⭐ Votar del 1 al 5' };
+let cfg = Object.assign({ cats: ['grupo', 'parejas', 'individual', 'absurdos'], cam: 'user', len: '10', vote: 'off' }, C.get('selfie.cfg', {}));
+let data = null, players = C.players().slice(), picker = null, F = null, S = null;
+
+// --- Ajustes ---
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); } });
+  const adult = C.setting('adult');
+  C.$('#cats').innerHTML = Object.keys(CATS).filter(k => k !== 'adultos' || adult)
+    .map(k => `<button class="chip${cfg.cats.includes(k) ? ' sel' : ''}" data-k="${k}">${CATS[k]}</button>`).join('');
+  const one = (el, opts, key) => {
+    el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+    el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = b.dataset.k; C.set('selfie.cfg', cfg); setup(); };
+  };
+  one(C.$('#cams'), CAMS, 'cam'); one(C.$('#lens'), LENS, 'len'); one(C.$('#votes'), VOTES, 'vote');
+  C.$('#pwrap').hidden = cfg.vote !== 'on';
+}
+C.$('#cats').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const k = b.dataset.k;
+  cfg.cats = cfg.cats.includes(k) ? cfg.cats.filter(x => x !== k) : [...cfg.cats, k];
+  C.set('selfie.cfg', cfg); setup();
+};
+
+function deck(cats) {
+  const adult = C.setting('adult'), out = [];
+  cats.filter(k => k !== 'adultos' || adult).forEach(k => (data[k] || []).forEach(t => out.push({ k, t })));
+  return C.shuffle(out);
+}
+function newGame(o) {
+  const d = deck(o.cats);
+  if (!d.length) return C.toast('Elige al menos una categoría');
+  S = { cats: o.cats, cam: o.cam, len: +o.len || 0, vote: o.vote === 'on', ps: o.vote === 'on' ? o.players.map(n => ({ n, pts: 0, f: 0 })) : [], turn: 0, done: 0, deck: d, cur: null, screen: 'reto' };
+  facing = o.cam === 'none' ? 'user' : o.cam; noCam = o.cam === 'none';
+  next();
+}
+function save() { C.saveGame(S); }
+C.$('#go').onclick = () => {
+  if (!cfg.cats.filter(k => k !== 'adultos' || C.setting('adult')).length) return C.toast('Elige al menos una categoría');
+  if (cfg.vote === 'on' && !players.length) return C.toast('Añade al menos un fotógrafo o equipo');
+  newGame({ ...cfg, players });
+};
+C.$('#toSetup').onclick = e => { e.preventDefault(); C.clearGame(); stopCam(); setup(); C.show('setup'); };
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+// --- Reto ---
+const photographer = () => S.ps.length ? S.ps[S.turn % S.ps.length] : null;
+function next() {
+  if (S.len && S.done >= S.len) return finish();
+  if (!S.deck.length) { if (S.done) return finish(); S.deck = deck(S.cats); }
+  S.cur = S.deck.pop(); S.screen = 'reto';
+  showReto();
+}
+function showReto() {
+  const c = S.cur, p = photographer();
+  C.$('#rtag').textContent = CATS[c.k].replace(/^\S+ /, '');
+  C.$('#stk').textContent = STK[c.k];
+  C.$('#q').textContent = c.t;
+  C.$('#who').innerHTML = p ? `📸 ${C.avatar(p.n, 28)} ${C.esc(p.n)}` : '';
+  C.$('#cnt').textContent = `Reto ${S.done + 1}${S.len ? ' de ' + S.len : ''}`;
+  C.$('#shoot').hidden = noCam;
+  C.$('#done').className = noCam ? 'btn' : 'btn sec';
+  C.$('#done').textContent = noCam ? '✅ ¡Foto hecha!' : '✅ Hecha con mi cámara';
+  C.$('#toSetup').style.display = F ? 'none' : '';
+  save(); C.show('reto');
+}
+C.$('#skip').onclick = () => { if (!S.deck.length) S.deck = deck(S.cats); S.cur = S.deck.pop(); showReto(); };
+C.$('#done').onclick = () => { cur = null; S.vote ? showPhoto(null) : advance(0); };
+
+// --- Cámara ---
+let stream = null, facing = 'user', noCam = false, counting = 0;
+const vid = C.$('#vid');
+function stopCam() { stream?.getTracks().forEach(t => t.stop()); stream = null; vid.srcObject = null; }
+async function startCam() {
+  stopCam();
+  const md = navigator.mediaDevices;
+  const ask = md?.getUserMedia ? md.getUserMedia({ video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }) : Promise.reject();
+  try { stream = await Promise.race([ask, new Promise((_, rej) => setTimeout(rej, 10000))]); }
+  catch { stream = null; }
+  if (!stream) { ask.then(s => s.getTracks().forEach(t => t.stop()), () => {}); return false; }
+  vid.srcObject = stream; vid.classList.toggle('mirror', facing === 'user');
+  try { await vid.play(); } catch {}
+  return true;
+}
+function camFail() {
+  noCam = true; stopCam();
+  C.toast('Sin cámara: haced la foto con la cámara del móvil');
+  showReto();
+}
+C.$('#shoot').onclick = async () => {
+  C.$('#ctxt').textContent = S.cur.t; C.$('#cd').textContent = ''; C.$('#fire').disabled = false;
+  S.screen = 'cam'; C.show('cam');
+  if (!stream && !(await startCam())) return camFail();
+};
+C.$('#flip').onclick = async () => {
+  if (counting) return;
+  facing = facing === 'user' ? 'environment' : 'user';
+  if (!(await startCam())) camFail();
+};
+C.$('#camx').onclick = () => { clearTimeout(counting); counting = 0; showReto(); };
+C.$('#fire').onclick = () => {
+  if (counting || !stream) return;
+  C.$('#fire').disabled = true;
+  let n = 5;
+  const tick = () => {
+    if (n > 0) { C.$('#cd').textContent = n; C.beep(n === 1 ? 880 : 660, .12); C.vibrate(30); n--; counting = setTimeout(tick, 1000); return; }
+    counting = 0; C.$('#cd').textContent = '';
+    C.beep(1320, .25, 'triangle');
+    const f = C.$('#flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    capture();
+  };
+  tick();
+};
+
+// --- Foto con marco ---
+const W = 1080, H = 1440;
+function wrap(ctx, text, maxW) {
+  const words = text.split(' '), lines = [];
+  let l = '';
+  for (const w of words) { const t = l ? l + ' ' + w : w; if (ctx.measureText(t).width > maxW && l) { lines.push(l); l = w; } else l = t; }
+  return l ? [...lines, l] : lines;
+}
+function frame(ctx, c) {
+  const col = '#D81B60';
+  ctx.lineWidth = 36; ctx.strokeStyle = '#fff'; ctx.strokeRect(18, 18, W - 36, H - 36);
+  ctx.lineWidth = 8; ctx.strokeStyle = col; ctx.strokeRect(40, 40, W - 80, H - 80);
+  const g = ctx.createLinearGradient(0, H - 470, 0, H);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.45, 'rgba(0,0,0,.55)'); g.addColorStop(1, 'rgba(0,0,0,.8)');
+  ctx.fillStyle = g; ctx.fillRect(44, H - 470, W - 88, 426);
+  ctx.font = '900 62px system-ui, sans-serif';
+  const lines = wrap(ctx, c.t, W - 180).slice(0, 4);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 12;
+  lines.forEach((l, i) => ctx.fillText(l, 90, H - 120 - (lines.length - 1 - i) * 72));
+  ctx.font = '600 34px system-ui, sans-serif'; ctx.fillStyle = 'rgba(255,255,255,.85)';
+  ctx.fillText(new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }), 90, H - 70);
+  ctx.shadowBlur = 0;
+  // logo "Cartos"
+  ctx.font = '900 40px system-ui, sans-serif';
+  const lw = ctx.measureText('🃏 Cartos').width + 44;
+  ctx.fillStyle = col; ctx.beginPath(); ctx.roundRect(70, 70, lw, 66, 33); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.textBaseline = 'middle'; ctx.fillText('🃏 Cartos', 92, 104);
+  // pegatina del reto
+  ctx.save(); ctx.translate(W - 170, 175); ctx.rotate(.22);
+  ctx.fillStyle = '#FFD600'; ctx.beginPath(); ctx.arc(0, 0, 100, 0, Math.PI * 2); ctx.fill();
+  ctx.lineWidth = 8; ctx.strokeStyle = '#fff'; ctx.stroke();
+  ctx.textAlign = 'center'; ctx.fillStyle = '#222';
+  ctx.font = '86px system-ui, sans-serif'; ctx.fillText(STK[c.k], 0, -12);
+  ctx.font = '900 26px system-ui, sans-serif'; ctx.fillText('RETO', 0, 62);
+  ctx.restore();
+}
+const toBlob = (cv, q = .88) => new Promise(r => cv.toBlob(r, 'image/jpeg', q));
+let cur = null;   // foto actual {id, blob, url}
+async function capture() {
+  const vw = vid.videoWidth, vh = vid.videoHeight;
+  if (!vw) return camFail();
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+  const s = Math.max(W / vw, H / vh), dw = vw * s, dh = vh * s;
+  ctx.save();
+  if (facing === 'user') { ctx.translate(W, 0); ctx.scale(-1, 1); }
+  ctx.drawImage(vid, (W - dw) / 2, (H - dh) / 2, dw, dh);
+  ctx.restore();
+  frame(ctx, S.cur);
+  const blob = await toBlob(cv);
+  const tc = document.createElement('canvas'); tc.width = 300; tc.height = 400; tc.getContext('2d').drawImage(cv, 0, 0, 300, 400);
+  const p = photographer();
+  cur = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: Date.now(), t: S.cur.t, k: S.cur.k, who: p?.n || '', score: 0, blob, thumb: tc.toDataURL('image/jpeg', .7) };
+  await dbPut(cur);
+  C.stat('selfie', 'fotos');
+  showPhoto(cur);
+}
+let vote = 0;
+function showPhoto(f) {
+  vote = 0;
+  C.$('#photo').classList.toggle('nopic', !f);
+  if (f) { URL.revokeObjectURL(C.$('#shot').src); C.$('#shot').src = URL.createObjectURL(f.blob); }
+  C.$('#vbox').hidden = !S.vote;
+  const p = photographer();
+  C.$('#vlbl').innerHTML = p ? `¿Qué nota le da el grupo a ${C.avatar(p.n, 24)} ${C.esc(p.n)}?` : '';
+  stars();
+  S.screen = 'photo'; C.show('photo');
+}
+function stars() { C.$('#stars').innerHTML = [1, 2, 3, 4, 5].map(v => `<button data-v="${v}" class="${v <= vote ? 'on' : ''}" aria-label="${v}">⭐</button>`).join(''); }
+C.$('#stars').onclick = e => { const b = e.target.closest('button'); if (!b) return; vote = +b.dataset.v; C.vibrate(15); stars(); };
+C.$('#psave').onclick = () => cur && saveImg(cur.blob);
+C.$('#pshare').onclick = () => cur && shareImg(cur.blob, cur.t);
+C.$('#pagain').onclick = async () => { if (cur) await dbDel(cur.id); cur = null; C.$('#shoot').onclick(); };
+C.$('#pnext').onclick = async () => {
+  if (S.vote && !vote) return C.toast('Votad del 1 al 5');
+  if (cur && vote) { cur.score = vote; await dbPut(cur); }
+  advance(vote);
+};
+function advance(v) {
+  const p = photographer();
+  if (p) { p.pts += v; p.f++; S.turn++; }
+  S.done++; C.stat('selfie', 'rondas'); cur = null;
+  next();
+}
+const fname = () => `cartos-selfie-${Date.now()}.jpg`;
+async function saveImg(b) { if (await C.saveFile(b, fname())) C.toast('Foto guardada'); }
+function shareImg(b, t) { return C.shareFile(b, fname(), t || 'Selfie reto · Cartos'); }
+
+function finish() {
+  stopCam(); C.clearGame();
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.ps.map(p => [p.n, p.pts])));
+  C.stat('selfie', 'partidas');
+  if (!S.ps.length) {
+    C.$('#winner').textContent = '¡Fin de los retos!';
+    C.$('#esub').textContent = `${S.done} retos superados. Mirad cómo ha quedado el álbum.`;
+    C.$('#rank').innerHTML = ''; C.$('#end .share-btn')?.remove();
+  } else {
+    const r = [...S.ps].sort((a, b) => b.pts - a.pts);
+    const best = r.filter(p => p.pts === r[0].pts);
+    C.$('#winner').innerHTML = best.map(p => C.avatar(p.n, 40) + ' ' + C.esc(p.n)).join(' · ');
+    C.$('#esub').textContent = best.length > 1 ? '¡Empate de artistas!' : '¡Mejor fotógrafo de la noche!';
+    C.$('#rank').innerHTML = r.map((p, i) => `<div class="srow"><b>${i + 1}.</b><span>${C.avatar(p.n, 28)} ${C.esc(p.n)}</span><b>${p.pts} ⭐</b></div>`).join('');
+    best.forEach(p => C.statPlayer('selfie', p.n, 'gana'));
+    C.shareButton?.('#end .dock', () => ({ game: 'selfie', subtitle: C.$('#esub').textContent, note: `${S.done} retos superados`, rows: r.map(p => ({ name: p.n, value: p.pts, label: '⭐' })) }));
+  }
+  C.show('end');
+}
+
+// --- Álbum (IndexedDB; si falla, en memoria) ---
+let mem = [], dbp = null;
+function db() {
+  return dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('cartos-selfie', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('fotos', { keyPath: 'id' });
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+}
+async function tx(mode, fn) {
+  const d = await db();
+  return new Promise((res, rej) => { const t = d.transaction('fotos', mode), q = fn(t.objectStore('fotos')); t.oncomplete = () => res(q.result); t.onerror = () => rej(t.error); });
+}
+async function dbPut(f) { mem = mem.filter(x => x.id !== f.id).concat(f); try { await tx('readwrite', s => s.put(f)); } catch {} }
+async function dbDel(id) { mem = mem.filter(x => x.id !== id); try { await tx('readwrite', s => s.delete(id)); } catch {} }
+async function dbAll() { try { return (await tx('readonly', s => s.getAll())).sort((a, b) => a.at - b.at); } catch { return mem; } }
+async function dbClear() { mem = []; try { await tx('readwrite', s => s.clear()); } catch {} }
+
+let fotos = [], picking = false, picked = [], albumFrom = 'setup', viewing = null;
+async function openAlbum(from) {
+  if (from) albumFrom = from;
+  fotos = await dbAll();
+  picking = false; picked = [];
+  renderAlbum(); C.show('album');
+}
+function renderAlbum() {
+  C.$('#asub').textContent = fotos.length ? (picking ? 'Elige de 4 a 9 fotos para el collage.' : `${fotos.length} foto${fotos.length > 1 ? 's' : ''}. Toca una para verla.`) : '';
+  C.$('#grid').innerHTML = fotos.length ? fotos.map(f => `<button class="th${picked.includes(f.id) ? ' sel' : ''}" data-id="${f.id}"><img src="${f.thumb}" alt="">${f.score ? `<b>${f.score} ⭐</b>` : ''}</button>`).join('')
+    : '<p class="empty">Aún no hay fotos. ¡A por el primer reto!</p>';
+  C.$('#colBtn').textContent = picking ? '✕ Cancelar' : '🧩 Collage';
+  C.$('#colBtn').hidden = C.$('#wipe').hidden = !fotos.length;
+  C.$('#colDock').hidden = !picking;
+  C.$('#mkCol').textContent = `Crear collage (${picked.length})`;
+  C.$('#mkCol').disabled = picked.length < 4 || picked.length > 9;
+}
+C.$('#grid').onclick = e => {
+  const b = e.target.closest('.th'); if (!b) return;
+  const id = b.dataset.id;
+  if (picking) {
+    if (picked.includes(id)) picked = picked.filter(x => x !== id);
+    else if (picked.length < 9) picked.push(id); else C.toast('Máximo 9 fotos');
+    return renderAlbum();
+  }
+  const f = fotos.find(x => x.id === id);
+  showView(f.blob, `${f.t}${f.who ? ' · 📸 ' + f.who : ''}${f.score ? ' · ' + f.score + ' ⭐' : ''}`, f);
+};
+C.$('#colBtn').onclick = () => { picking = !picking; picked = []; renderAlbum(); };
+C.$('#wipe').onclick = async () => { if (!confirm('¿Borrar todas las fotos del álbum?')) return; await dbClear(); openAlbum(); };
+C.$('#toAlbum').onclick = () => openAlbum('setup');
+C.$('#endAlbum').onclick = () => openAlbum('end');
+C.$('#albBack').onclick = e => { e.preventDefault(); C.show(albumFrom); };
+function showView(blob, cap, f) {
+  viewing = { blob, f };
+  URL.revokeObjectURL(C.$('#vimg').src); C.$('#vimg').src = URL.createObjectURL(blob);
+  C.$('#vcap').textContent = cap;
+  C.$('#vdel').hidden = !f;
+  C.show('view');
+}
+C.$('#viewBack').onclick = e => { e.preventDefault(); openAlbum(); };
+C.$('#vsave').onclick = () => saveImg(viewing.blob);
+C.$('#vshare').onclick = () => shareImg(viewing.blob, viewing.f?.t);
+C.$('#vdel').onclick = async () => { if (!confirm('¿Borrar esta foto?')) return; await dbDel(viewing.f.id); openAlbum(); };
+
+const loadImg = b => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(b); });
+C.$('#mkCol').onclick = async () => {
+  const sel = picked.map(id => fotos.find(f => f.id === id));
+  const n = sel.length, cols = n <= 4 ? 2 : 3, rows = Math.ceil(n / cols);
+  const cw = 480, ch = 640, gap = 18, top = 150;
+  const cv = document.createElement('canvas');
+  cv.width = cols * cw + (cols + 1) * gap; cv.height = top + rows * ch + (rows + 1) * gap + 30;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#D81B60'; ctx.fillRect(0, 0, cv.width, cv.height);
+  ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.font = '900 64px system-ui, sans-serif'; ctx.fillText('🃏 La noche Cartos', cv.width / 2, 70);
+  ctx.font = '600 32px system-ui, sans-serif';
+  ctx.fillText(new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }), cv.width / 2, 125);
+  for (let i = 0; i < n; i++) {
+    const img = await loadImg(sel[i].blob);
+    const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols);
+    const off = (cols - inRow) * (cw + gap) / 2;
+    const x = gap + off + (i % cols) * (cw + gap), y = top + gap + r * (ch + gap);
+    ctx.fillStyle = '#fff'; ctx.fillRect(x - 6, y - 6, cw + 12, ch + 12);
+    ctx.drawImage(img, x, y, cw, ch);
+    URL.revokeObjectURL(img.src);
+  }
+  const blob = await toBlob(cv, .9);
+  C.stat('selfie', 'collages');
+  showView(blob, `Collage de ${n} fotos`, null);
+};
+
+window.addEventListener('pagehide', stopCam);
+document.addEventListener('visibilitychange', () => { if (document.hidden && C.$('#cam').classList.contains('on')) { clearTimeout(counting); counting = 0; stopCam(); showReto(); } });
+
+const dataReady = C.json('retos.json').then(d => { data = d; });
+Promise.all([dataReady, C.ready]).then(() => {
+  F = C.fiesta?.active() && C.fiesta.config('selfie');
+  if (F) return newGame({ cats: ['grupo', 'parejas', 'individual', 'absurdos'], cam: 'user', len: F.players.length, vote: 'on', players: F.players });
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { S = s; noCam = s.cam === 'none'; facing = noCam ? 'user' : s.cam; showReto(); }, onNew: () => {} });
+});
+</script>
+</body>
+</html>

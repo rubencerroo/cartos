@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#BF360C">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Retos de 1 minuto</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#BF360C}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#FF8A65}}
+:root[data-theme=dark]{--primary:#FF8A65}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.teams{display:flex;flex-direction:column;gap:8px}
+.team b{display:block;margin-bottom:4px}
+.team span{color:var(--muted);font-size:15px}
+.center{align-items:center;justify-content:center;text-align:center}
+.tag{color:var(--muted);font-weight:700;font-size:15px}
+.who{font-size:min(8vw,32px);font-weight:900;line-height:1.15;margin:4px 0}
+.tteam{font-size:18px;font-weight:800;color:var(--primary)}
+.reto{width:100%;margin:14px 0 4px;padding:18px 16px;border-radius:22px;background:var(--card);border:2px solid color-mix(in srgb,var(--primary) 40%,transparent);text-align:center}
+.reto .em{font-size:64px;line-height:1}
+.reto h2{margin:8px 0 6px;font-size:24px;line-height:1.15}
+.reto p{margin:0 0 12px;font-size:17px;line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.meta span{padding:4px 10px;border-radius:10px;background:color-mix(in srgb,var(--primary) 14%,var(--card));font-size:14px;font-weight:700}
+.cnt{font-size:min(55vw,240px);font-weight:900;line-height:1;color:var(--primary)}
+.ptop{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:8px}
+.ptop span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clock{font-size:min(42vw,170px);font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums;margin:8px 0 0}
+.clock.low{color:var(--bad,#e53935);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 10px}
+.bar i{display:block;height:100%;background:var(--primary);transition:width .25s linear}
+.pt{font-size:20px;font-weight:900;text-align:center;margin:4px 0}
+.pi{font-size:15px;text-align:center;color:var(--muted);margin:0 0 8px}
+.tap{display:flex;align-items:center;gap:12px;justify-content:center;margin:auto 0}
+.tap .n{font-size:84px;font-weight:900;min-width:110px;text-align:center;font-variant-numeric:tabular-nums}
+.tap button{width:84px;height:84px;border-radius:50%;border:0;font:inherit;font-size:36px;font-weight:900;background:var(--primary);color:#fff}
+.tap button.m{width:56px;height:56px;font-size:26px;background:var(--line);color:var(--fg)}
+.row2{display:flex;gap:10px}
+.btn.ok{background:var(--ok,#43A047)}
+.btn.ko{background:var(--bad,#e53935)}
+.big{font-size:90px;line-height:1;margin-top:10px}
+.score{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:17px}
+.srow span{flex:1}.srow.sel{border-color:var(--primary)}
+.pool{color:var(--muted);font-size:14px;margin-top:6px}
+</style>
+</head>
+<body>
+
+<section id="setup" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>⏲️ Retos de 1 minuto</h1>
+  <p class="sub">Pruebas caseras de habilidad contra el reloj. Si lo conseguís rápido, hay bonus.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div id="teamBox">
+    <div class="lbl">Equipos</div>
+    <div class="chips" id="nteams"></div>
+    <div class="teams" id="teams" style="margin-top:8px"></div>
+    <button class="chip" id="mix" style="margin-top:8px;align-self:flex-start">🔀 Mezclar equipos</button>
+  </div>
+  <div class="lbl">Rondas</div>
+  <div class="chips" id="rounds"></div>
+  <div class="lbl">Dificultad</div>
+  <div class="chips" id="difs"></div>
+  <div class="lbl">¿Qué tenéis a mano?</div>
+  <div class="chips" id="mats"></div>
+  <div class="pool" id="pool"></div>
+  <div class="dock"><button class="btn" id="start">Empezar</button></div>
+</section>
+
+<section id="card" class="screen center">
+  <div class="tag" id="cRound"></div>
+  <div class="tteam" id="cTeam"></div>
+  <div class="who" id="cWho"></div>
+  <div class="reto" id="cReto"></div>
+  <div class="dock" style="width:100%"><button class="btn" id="ready">¡Preparados!</button><div class="row2"><button class="btn sec" id="change">🔄 Cambiar reto</button><button class="btn sec" id="seeScore">Marcador</button></div></div>
+</section>
+
+<section id="count" class="screen center">
+  <div class="tag">Preparados…</div>
+  <div class="cnt" id="cnt">3</div>
+</section>
+
+<section id="play" class="screen">
+  <div class="ptop"><span id="pTeam"></span><span id="pEm"></span></div>
+  <div class="clock" id="clock">60</div>
+  <div class="bar"><i id="barfill"></i></div>
+  <div class="pt" id="pTitle"></div>
+  <div class="pi" id="pInfo"></div>
+  <div class="tap" id="tap"><button class="m" id="minus">−</button><span class="n" id="tapN">0</span><button id="plus">+1</button></div>
+  <div class="dock" id="pDock"><button class="btn ok" id="done">✅ ¡Conseguido!</button><button class="btn sec" id="giveUp">Rendirse</button></div>
+</section>
+
+<section id="res" class="screen center">
+  <div class="big" id="rEm"></div>
+  <h1 id="rTitle"></h1>
+  <p class="sub" id="rSub"></p>
+  <div class="tap" id="rTap" style="margin:10px 0"><button class="m" id="rMinus">−</button><span class="n" id="rN">0</span><button class="m" id="rPlus">+</button></div>
+  <div class="dock" style="width:100%" id="rDock"></div>
+</section>
+
+<section id="scores" class="screen">
+  <h1 id="sh">Marcador</h1>
+  <p class="sub" id="ssub"></p>
+  <div class="score" id="slist"></div>
+  <div class="dock"><button class="btn" id="sback">Seguir</button><button class="btn sec" id="quit">Terminar partida</button></div>
+</section>
+
+<section id="end" class="screen center">
+  <div class="big">🏆</div>
+  <h1 id="winner"></h1>
+  <div class="score" id="elist" style="margin-top:16px"></div>
+  <div class="dock" style="width:100%"><button class="btn" id="again">Otra partida</button><button class="btn sec" id="toSetup">Cambiar ajustes</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const TIME = 60;
+const MATS = [['vasos', '🥤', 'Vasos de plástico'], ['monedas', '🪙', 'Monedas'], ['papel', '📄', 'Papel'], ['cucharas', '🥄', 'Cucharas'], ['galletas', '🍪', 'Galletas'], ['nada', '🙌', 'Nada (solo el cuerpo)']];
+const DIFS = ['Fácil', 'Media', 'Difícil'];
+const ROUNDS = [3, 5, 8];
+const TNAMES = ['Equipo Rojo', 'Equipo Azul', 'Equipo Verde', 'Equipo Amarillo'];
+
+let RETOS = [], F = null, picker = null, G = null, P = null, timerId = null;
+const cfg = Object.assign({ mode: 'eq', nteams: 2, rounds: 3, difs: [1, 2, 3], mats: MATS.map(m => m[0]) }, C.get('retos1.cfg', {}));
+let players = C.players(), assign = [];
+
+const saveCfg = () => { if (!F) C.set('retos1.cfg', cfg); };
+const base = r => r.d + 1;
+const possible = r => (r.m.length ? r.m : ['nada']).every(m => cfg.mats.includes(m)) && cfg.difs.includes(r.d);
+const poolIdx = () => RETOS.map((r, i) => possible(r) ? i : -1).filter(i => i >= 0);
+const matTxt = r => r.m.length ? r.m.map(m => MATS.find(x => x[0] === m)).map(m => m[1] + ' ' + m[2]).join(' · ') : '🙌 Sin material';
+const goalTxt = r => r.c ? `Meta: ${r.c} ${r.u || ''} = ${base(r)} pts (hasta ${base(r) * 2})` : `${base(r)} pts + bonus si sobra tiempo`;
+
+function chips(el, items, isSel, onTap) {
+  el.innerHTML = '';
+  items.forEach(it => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (isSel(it) ? ' sel' : '');
+    b.textContent = it.label;
+    b.onclick = () => { onTap(it); renderSetup(); };
+    el.append(b);
+  });
+}
+
+function autoAssign(mix) {
+  const list = mix ? C.shuffle(players) : players.slice();
+  assign = Array.from({ length: cfg.nteams }, () => []);
+  list.forEach((p, i) => assign[i % cfg.nteams].push(p));
+}
+
+function renderSetup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 2, onChange: n => { players = n.slice(); autoAssign(); renderSetup(); } });
+  chips(C.$('#modes'), [{ m: 'eq', label: '👥 Por equipos' }, { m: 'ind', label: '🙋 Individual' }], it => it.m === cfg.mode, it => cfg.mode = it.m);
+  C.$('#teamBox').style.display = cfg.mode === 'eq' ? '' : 'none';
+  chips(C.$('#nteams'), [2, 3, 4].map(n => ({ n, label: n + ' equipos' })), it => it.n === cfg.nteams, it => { cfg.nteams = it.n; autoAssign(); });
+  C.$('#teams').innerHTML = assign.map((t, i) => `<div class="card team"><b>${TNAMES[i]}</b><span>${t.length ? t.map(p => C.avatar(p, 22) + ' ' + C.esc(p)).join(', ') : 'Sin jugadores'}</span></div>`).join('');
+  chips(C.$('#rounds'), ROUNDS.map(r => ({ r, label: r + ' rondas' })), it => it.r === cfg.rounds, it => cfg.rounds = it.r);
+  chips(C.$('#difs'), DIFS.map((label, i) => ({ d: i + 1, label: '⭐'.repeat(i + 1) + ' ' + label })), it => cfg.difs.includes(it.d), it => {
+    cfg.difs = cfg.difs.includes(it.d) ? cfg.difs.filter(d => d !== it.d) : [...cfg.difs, it.d];
+  });
+  chips(C.$('#mats'), MATS.map(([id, e, n]) => ({ id, label: e + ' ' + n })), it => cfg.mats.includes(it.id), it => {
+    cfg.mats = cfg.mats.includes(it.id) ? cfg.mats.filter(m => m !== it.id) : [...cfg.mats, it.id];
+  });
+  const n = RETOS.length ? poolIdx().length : 0, need = cfg.mode === 'eq' ? cfg.nteams : 2;
+  C.$('#pool').textContent = RETOS.length ? (n ? `${n} retos posibles con lo que tenéis` : 'Ningún reto posible: marca algún material o dificultad') : '';
+  C.$('#start').disabled = !n || players.length < need;
+  C.$('#start').textContent = players.length < need ? `Añade al menos ${need} jugadores` : 'Empezar';
+  saveCfg();
+}
+
+C.$('#mix').onclick = () => { autoAssign(true); renderSetup(); };
+
+function newGame() {
+  const teams = cfg.mode === 'eq'
+    ? assign.map((m, i) => ({ name: TNAMES[i], members: m.slice(), score: 0, next: 0, ok: 0 }))
+    : players.map(p => ({ name: p, members: [p], score: 0, next: 0, ok: 0, solo: true }));
+  G = { teams, deck: C.shuffle(poolIdx()), used: [], tt: 0, round: 1, rounds: F ? 1 : cfg.rounds, cur: null };
+  C.clearGame();
+  drawReto();
+  showCard();
+}
+
+function drawReto() {
+  if (!G.deck.length) {
+    G.deck = C.shuffle(poolIdx().filter(i => !G.used.includes(i)));
+    if (!G.deck.length) { G.used = []; G.deck = C.shuffle(poolIdx()); C.toast('Se acabaron los retos: barajando de nuevo'); }
+  }
+  G.cur = G.deck.pop();
+  G.used.push(G.cur);
+}
+
+function retoHtml(r) {
+  return `<div class="em">${r.e}</div><h2>${C.esc(r.t)}</h2><p>${C.esc(r.i)}</p><div class="meta"><span>${'⭐'.repeat(r.d)}</span><span>${matTxt(r)}</span><span>${r.c ? '🔢 ' : '🎯 '}${goalTxt(r)}</span></div>`;
+}
+
+function showCard() {
+  const t = G.teams[G.tt], r = RETOS[G.cur];
+  C.$('#cRound').textContent = G.rounds > 1 ? `Ronda ${G.round} de ${G.rounds}` : 'Reto';
+  C.$('#cTeam').textContent = t.solo ? 'Te toca' : t.name;
+  const w = t.members[t.next % t.members.length];
+  C.$('#cWho').innerHTML = w ? C.avatar(w, 34) + ' ' + C.esc(w) : '';
+  C.$('#cReto').innerHTML = retoHtml(r);
+  C.saveGame({ G });
+  C.show('card');
+}
+
+C.$('#change').onclick = () => { drawReto(); showCard(); C.$('#cReto').classList.remove('pop'); void C.$('#cReto').offsetWidth; C.$('#cReto').classList.add('pop'); };
+
+function countdown() {
+  let n = 3;
+  C.$('#cnt').textContent = n; C.show('count'); C.beep(520, .12); C.vibrate(40);
+  timerId = setInterval(() => {
+    if (--n > 0) { C.$('#cnt').textContent = n; C.beep(520, .12); C.vibrate(40); return; }
+    clearInterval(timerId); startPlay();
+  }, 1000);
+}
+
+function startPlay() {
+  const t = G.teams[G.tt], r = RETOS[G.cur];
+  P = { left: TIME, n: 0 };
+  C.$('#pTeam').textContent = t.name;
+  C.$('#pEm').textContent = r.e;
+  C.$('#pTitle').textContent = r.t;
+  C.$('#pInfo').textContent = r.c ? `Cuenta con +1 · meta ${r.c} ${r.u || ''}` : r.i;
+  C.$('#tap').style.display = r.c ? '' : 'none';
+  C.$('#done').style.display = r.c ? 'none' : '';
+  C.$('#giveUp').textContent = r.c ? 'Parar ya' : 'Rendirse';
+  C.$('#tapN').textContent = 0;
+  tick(true);
+  C.show('play');
+  C.beep(880, .25); C.vibrate(120);
+  timerId = setInterval(tick, 1000);
+}
+
+function tick(init) {
+  if (!init) P.left--;
+  C.$('#clock').textContent = P.left;
+  C.$('#clock').classList.toggle('low', P.left <= 10);
+  C.$('#barfill').style.width = (P.left / TIME * 100) + '%';
+  if (init) return;
+  if (P.left > 0 && P.left <= 10) { C.beep(P.left <= 3 ? 880 : 660, .08); C.vibrate(40); }
+  if (P.left <= 0) stop('time');
+}
+
+function stop(why) {
+  clearInterval(timerId); timerId = null;
+  if (why === 'time') { C.beep(300, .6, 'square'); C.vibrate(600); }
+  showRes(why);
+}
+
+const tap = d => { P.n = Math.max(0, P.n + d); C.$('#tapN').textContent = P.n; if (d > 0) { C.beep(990, .05); C.vibrate(20); } };
+C.$('#plus').onclick = () => tap(1);
+C.$('#minus').onclick = () => tap(-1);
+C.$('#done').onclick = () => { C.beep(990, .1); setTimeout(() => C.beep(1320, .2), 120); C.vibrate([60, 40, 60]); stop('ok'); };
+C.$('#giveUp').onclick = () => stop(RETOS[G.cur].c ? 'time' : 'fail');
+
+function btn(label, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'btn ' + cls; b.textContent = label; b.onclick = fn;
+  return b;
+}
+
+function showRes(why) {
+  const r = RETOS[G.cur], dock = C.$('#rDock');
+  dock.innerHTML = '';
+  C.$('#rTap').style.display = 'none';
+  if (r.c) {
+    C.$('#rEm').textContent = '🔢';
+    C.$('#rTitle').textContent = `¿Cuántos ${r.u || ''}?`;
+    const upd = () => { C.$('#rN').textContent = P.n; C.$('#rSub').textContent = `Meta: ${r.c} · ${countPts(r, P.n)} pts`; };
+    C.$('#rMinus').onclick = () => { P.n = Math.max(0, P.n - 1); upd(); };
+    C.$('#rPlus').onclick = () => { P.n++; upd(); };
+    C.$('#rTap').style.display = '';
+    upd();
+    dock.append(btn('Apuntar', '', () => score(countPts(r, P.n), P.n >= r.c)));
+  } else if (why === 'ok') {
+    const bonus = Math.ceil(P.left / 10);
+    C.$('#rEm').textContent = '🎉';
+    C.$('#rTitle').textContent = '¡Conseguido!';
+    C.$('#rSub').textContent = `En ${TIME - P.left} s · ${base(r)} pts + ${bonus} de bonus`;
+    if (C.statMax('retos1', 'rapido', P.left)) C.$('#rSub').textContent += ' · ¡récord de rapidez!';
+    dock.append(btn('Seguir', '', () => score(base(r) + bonus, true)));
+  } else if (why === 'fail') {
+    C.$('#rEm').textContent = '😅';
+    C.$('#rTitle').textContent = 'Reto no conseguido';
+    C.$('#rSub').textContent = '0 puntos esta vez';
+    dock.append(btn('Seguir', '', () => score(0, false)));
+  } else {
+    C.$('#rEm').textContent = '⏰';
+    C.$('#rTitle').textContent = '¡Tiempo!';
+    C.$('#rSub').textContent = `¿Lo habéis conseguido? (${base(r)} pts, sin bonus)`;
+    const row = document.createElement('div'); row.className = 'row2';
+    row.append(btn('❌ No', 'ko', () => score(0, false)), btn('✅ Sí', 'ok', () => score(base(r), true)));
+    dock.append(row);
+  }
+  C.show('res');
+}
+
+const countPts = (r, n) => Math.min(base(r) * 2, Math.floor(n / r.c * base(r)));
+
+function score(pts, ok) {
+  const t = G.teams[G.tt];
+  t.score += pts; t.next++; if (ok) t.ok++;
+  C.stat('retos1', 'retos'); if (ok) C.stat('retos1', 'conseguidos');
+  G.tt++;
+  if (G.tt < G.teams.length) { drawReto(); return showCard(); }
+  if (F) { C.clearGame(); const pts = {}; G.teams.forEach(t => t.members.forEach(p => pts[p] = t.score)); return C.fiesta.roundDone(pts); }
+  G.tt = 0;
+  if (G.round >= G.rounds) return finish();
+  G.round++; C.stat('retos1', 'rondas');
+  drawReto();
+  C.saveGame({ G });
+  showScores(`Fin de la ronda ${G.round - 1}`);
+}
+
+const ranked = () => G.teams.slice().sort((a, b) => b.score - a.score);
+function rankHtml() {
+  return ranked().map((t, i) => `<div class="srow${i === 0 && t.score > 0 ? ' sel' : ''}"><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1 + 'º'} ${t.solo ? C.avatar(t.name, 24) + ' ' : ''}${C.esc(t.name)} <small style="color:var(--muted)">· ${t.ok} ✅</small></span><b>${t.score}</b></div>`).join('');
+}
+
+function showScores(title) {
+  C.$('#sh').textContent = title || 'Marcador';
+  C.$('#ssub').textContent = `Ronda ${G.round} de ${G.rounds}`;
+  C.$('#slist').innerHTML = rankHtml();
+  C.show('scores');
+}
+
+function finish() {
+  const max = Math.max(...G.teams.map(t => t.score)), win = G.teams.filter(t => t.score === max);
+  C.$('#winner').textContent = win.length > 1 ? '¡Empate!' : `¡Gana ${win[0].name}!`;
+  C.clearGame(); C.stat('retos1', 'partidas');
+  win.forEach(t => t.members.forEach(p => C.statPlayer('retos1', p, 'gana')));
+  C.$('#elist').innerHTML = rankHtml();
+  C.shareButton?.('#end .dock', () => ({ game: 'retos1', rows: ranked().map(t => ({ name: t.name, value: t.score, label: 'pts' })) }));
+  C.show('end');
+  C.beep(660, .15); setTimeout(() => C.beep(880, .15), 160); setTimeout(() => C.beep(1100, .3), 320);
+}
+
+C.$('#start').onclick = newGame;
+C.$('#ready').onclick = countdown;
+C.$('#seeScore').onclick = () => showScores();
+C.$('#sback').onclick = showCard;
+C.$('#quit').onclick = finish;
+C.$('#again').onclick = newGame;
+C.$('#toSetup').onclick = () => { C.clearGame(); renderSetup(); C.show('setup'); };
+
+Promise.all([C.json('retos.json'), C.ready]).then(([d]) => {
+  RETOS = d.retos;
+  F = C.fiesta?.active() && C.fiesta.config('retos1');
+  if (F) {
+    players = F.players.slice();
+    cfg.mode = 'eq'; cfg.nteams = Math.max(1, Math.min(F.equipos || 2, players.length));
+    cfg.mats = MATS.map(m => m[0]); cfg.difs = [1, 2];
+    autoAssign(true); return newGame();
+  }
+  autoAssign();
+  renderSetup();
+  C.show('setup');
+  C.resumePrompt({ onResume: s => { G = s.G; showCard(); }, onNew: () => {} });
+});
+</script>
+</body>
+</html>

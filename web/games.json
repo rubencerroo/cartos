@@ -1,0 +1,405 @@
+[
+{
+"id": "headup",
+"name": "¿Quién soy?",
+"emoji": "🤳",
+"color": "#E65100",
+"desc": "Móvil en la frente, tus amigos te dan pistas",
+"phones": "1 móvil"
+},
+{
+"id": "queprefieres",
+"name": "¿Qué prefieres?",
+"emoji": "🤔",
+"color": "#5E35B1",
+"desc": "Dos opciones, solo puedes elegir una",
+"phones": "1 móvil"
+},
+{
+"id": "tabu",
+"name": "Prohibido decir",
+"emoji": "🤐",
+"color": "#C62828",
+"desc": "Describe la palabra sin decir las prohibidas",
+"phones": "1 móvil · equipos"
+},
+{
+"id": "quien",
+"name": "¿Quién es más probable?",
+"emoji": "👉",
+"color": "#00897B",
+"desc": "Votad a quién le pega más cada frase",
+"phones": "1 o varios móviles"
+},
+{
+"id": "bomba",
+"name": "Bomba de categorías",
+"emoji": "💣",
+"color": "#F4511E",
+"desc": "Di algo de la categoría antes de que explote",
+"phones": "1 móvil"
+},
+{
+"id": "escala",
+"name": "Escala del 1 al 10",
+"emoji": "📏",
+"color": "#1E88E5",
+"desc": "Da una pista para que adivinen tu número secreto",
+"phones": "1 o varios móviles"
+},
+{
+"id": "mentira",
+"name": "¿Mentira o verdad?",
+"emoji": "🧐",
+"color": "#6D4C41",
+"desc": "Datos absurdos: ¿son reales o inventados?",
+"phones": "1 o varios móviles"
+},
+{
+"id": "ranking",
+"name": "Ranking imposible",
+"emoji": "🏆",
+"color": "#FDD835",
+"desc": "Poneos de acuerdo en ordenar 5 cosas sin sentido",
+"phones": "1 móvil"
+},
+{
+"id": "impostor",
+"name": "El impostor",
+"emoji": "🕵️",
+"color": "#263238",
+"desc": "Todos tienen la palabra menos uno. ¡Descúbrelo!",
+"phones": "1 o varios móviles"
+},
+{
+"id": "yonunca",
+"name": "Yo nunca",
+"emoji": "🙊",
+"color": "#AD1457",
+"desc": "Confiesa lo que has hecho... o no",
+"phones": "1 o varios móviles"
+},
+{
+"id": "verdadreto",
+"name": "Verdad o reto",
+"emoji": "🎯",
+"color": "#D84315",
+"desc": "La ruleta elige: ¿verdad o reto?",
+"phones": "1 móvil"
+},
+{
+"id": "mimica",
+"name": "Mímica",
+"emoji": "🎭",
+"color": "#6A1B9A",
+"desc": "Hazlo adivinar sin decir ni una palabra",
+"phones": "1 móvil · equipos"
+},
+{
+"id": "tres",
+"name": "Los 3 segundos",
+"emoji": "⏱️",
+"color": "#00838F",
+"desc": "Di 3 cosas antes de que se acabe el tiempo",
+"phones": "1 móvil"
+},
+{
+"id": "quienlodijo",
+"name": "¿Quién lo dijo?",
+"emoji": "💬",
+"color": "#2E7D32",
+"desc": "Respuestas anónimas: adivina de quién es cada una",
+"phones": "Varios móviles"
+},
+{
+"id": "subasta",
+"name": "Subasta",
+"emoji": "🔨",
+"color": "#EF6C00",
+"desc": "Puja cuántas sabes decir... y demuéstralo",
+"phones": "1 móvil"
+},
+{
+"id": "dilema",
+"name": "Dilema moral",
+"emoji": "⚖️",
+"color": "#455A64",
+"desc": "¿Qué harías tú? Vota y debate",
+"phones": "1 o varios móviles"
+},
+{
+"id": "emojis",
+"name": "Emojis",
+"emoji": "😎",
+"color": "#F9A825",
+"desc": "Adivina pelis, canciones y refranes en emojis",
+"phones": "1 móvil · equipos"
+},
+{
+"id": "traidor",
+"name": "El traidor",
+"emoji": "🗡️",
+"color": "#4E342E",
+"desc": "Dos bandos ocultos, misiones y sospechas",
+"phones": "Varios móviles"
+},
+{
+"id": "falsas",
+"name": "Respuestas falsas",
+"emoji": "🤥",
+"color": "#00695C",
+"desc": "Inventa una respuesta creíble y engaña al resto",
+"phones": "Varios móviles"
+},
+{
+"id": "mayoria",
+"name": "Mayoría manda",
+"emoji": "🐑",
+"color": "#558B2F",
+"desc": "Gana quien piense como la mayoría",
+"phones": "1 o varios móviles"
+},
+{
+"id": "trivial",
+"name": "Trivial por equipos",
+"emoji": "🧠",
+"color": "#1565C0",
+"desc": "Preguntas de cultura: el más rápido responde",
+"phones": "1 o varios móviles"
+},
+{
+"id": "lobo",
+"name": "Lobos y aldeanos",
+"emoji": "🐺",
+"color": "#311B92",
+"desc": "De noche atacan los lobos. ¿Quién es quién?",
+"phones": "Varios móviles"
+},
+{
+"id": "tararea",
+"name": "Tararea la canción",
+"emoji": "🎶",
+"color": "#C2185B",
+"desc": "Tararéala sin letra y que la adivinen",
+"phones": "1 móvil · equipos"
+},
+{
+"id": "precio",
+"name": "Adivina el precio",
+"emoji": "💶",
+"color": "#2E7D32",
+"desc": "¿Cuánto cuesta? Gana el que más se acerque",
+"phones": "1 o varios móviles"
+},
+{
+"id": "crono",
+"name": "Cronómetro ciego",
+"emoji": "⏱",
+"color": "#37474F",
+"desc": "Para el reloj en el segundo exacto sin mirar",
+"phones": "1 móvil"
+},
+{
+"id": "cartasbeber",
+"name": "Cartas de beber",
+"emoji": "🃏",
+"color": "#B71C1C",
+"desc": "Una baraja, una regla por carta. +18, con moderación",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "ruleta",
+"name": "Ruleta de chupitos",
+"emoji": "🎡",
+"color": "#AD1457",
+"desc": "Gira la ruleta: ¿quién bebe y cuánto? +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "reglas",
+"name": "Reglas de la casa",
+"emoji": "📜",
+"color": "#4527A0",
+"desc": "Cada poco sale una regla nueva: quien la rompe, bebe. +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "reyvaso",
+"name": "Rey del vaso",
+"emoji": "👑",
+"color": "#F57F17",
+"desc": "Saca cartas: quien saca la última se bebe el vaso del centro. +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "mayormenor",
+"name": "Mayor o menor",
+"emoji": "🔼",
+"color": "#00695C",
+"desc": "¿La siguiente carta es mayor o menor? Si fallas, bebes la racha. +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "piramide",
+"name": "Pirámide",
+"emoji": "🔺",
+"color": "#6D4C41",
+"desc": "Pirámide de cartas: si tienes la carta, reparte tragos... o farolea. +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "bus",
+"name": "Bus de la resaca",
+"emoji": "🚌",
+"color": "#0D47A1",
+"desc": "Pasa las 4 filas acertando color, mayor/menor, dentro/fuera y palo. +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "reflejos",
+"name": "Duelo de reflejos",
+"emoji": "⚡",
+"color": "#FF6F00",
+"desc": "Pantalla partida: el último en tocar cuando salga la señal, bebe. +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "brindis",
+"name": "Brindis temático",
+"emoji": "🥂",
+"color": "#880E4F",
+"desc": "Sale un tema y beben los que cumplan. +18",
+"phones": "1 móvil",
+"beber": true
+},
+{
+"id": "cadena",
+"name": "Cadena de chupitos",
+"emoji": "⛓️",
+"color": "#C62828",
+"desc": "Misiones secretas en cada móvil: si la cumples, otro bebe. +18",
+"phones": "Varios móviles",
+"beber": true
+},
+{
+"id": "apuestas",
+"name": "Apuestas",
+"emoji": "🎲",
+"color": "#283593",
+"desc": "Apuesta tragos a quién gana la próxima ronda. +18",
+"phones": "Varios móviles",
+"beber": true
+},
+{
+"id": "espia",
+"name": "¿Quién es el espía?",
+"emoji": "🕶️",
+"color": "#212121",
+"desc": "Todos están en el mismo sitio... menos el espía",
+"phones": "1 o varios móviles"
+},
+{
+"id": "memes",
+"name": "Batalla de memes",
+"emoji": "😂",
+"color": "#7B1FA2",
+"desc": "Sale una situación: escribe el mejor pie y que vote el grupo",
+"phones": "Varios móviles"
+},
+{
+"id": "subastaciega",
+"name": "Subasta ciega",
+"emoji": "🏺",
+"color": "#5D4037",
+"desc": "100 monedas, pujas secretas por objetos absurdos con valor oculto",
+"phones": "Varios móviles"
+},
+{
+"id": "detective",
+"name": "Detective",
+"emoji": "🔍",
+"color": "#1A237E",
+"desc": "Un crimen, pistas repartidas entre los móviles. ¿Quién fue?",
+"phones": "Varios móviles"
+},
+{
+"id": "encuesta",
+"name": "Encuesta del grupo",
+"emoji": "📊",
+"color": "#00838F",
+"desc": "¿Cuántos de nosotros han...? Vota en secreto y adivina el número",
+"phones": "1 o varios móviles"
+},
+{
+"id": "pasa",
+"name": "Pasa el móvil",
+"emoji": "📲",
+"color": "#E65100",
+"desc": "Responde y pasa el móvil antes de que vibre. ¡No te lo quedes!",
+"phones": "1 móvil"
+},
+{
+"id": "selfie",
+"name": "Selfie reto",
+"emoji": "🤳",
+"color": "#AD1457",
+"desc": "Fotos imposibles con temporizador y álbum de la noche",
+"phones": "1 móvil"
+},
+{
+"id": "acentos",
+"name": "Acento roulette",
+"emoji": "🗣️",
+"color": "#00695C",
+"desc": "Lee la frase con el acento que te toque",
+"phones": "1 móvil"
+},
+{
+"id": "intruso",
+"name": "El intruso",
+"emoji": "🧩",
+"color": "#6A1B9A",
+"desc": "De 5 palabras, una no encaja. ¡El primero en verla gana!",
+"phones": "1 o varios móviles"
+},
+{
+"id": "dnis",
+"name": "El juego de los DNIs",
+"emoji": "🪪",
+"color": "#4E342E",
+"desc": "Responde como si fueras otro del grupo. ¿Quién eres?",
+"phones": "1 o varios móviles"
+},
+{
+"id": "famoso",
+"name": "El famoso secreto",
+"emoji": "🎩",
+"color": "#C2185B",
+"desc": "Todos saben qué famoso eres menos tú. Pregunta y adivina",
+"phones": "1 o varios móviles"
+},
+{
+"id": "termina",
+"name": "Termina la frase",
+"emoji": "✍️",
+"color": "#283593",
+"desc": "Sale el inicio de una frase: escribe el final más gracioso",
+"phones": "Varios móviles"
+},
+{
+"id": "retos1",
+"name": "Retos de 1 minuto",
+"emoji": "⏲️",
+"color": "#BF360C",
+"desc": "Pruebas caseras de habilidad contra el reloj, por equipos",
+"phones": "1 móvil · equipos"
+}
+]

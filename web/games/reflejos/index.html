@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#00897B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Duelo de reflejos</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00796B}
+@media (prefers-color-scheme:dark){:root{--primary:#4DB6AC}}
+:root[data-theme=light]{--primary:#00796B}:root[data-theme=dark]{--primary:#4DB6AC}
+.lbl{font-weight:800;margin:14px 0 6px;font-size:15px}
+.hint{color:var(--muted);font-size:13px;margin-top:6px}
+#aviso{align-items:center;justify-content:center;text-align:center}
+#aviso .big{font-size:84px;line-height:1}
+#aviso ul{text-align:left;font-size:17px;line-height:1.5;padding-left:22px}
+.rf-seat{margin:6px 0}
+.rf-seat b{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+#duel{padding:0;gap:0;overflow:hidden;user-select:none;-webkit-user-select:none}
+.rf-grid{position:absolute;inset:0;display:grid;gap:3px;background:#000}
+.rf-z{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:6px;
+  background:#263238;color:#fff;touch-action:none;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));transition:background .08s}
+.rf-z.up{transform:rotate(180deg)}
+.rf-z .nm{font-size:18px;font-weight:800;display:flex;align-items:center;gap:6px}
+.rf-z .pt{font-size:13px;opacity:.8}
+.rf-z .sg{font-size:38px;font-weight:900;line-height:1.1;min-height:44px}
+.rf-z .rs{font-size:17px;font-weight:700;min-height:22px}
+.rf-z.c-red{background:#C62828}.rf-z.c-blue{background:#1565C0}.rf-z.c-yel{background:#F9A825;color:#222}.rf-z.c-pur{background:#6A1B9A}
+.rf-z.c-go{background:#2E7D32}
+.rf-z.tap{box-shadow:inset 0 0 0 6px #fff}
+.rf-z.win{background:#00897B}.rf-z.lose{background:#B71C1C}
+.rf-mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:8px;align-items:center;z-index:2}
+.rf-mid .btn{width:auto;height:52px;padding:0 20px;font-size:17px;box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.rf-mid .btn.sec{padding:0 14px;font-size:14px}
+.rf-mid.off{display:none}
+.rf-tbl{width:100%;border-collapse:collapse;font-size:17px;margin:8px 0}
+.rf-tbl td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.rf-tbl td:last-child{text-align:right;font-weight:800}
+#fin{text-align:center}
+#fin .big{font-size:90px;line-height:1}
+</style>
+</head>
+<body>
+
+<section id="aviso" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="big">🔞</div>
+  <h1>Antes de empezar</h1>
+  <ul>
+    <li>Solo para <b>mayores de 18</b>.</li>
+    <li>Bebe con moderación y para cuando quieras. Nadie tiene que beber.</li>
+    <li>Cada jugador tiene un <b>tope</b> de tragos por partida: al llegar, sigue con agua.</li>
+    <li>Se puede jugar con agua, refresco o <b>con puntos</b> (modo sin alcohol).</li>
+  </ul>
+  <div class="dock" style="width:100%"><button class="btn" id="ageOk">Tengo +18, a jugar</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<section id="setup" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>⚡ Duelo de reflejos</h1>
+  <p class="sub">Cada uno pone el dedo en su zona. Cuando la pantalla se ponga <b>verde con «¡TOCA!»</b>, el más rápido gana y el último bebe. Si tocas antes de tiempo, bebes tú.</p>
+  <div class="lbl">Jugadores</div>
+  <div id="plist"></div>
+  <div class="lbl">¿Cuántos en la pantalla?</div>
+  <div class="chips" id="counts"></div>
+  <div id="seats"></div>
+  <div class="lbl">Rondas</div>
+  <div class="chips" id="rounds"></div>
+  <div class="lbl">Modo</div>
+  <div class="chips" id="modes"></div>
+  <div class="lbl">Tope de tragos por jugador</div>
+  <div class="chips" id="caps"></div>
+  <div class="dock"><button class="btn" id="go">⚡ Al duelo</button></div>
+</section>
+
+<section id="duel" class="screen">
+  <div class="rf-grid" id="grid"></div>
+  <div class="rf-mid" id="mid"><button class="btn sec" id="quit">Terminar</button><button class="btn" id="next">▶ Ronda 1</button></div>
+</section>
+
+<section id="fin" class="screen">
+  <div class="big">🏆</div>
+  <h1 id="finT"></h1>
+  <p class="sub" id="finSub"></p>
+  <table class="rf-tbl" id="finTbl"></table>
+  <div class="dock"><button class="btn" id="again">Revancha</button><a class="btn sec" href="../../" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Salir</a></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const ID = 'reflejos';
+const COUNTS = { 2: '2 (cara a cara)', 3: '3', 4: '4 (cuadrantes)' };
+const ROUNDS = { 3: '3', 5: '5', 10: '10' };
+const MODES = { alc: '🍺 Con tragos', puntos: '⭐ Sin alcohol: puntos' };
+const CAPS = { 4: '4', 6: '6', 10: '10' };
+const TRAPS = [
+  { t: '¡YA!… no', c: 'c-red' }, { t: '¡TOCA!', c: 'c-red' }, { t: '¡TO… mate!', c: 'c-yel' }, { t: 'NO', c: 'c-go' },
+  { t: '¿Ya?', c: 'c-blue' }, { t: '¡VA!… mos', c: 'c-pur' }, { t: '¡TOCA!', c: 'c-blue' }, { t: '🟢', c: 'c-yel' },
+  { t: 'Casi…', c: 'c-blue' }, { t: '¡AHORA!… no', c: 'c-pur' }, { t: '¡TOCA! 😜', c: 'c-yel' }, { t: 'Verde', c: 'c-red' },
+];
+let F = null, picker = null, timers = [], t0 = 0, phase = 'ready';
+let cfg = Object.assign({ count: 2, rounds: 5, mode: 'alc', cap: 6 }, C.get(ID + '.cfg', {}));
+let players = C.players().slice(), seats = [];
+const S = { seats: [], round: 0, rounds: 5, mode: 'alc', cap: 6, pts: {}, drinks: {}, best: null, last: null };
+let taps = {};
+
+const sober = () => S.mode !== 'alc';
+const unit = n => sober() ? (n === 1 ? 'punto' : 'puntos') : (n === 1 ? 'trago' : 'tragos');
+const record = () => { const v = C.statsData?.().games?.[ID]?.max?.mejor; return v == null ? null : -v; };
+function save() { C.saveGame(S); }
+
+function chips(el, opts, key) {
+  el.innerHTML = Object.keys(opts).map(k => `<button class="chip${String(cfg[key]) === k ? ' sel' : ''}" data-k="${k}">${opts[k]}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; cfg[key] = key === 'mode' ? b.dataset.k : +b.dataset.k; C.set(ID + '.cfg', cfg); setup(); };
+}
+const PLACES = { 2: ['Arriba', 'Abajo'], 3: ['Arriba', 'Abajo izquierda', 'Abajo derecha'], 4: ['Arriba izquierda', 'Arriba derecha', 'Abajo izquierda', 'Abajo derecha'] };
+function seatChips() {
+  const n = cfg.count;
+  seats = seats.slice(0, n).map(s => players.includes(s) ? s : null);
+  for (let i = 0; i < n; i++) if (!seats[i]) seats[i] = players.find(p => !seats.includes(p)) || null;
+  C.$('#seats').innerHTML = PLACES[n].map((pl, i) => `<div class="rf-seat"><b>${pl}</b><div class="chips" data-s="${i}">` +
+    players.map(p => `<button class="chip${seats[i] === p ? ' sel' : ''}" data-k="${C.esc(p)}">${C.esc(p)}</button>`).join('') + '</div></div>').join('') +
+    (players.length < 2 ? '<p class="hint">Añade al menos 2 jugadores.</p>' : '');
+  C.$('#seats').onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    const i = +b.parentNode.dataset.s, p = b.dataset.k, j = seats.indexOf(p);
+    if (j >= 0) seats[j] = seats[i];
+    seats[i] = p; seatChips();
+  };
+}
+function setup() {
+  picker ||= C.playerPicker(C.$('#plist'), { min: 0, onChange: n => { players = n.slice(); seatChips(); } });
+  chips(C.$('#counts'), COUNTS, 'count');
+  chips(C.$('#rounds'), ROUNDS, 'rounds');
+  chips(C.$('#modes'), MODES, 'mode');
+  chips(C.$('#caps'), CAPS, 'cap');
+  seatChips();
+}
+C.$('#ageOk').onclick = () => {
+  if (F) return start(C.shuffle(F.players.slice()).slice(0, 4), { rounds: F.rondas > 1 ? F.rondas : 5, mode: 'alc', cap: 6 });
+  setup(); C.show('setup');
+  C.resumePrompt({ onResume: s => { Object.assign(S, s); build(); ready(); C.show('duel'); }, onNew: () => {} });
+};
+C.$('#go').onclick = () => {
+  const s = seats.filter(Boolean);
+  if (s.length < cfg.count || new Set(s).size < s.length) return C.toast(`Elige ${cfg.count} jugadores distintos`);
+  start(s, cfg);
+};
+
+function start(names, o) {
+  Object.assign(S, { seats: names, round: 0, rounds: o.rounds, mode: o.mode, cap: o.cap, pts: {}, drinks: {}, best: null, last: null });
+  names.forEach(n => { S.pts[n] = 0; S.drinks[n] = 0; });
+  C.stat(ID, 'partidas');
+  build(); ready(); save(); C.show('duel');
+}
+
+function build() {
+  const n = S.seats.length, g = C.$('#grid');
+  g.style.gridTemplateColumns = n === 4 ? '1fr 1fr' : n === 3 ? '1fr 1fr' : '1fr';
+  g.style.gridTemplateRows = '1fr 1fr';
+  g.innerHTML = S.seats.map((p, i) => `<div class="rf-z${(n === 4 ? i < 2 : i === 0) ? ' up' : ''}" data-z="${i}"${n === 3 && i === 0 ? ' style="grid-column:1/3"' : ''}>
+    <div class="nm">${C.avatar(p, 30)} ${C.esc(p)}</div><div class="pt"></div><div class="sg"></div><div class="rs"></div></div>`).join('');
+  C.$$('.rf-z').forEach(z => z.addEventListener('pointerdown', e => tap(+z.dataset.z, e)));
+}
+const zones = () => C.$$('.rf-z');
+function paint(text, cls) {
+  zones().forEach(z => { z.className = z.className.replace(/ c-\w+| win| lose| tap/g, '') + (cls ? ' ' + cls : ''); z.querySelector('.sg').textContent = text; });
+}
+function scores() {
+  zones().forEach((z, i) => { const p = S.seats[i]; z.querySelector('.pt').textContent = `${S.pts[p]} victorias · ${S.drinks[p]} ${unit(S.drinks[p])}`; });
+}
+function clear() { timers.forEach(clearTimeout); timers = []; }
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+
+function ready() {
+  clear(); phase = 'ready'; taps = {};
+  scores();
+  paint(S.round ? '' : 'Dedo listo 👆', '');
+  if (!S.round) zones().forEach(z => z.querySelector('.rs').textContent = 'Toca solo con verde y «¡TOCA!»');
+  C.$('#next').textContent = S.round >= S.rounds ? '🏁 Resultados' : `▶ Ronda ${S.round + 1}/${S.rounds}`;
+  C.$('#mid').classList.remove('off');
+}
+C.$('#next').onclick = () => S.round >= S.rounds ? finish() : arm();
+
+function arm() {
+  clear(); phase = 'wait'; taps = {};
+  C.$('#mid').classList.add('off');
+  zones().forEach(z => z.querySelector('.rs').textContent = '');
+  paint('Atentos…', '');
+  const total = 2500 + Math.random() * 4500;
+  let t = 700 + Math.random() * 500;
+  while (t < total - 400) {
+    const tr = C.pick(TRAPS);
+    later(() => { paint(tr.t, tr.c); C.beep(330, .05, 'square'); }, t);
+    later(() => paint('…', ''), t + 280 + Math.random() * 200);
+    t += 800 + Math.random() * 900;
+  }
+  later(fire, total);
+}
+function fire() {
+  clear(); phase = 'go';
+  paint('¡TOCA!', 'c-go');
+  C.beep(1046, .12); C.vibrate(40);
+  t0 = performance.now();
+  later(() => end(), 3000);
+}
+
+function tap(i, e) {
+  e.preventDefault();
+  const p = S.seats[i];
+  if (phase === 'wait') {
+    clear(); phase = 'done';
+    const z = zones()[i];
+    paint('', ''); z.classList.add('lose');
+    z.querySelector('.sg').textContent = '¡Te adelantaste!';
+    C.vibrate([80, 40, 160]); C.beep(180, .3, 'sawtooth');
+    S.round++; C.stat(ID, 'rondas'); C.statPlayer(ID, p, 'adelanta');
+    const msg = drink(p, `🚫 ${p} se adelanta`);
+    zones().forEach(z => z.querySelector('.rs').textContent = msg);
+    scores(); save(); later(ready, 1200);
+    return;
+  }
+  if (phase !== 'go' || taps[i]) return;
+  taps[i] = { ms: Math.round(performance.now() - t0), pid: e.pointerId };
+  zones()[i].classList.add('tap');
+  zones()[i].querySelector('.rs').textContent = `${taps[i].ms} ms`;
+  C.vibrate(15);
+  if (Object.keys(taps).length === S.seats.length) end();
+}
+function drink(p, why) {
+  const before = S.drinks[p];
+  S.drinks[p]++;
+  if (!sober()) C.statPlayer(ID, p, 'bebe');
+  let m = `${why}: ${sober() ? 'suma' : 'bebe'} 1 ${unit(1)}`;
+  if (!sober() && before < S.cap && S.drinks[p] >= S.cap) m += ` · ${p} llega al tope: ahora con agua 💧`;
+  else if (!sober() && before >= S.cap) m = `${why}: 💧 trago de agua (ya llegó al tope)`;
+  return m;
+}
+function end() {
+  if (phase !== 'go') return;
+  clear(); phase = 'done';
+  const done = Object.keys(taps).map(Number).sort((a, b) => taps[a].ms - taps[b].ms);
+  const missing = S.seats.map((_, i) => i).filter(i => !taps[i]);
+  S.round++; C.stat(ID, 'rondas');
+  const zs = zones();
+  zs.forEach(z => z.classList.remove('c-go'));
+  let msg = 'Nadie ha tocado';
+  if (done.length) {
+    const w = done[0], wp = S.seats[w], ms = taps[w].ms;
+    S.pts[wp]++; C.statPlayer(ID, wp, 'gana');
+    zs[w].classList.add('win'); zs[w].querySelector('.sg').textContent = '⚡ ¡El más rápido!';
+    if (S.best == null || ms < S.best) S.best = ms;
+    if (C.statMax(ID, 'mejor', -ms)) C.toast(`🏆 Récord de reflejos: ${ms} ms (${wp})`);
+    msg = `⚡ ${wp} gana en ${ms} ms`;
+  }
+  const losers = missing.length ? missing : done.length > 1 ? [done[done.length - 1]] : [];
+  const lmsg = losers.map(i => { zs[i].classList.add('lose'); zs[i].querySelector('.sg').textContent = taps[i] ? '🐢 El último' : '😴 Ni ha tocado'; return drink(S.seats[i], `🐢 ${S.seats[i]}`); });
+  S.last = [msg, ...lmsg].join(' · ');
+  zs.forEach(z => z.querySelector('.rs').textContent = S.last);
+  C.beep(done.length ? 880 : 220, .15);
+  scores(); save(); later(ready, 1200);
+}
+
+C.$('#quit').onclick = () => finish();
+function finish() {
+  clear(); phase = 'ready';
+  C.clearGame();
+  const rank = S.seats.slice().sort((a, b) => S.pts[b] - S.pts[a] || S.drinks[a] - S.drinks[b]);
+  if (S.round) { C.stat(ID, 'terminadas'); if (S.pts[rank[0]] > 0) C.statPlayer(ID, rank[0], 'campeon'); }
+  if (F) return C.fiesta.roundDone(Object.fromEntries(S.seats.map(p => [p, S.pts[p]])));
+  const top = S.pts[rank[0]], tie = rank.filter(p => S.pts[p] === top).length > 1;
+  C.$('#finT').textContent = !S.round ? 'Duelo cancelado' : top === 0 ? 'Nadie ha ganado' : tie ? '¡Empate!' : `¡${rank[0]} tiene los mejores reflejos!`;
+  const rec = record();
+  C.$('#finSub').textContent = [S.best != null ? `Mejor tiempo: ${S.best} ms` : '', rec != null ? `Récord: ${rec} ms` : '', sober() ? '' : '¡Bebe agua!'].filter(Boolean).join(' · ');
+  C.$('#finTbl').innerHTML = rank.map(p => `<tr><td>${C.avatar(p, 26)} ${C.esc(p)}</td><td>${S.pts[p]} ⚡ · ${S.drinks[p]} ${unit(S.drinks[p])}</td></tr>`).join('');
+  C.shareButton?.('#fin .dock', () => ({ game: ID, subtitle: C.$('#finT').textContent, note: C.$('#finSub').textContent, rows: rank.map(p => ({ name: p, value: S.pts[p], label: '⚡' })) }));
+  C.show('fin');
+}
+C.$('#again').onclick = () => { setup(); C.show('setup'); };
+
+C.ready.then(() => {
+  F = C.fiesta?.active() && C.fiesta.config(ID);
+  C.show('aviso');
+});
+</script>
+</body>
+</html>

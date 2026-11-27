@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#263238">
+<title>¿Quién es el espía? · Cartos</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#37474F;--spy:#E09B00;--soft:rgba(55,71,79,.1);--ink:#1b2328;--onp:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--primary:#B0BEC5;--spy:#FFC233;--soft:rgba(176,190,197,.14);--ink:#0e1316;--onp:#10181c}}
+:root[data-theme="dark"]{--primary:#B0BEC5;--spy:#FFC233;--soft:rgba(176,190,197,.14);--ink:#0e1316;--onp:#10181c}
+.btn:not(.sec){color:var(--onp)}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;color:var(--fg);border-radius:9px;padding:8px 4px;font-size:14px;font-weight:600}
+.seg button.sel{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);color:var(--fg);font-weight:800}
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pack{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:10px;font-size:14px}
+.pack.sel{border-color:var(--primary);background:var(--soft);font-weight:700}
+.pack b{font-size:20px}
+.pack small{margin-left:auto;color:var(--muted);font-size:12px}
+.opt{padding:10px 0 4px}
+.opt .t{font-weight:600;margin-bottom:8px}
+.opt .t small{display:block;color:var(--muted);font-size:13px;font-weight:400}
+.hero{text-align:center;margin:8px 0 4px}
+.hero .em{font-size:64px;display:block;animation:peek 4s ease-in-out infinite}
+@keyframes peek{0%,70%,100%{transform:translateX(0)}80%{transform:translateX(-8px)}90%{transform:translateX(8px)}}
+.center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px}
+.big{font-size:28px;font-weight:900;line-height:1.15}
+.muted{color:var(--muted)}
+.pill{display:inline-block;background:var(--line);border-radius:10px;padding:3px 8px;font-size:13px;font-weight:700}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:4px}
+.dot.off{background:var(--muted)}
+.av{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-weight:900;font-size:13px;flex:none}
+.pl{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;text-align:left}
+.plist{display:flex;flex-direction:column;gap:6px;width:100%}
+.badge{margin-left:auto;font-size:12px;font-weight:800;color:var(--primary)}
+/* carta */
+.flip{width:min(76vw,300px);aspect-ratio:3/4;perspective:1200px;touch-action:none;-webkit-touch-callout:none;user-select:none}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1);transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:24px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;gap:6px}
+.front{background:radial-gradient(circle at 50% 38%,#455A64,var(--ink) 70%);color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.front::before{content:'';position:absolute;inset:10px;border:2px dashed rgba(255,255,255,.25);border-radius:18px}
+.front .em{font-size:70px}
+.front b{font-size:16px;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:12px}
+.back{background:var(--card);border:2px solid var(--line);transform:rotateY(180deg);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+.back.spy{background:var(--ink);border-color:var(--spy);color:var(--spy)}
+.back .k{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:1px;opacity:.65}
+.back .w{font-size:clamp(24px,8vw,34px);font-weight:900;line-height:1.1}
+.back .r{margin-top:10px;background:var(--soft);border-radius:12px;padding:8px 12px;font-weight:800}
+.back.spy .r{background:rgba(255,194,51,.15)}
+/* partida */
+.top{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.clock{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+.clock.low{color:var(--bad);animation:pulse .8s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--primary);transition:width 1s linear}
+.asker{font-size:22px;font-weight:900;margin:2px 0}
+.targets{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.targets button{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:20px;padding:5px 12px 5px 5px;font-size:15px;font-weight:600}
+.targets button:disabled{opacity:.35}
+.hint{font-size:13px;color:var(--muted);font-style:italic}
+details.places{width:100%;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left}
+details.places summary{font-weight:800;cursor:pointer;list-style:none}
+details.places summary::-webkit-details-marker{display:none}
+details.places summary small{color:var(--muted);font-weight:600}
+.pgrid{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.pgrid button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:10px;padding:6px 9px;font-size:13px}
+.pgrid button.x{text-decoration:line-through;opacity:.35}
+.pgrid button.sel{border-color:var(--spy);background:var(--spy);color:#000;font-weight:800;opacity:1;text-decoration:none}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;width:100%}
+.vp{display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);color:var(--fg);border-radius:16px;padding:12px 6px;font-size:15px;font-weight:700}
+.vp .av{width:42px;height:42px;font-size:18px}
+.vp.sel{border-color:var(--primary);background:var(--soft)}
+.vp small{color:var(--muted);font-weight:600;font-size:12px}
+.yn{display:flex;gap:10px;width:100%}
+.yn .btn{flex:1}
+.res{animation:zoom .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes zoom{from{transform:scale(.3);opacity:0}}
+.stamp{display:inline-block;font-size:24px;font-weight:900;padding:6px 14px;border:4px solid currentColor;border-radius:12px;transform:rotate(-5deg);margin-top:6px}
+.stamp.bad{color:var(--bad)}
+.stamp.ok{color:var(--ok)}
+.placebox{background:var(--soft);border-radius:16px;padding:12px 16px;width:100%}
+.placebox .w{font-size:24px;font-weight:900}
+.roles{display:flex;flex-direction:column;gap:4px;width:100%;font-size:14px}
+.roles div{display:flex;gap:8px;align-items:center;text-align:left}
+.roles .grow{color:var(--muted)}
+.score{width:100%;display:flex;flex-direction:column;gap:6px}
+.score .pl b{margin-left:auto;font-size:18px}
+.score .pl .d{color:var(--ok);font-weight:800;font-size:14px}
+.burst{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.burst span{position:absolute;top:-40px;animation:fall 2.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+.fade{animation:pop .3s}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="setup">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="hero"><span class="em">🕶️</span><h1>¿Quién es el espía?</h1><p class="sub">Todos estáis en el mismo sitio… menos el espía, que no sabe dónde está. Haced preguntas, responded sin dar pistas y desenmascaradlo.</p></div>
+
+  <div class="seg" id="modeSeg"><button data-m="local">📱 Un móvil</button><button data-m="sala">📡 Cada uno su móvil</button></div>
+
+  <div id="localBox">
+    <div class="lbl">Jugadores <span id="pcount"></span></div>
+    <div id="plist"></div>
+  </div>
+
+  <div class="lbl">Packs de lugares</div>
+  <div class="packs" id="packs"></div>
+
+  <div class="lbl">Reglas</div>
+  <div class="card" style="padding:4px 14px 12px">
+    <div class="opt"><div class="t">Duración de la partida</div>
+      <div class="seg" id="timeSeg"><button data-v="300">5′</button><button data-v="480">8′</button><button data-v="600">10′</button><button data-v="720">12′</button></div></div>
+    <div class="opt"><div class="t">Lugares en la lista<small>Cuantos menos, más fácil lo tiene el espía</small></div>
+      <div class="seg" id="poolSeg"><button data-v="16">16</button><button data-v="24">24</button><button data-v="36">36</button><button data-v="0">Todos</button></div></div>
+  </div>
+
+  <div class="dock"><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section class="screen" id="name">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="center">
+    <span style="font-size:56px">🕶️</span>
+    <div class="big">¿Cómo te llamas?</div>
+    <p class="sub" id="nameSub">Así te verán los demás en la sala.</p>
+    <input class="field" id="myname" placeholder="Tu nombre" maxlength="16" autocomplete="off">
+  </div>
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button><button class="btn sec" id="nameBack">Volver</button></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="row"><a class="home" href="../../" id="playHome">‹ Cartos</a><span class="grow"></span><span class="pill" id="tag"></span></div>
+  <div id="pv" class="center"></div>
+  <div class="dock" id="pd"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const $ = C.$;
+const DEF = { mode: 'local', packs: null, time: 480, pool: 24 };
+let O = Object.assign({}, DEF, C.get('espia.opts', {}));
+let DATA = [];
+let names = C.players();
+let room = null, ME = 'local', F = null;
+let S = null;          // estado público (en sala lo publica el host)
+let H = {};            // secretos del host: espía, lugar, roles, votos
+let myRole = null;     // { gid, spy, place, emoji, role }
+let L = {};
+const resetL = () => { L = { deal: 0, cover: true, seen: false, sel: null, picking: false, holding: false, lastKey: '', cross: [], open: false, pl: null }; };
+resetL();
+const saveOpts = () => C.set('espia.opts', O);
+const isLocal = () => !room;
+const amHost = () => isLocal() || room.isHost;
+const pname = id => (S.players.find(p => p.id === id) || {}).name || '?';
+const hue = s => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
+const av = (n, sz = 28) => C.avatar ? C.avatar(n, sz) : `<span class="av" style="background:hsl(${hue(n)} 55% 45%)">${C.esc((n[0] || '?').toUpperCase())}</span>`;
+const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const allPlaces = () => DATA.filter(p => S.opts.packs.includes(p.id)).flatMap(p => p.l.map(([n, e, r]) => ({ n, e, r })));
+const sfx = {
+  tick: () => C.beep(880, .05, 'square'),
+  ok: () => { C.beep(660, .1); setTimeout(() => C.beep(990, .15), 110); },
+  bad: () => { C.beep(220, .25, 'sawtooth'); setTimeout(() => C.beep(160, .35, 'sawtooth'), 220); },
+  win: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => C.beep(f, .16, 'triangle'), i * 120)),
+};
+
+/* ---------- Configuración ---------- */
+function drawSetup() {
+  C.$$('#modeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.m === O.mode));
+  $('#localBox').style.display = O.mode === 'local' ? '' : 'none';
+  $('#pcount').textContent = names.length ? `(${names.length})` : '';
+  $('#packs').innerHTML = DATA.map(p => `<button class="pack${O.packs.includes(p.id) ? ' sel' : ''}" data-p="${p.id}"><b>${p.e}</b>${C.esc(p.n)}<small>${p.l.length}</small></button>`).join('');
+  C.$$('#timeSeg button').forEach(b => b.classList.toggle('sel', +b.dataset.v === O.time));
+  C.$$('#poolSeg button').forEach(b => b.classList.toggle('sel', +b.dataset.v === O.pool));
+  const ok = O.packs.length && (O.mode === 'sala' || names.length >= 3);
+  $('#go').disabled = !ok;
+  $('#go').textContent = !O.packs.length ? 'Elige algún pack' : room ? 'Guardar reglas' : O.mode === 'sala' ? 'Crear sala' : names.length < 3 ? `Faltan ${3 - names.length} jugadores` : 'Empezar';
+  saveOpts();
+}
+$('#modeSeg').onclick = e => { const b = e.target.closest('button'); if (b && !room) { O.mode = b.dataset.m; drawSetup(); } };
+$('#packs').onclick = e => {
+  const b = e.target.closest('.pack'); if (!b) return;
+  const id = b.dataset.p; O.packs = O.packs.includes(id) ? O.packs.filter(x => x !== id) : [...O.packs, id]; C.vibrate(10); drawSetup();
+};
+$('#timeSeg').onclick = e => { const b = e.target.closest('button'); if (b) { O.time = +b.dataset.v; drawSetup(); } };
+$('#poolSeg').onclick = e => { const b = e.target.closest('button'); if (b) { O.pool = +b.dataset.v; drawSetup(); } };
+$('#go').onclick = () => {
+  C.beep(520, .08);
+  if (room) { S.opts = { ...O, mode: 'sala' }; C.show('play'); return commit(); }
+  if (O.mode === 'local') {
+    S = { game: 'espia', phase: 'lobby', gid: 0, players: names.map((n, i) => ({ id: 'p' + i, name: n })), scores: C.get('espia.scores', {}) };
+    startGame();
+  } else askName(() => joinRoom(Room.newCode(), true));
+};
+
+/* ---------- Nombre y sala ---------- */
+let afterName = null;
+function askName(cb, sub) {
+  if (C.myName()) return cb();
+  afterName = cb; $('#nameSub').textContent = sub || 'Así te verán los demás en la sala.';
+  $('#myname').value = ''; C.show('name'); setTimeout(() => $('#myname').focus(), 50);
+}
+function nameOk() {
+  const v = $('#myname').value.trim().slice(0, 16);
+  if (!v) return C.toast('Escribe tu nombre');
+  C.setMyName(v); const cb = afterName; afterName = null; cb && cb();
+}
+$('#nameOk').onclick = nameOk;
+$('#myname').onkeydown = e => { if (e.key === 'Enter') nameOk(); };
+$('#nameBack').onclick = () => { history.replaceState(null, '', location.pathname); C.show('setup'); };
+
+function joinRoom(code, creating) {
+  room = Room.join(code, C.myName(), {
+    onPlayers(players) {
+      ME = room.me;
+      if (room.isHost && !S) {
+        if (room.state && room.state.game === 'espia' && !creating) S = room.state;
+        else S = { game: 'espia', phase: 'lobby', gid: 0, players: [], scores: {}, opts: { ...O, mode: 'sala' }, code };
+      }
+      if (room.isHost && S.phase === 'lobby') { S.players = players.filter(p => p.online !== false).map(p => ({ id: p.id, name: p.name })); commit(); }
+      else render();
+    },
+    onState(st) {
+      if (room.isHost && S) return;
+      if (!st || st.game !== 'espia') return;
+      S = st;
+      if (!['lobby', 'end'].includes(S.phase) && (!myRole || myRole.gid !== S.gid) && S.players.some(p => p.id === room.me)) room.send({ t: 'need' });
+      render();
+    },
+    onMsg(m, from) {
+      if (m.t === 'role') { myRole = m; render(true); return; }
+      if (room.isHost) hostDo(m, from);
+    },
+    onStatus(s) { $('#tag').innerHTML = `<span class="dot${s === 'open' ? '' : ' off'}"></span>${C.esc(code)}`; },
+  });
+  ME = room.me;
+  history.replaceState(null, '', '?sala=' + code); C.saveGame({ sala: code });
+  C.show('play'); render();
+}
+
+/* ---------- Lógica del host ---------- */
+function pickPlace() {
+  const all = allPlaces();
+  const used = C.get('espia.used', []);
+  let fresh = all.filter(p => !used.includes(p.n));
+  if (!fresh.length) { fresh = all; C.set('espia.used', []); }
+  const p = C.pick(fresh);
+  C.set('espia.used', [...used, p.n].slice(-60));
+  const others = C.shuffle(all.filter(x => x.n !== p.n)).map(x => x.n);
+  const n = S.opts.pool ? S.opts.pool - 1 : others.length;
+  return { p, list: C.shuffle([p.n, ...others.slice(0, n)]).sort((a, b) => a.localeCompare(b, 'es')) };
+}
+function startGame() {
+  S.opts = isLocal() ? { ...O } : { ...O, mode: 'sala' };
+  const ids = S.players.map(p => p.id);
+  if (ids.length < 3) return C.toast('Hacen falta al menos 3 jugadores');
+  const { p, list } = pickPlace();
+  const spy = C.pick(ids);
+  let roles = C.shuffle(p.r);
+  H = { spy, place: p.n, emoji: p.e, roles: {}, votes: {} };
+  ids.filter(id => id !== spy).forEach((id, i) => {
+    if (i && i % roles.length === 0) roles = C.shuffle(p.r);
+    H.roles[id] = roles[i % roles.length];
+  });
+  Object.assign(S, { phase: 'deal', gid: (S.gid || 0) + 1, places: list, asker: C.pick(ids), last: null, qn: 0, ready: [], accusers: [], acc: null, voted: [], timerEnd: 0, left: S.opts.time * 1000, end: null, log: [] });
+  resetL();
+  if (isLocal()) C.show('play');
+  else ids.forEach(sendRole);
+  C.vibrate([30, 40, 30]);
+  commit();
+}
+function roleOf(id) {
+  return id === H.spy ? { spy: true } : { spy: false, place: H.place, emoji: H.emoji, role: H.roles[id] };
+}
+function sendRole(id) {
+  if (!H.roles || S.phase === 'lobby') return;
+  const m = { t: 'role', gid: S.gid, ...roleOf(id) };
+  if (id === ME) myRole = m; else room.send(m, id);
+}
+function resume() { Object.assign(S, { phase: 'play', acc: null, voted: [], timerEnd: Date.now() + S.left }); }
+function pause() { S.left = Math.max(0, S.timerEnd - Date.now()); }
+function hostDo(m, from) {
+  const hostish = isLocal() || from === ME;
+  const t = m.t;
+  if (t === 'need') return sendRole(from);
+  if (t === 'start' && hostish) return startGame();
+  if (t === 'ready' && S.phase === 'deal') {
+    if (!S.ready.includes(from)) S.ready.push(from);
+    if (S.ready.length >= S.players.length) resume();
+    return commit();
+  }
+  if (t === 'go' && hostish && S.phase === 'deal') { resume(); return commit(); }
+  if (t === 'ask' && S.phase === 'play') {
+    if (!hostish && S.asker !== from) return;
+    if (m.to === S.asker || !S.players.some(p => p.id === m.to)) return;
+    S.log = [...S.log, [S.asker, m.to]].slice(-3);
+    Object.assign(S, { last: S.asker, asker: m.to, qn: S.qn + 1 });
+    sfx.tick(); C.vibrate(15);
+    return commit();
+  }
+  if (t === 'accuse' && S.phase === 'play') {
+    const by = isLocal() ? null : from;
+    if (by && (S.accusers.includes(by) || m.target === by)) return;
+    pause();
+    if (by) S.accusers.push(by);
+    H.votes = by ? { [by]: true } : {};
+    Object.assign(S, { phase: 'accuse', acc: { by, target: m.target }, voted: by ? [by] : [] });
+    C.vibrate([60, 40, 60]);
+    return commit();
+  }
+  if (t === 'av' && S.phase === 'accuse') {
+    if (isLocal()) return m.yes ? reveal(S.acc.target, S.acc.by) : (resume(), commit());
+    if (from === S.acc.target || S.voted.includes(from)) return;
+    H.votes[from] = !!m.yes; S.voted.push(from);
+    const voters = S.players.filter(p => p.id !== S.acc.target).map(p => p.id);
+    const no = voters.filter(id => H.votes[id] === false).length;
+    if (no) { resume(); return commit(); }
+    if (voters.every(id => H.votes[id])) return reveal(S.acc.target, S.acc.by);
+    return commit();
+  }
+  if (t === 'timeup' && S.phase === 'play' && Date.now() >= S.timerEnd - 1500) {
+    H.votes = {}; Object.assign(S, { phase: 'final', voted: [], left: 0 }); sfx.bad(); C.vibrate([200, 100, 200]); return commit();
+  }
+  if (t === 'fv' && S.phase === 'final') {
+    if (isLocal()) return reveal(m.target, null);
+    if (m.target === from || !S.players.some(p => p.id === m.target)) return;
+    H.votes[from] = m.target; if (!S.voted.includes(from)) S.voted.push(from);
+    if (S.players.every(p => H.votes[p.id])) return closeFinal();
+    return commit();
+  }
+  if (t === 'closefinal' && hostish && S.phase === 'final') return closeFinal();
+  if (t === 'unmask' && S.phase === 'play' && (isLocal() || from === H.spy)) { pause(); S.phase = 'guess'; C.vibrate([80, 40, 80]); return commit(); }
+  if (t === 'guess' && S.phase === 'guess' && (isLocal() || from === H.spy)) {
+    return m.place === H.place ? finish('spy', 'guessed', { guess: m.place }) : finish('crew', 'failed', { guess: m.place });
+  }
+  if (t === 'lobby' && hostish) {
+    S.phase = 'lobby'; if (room) S.players = room.players.filter(p => p.online !== false).map(p => ({ id: p.id, name: p.name }));
+    return commit();
+  }
+}
+function closeFinal() {
+  const cnt = {};
+  Object.values(H.votes).forEach(v => cnt[v] = (cnt[v] || 0) + 1);
+  const max = Math.max(0, ...Object.values(cnt));
+  const top = Object.keys(cnt).filter(k => cnt[k] === max);
+  if (top.length !== 1) return finish('spy', 'tie', { tally: cnt });
+  reveal(top[0], null, cnt);
+}
+function reveal(target, by, tally) {
+  if (target === H.spy) finish('crew', 'caught', { target, by, tally });
+  else finish('spy', 'wrong', { target, by, tally });
+}
+function finish(win, how, extra) {
+  const delta = {};
+  S.players.forEach(p => {
+    const spy = p.id === H.spy;
+    let d = win === 'crew' ? (spy ? 0 : 1) : (spy ? (how === 'guessed' ? 4 : 2) : 0);
+    if (win === 'crew' && how === 'caught' && extra.by === p.id) d++;
+    delta[p.name] = d; S.scores[p.name] = (S.scores[p.name] || 0) + d;
+  });
+  S.end = { win, how, spy: H.spy, place: H.place, emoji: H.emoji, roles: H.roles, delta, at: Date.now(), ...extra };
+  S.phase = 'end';
+  if (isLocal()) C.set('espia.scores', S.scores);
+  if (F) setTimeout(() => C.fiesta.roundDone(delta), 2500);
+  C.stat('espia', 'partidas');
+  S.players.forEach(p => {
+    if (p.id === H.spy) C.statPlayer('espia', p.name, 'espia');
+    if (win === 'crew' ? p.id !== H.spy : p.id === H.spy) C.statPlayer('espia', p.name, 'gana');
+  });
+  if (win === 'crew') C.statPlayer('espia', pname(H.spy), 'pillado');
+  commit();
+}
+function commit() {
+  if (room && room.isHost) room.setState(S);
+  if (isLocal() && S) {
+    if (S.phase === 'play') pause();
+    S.phase === 'end' ? C.clearGame() : C.saveGame({ S, H });
+  }
+  render();
+}
+function act(m) {
+  if (amHost()) hostDo(m, ME);
+  else room.send(m);
+}
+
+/* ---------- Render ---------- */
+let tmr = null;
+function render(force) {
+  if (!S) { $('#pv').innerHTML = '<div class="muted">Conectando…</div>'; $('#pd').innerHTML = ''; return; }
+  if (L.holding) return;
+  const key = JSON.stringify([S, myRole && myRole.gid, L.deal, L.cover, L.seen, L.sel, L.picking, L.pl]);
+  if (!force && key === L.lastKey) return;
+  const prev = L.phase; L.lastKey = key; L.phase = S.phase + S.gid;
+  clearInterval(tmr);
+  if (isLocal()) $('#tag').textContent = '📱 ' + S.players.length + ' jugadores';
+  const r = (VIEWS[S.phase] || VIEWS.lobby)();
+  $('#pv').innerHTML = r[0];
+  $('#pd').innerHTML = r[1] || '';
+  if (r[2]) r[2]();
+  const d = $('#places'); if (d) d.ontoggle = () => L.open = d.open;
+  if (prev !== L.phase) { $('#pv').classList.remove('fade'); void $('#pv').offsetWidth; $('#pv').classList.add('fade'); }
+}
+const btn = (id, txt, sec) => `<button class="btn${sec ? ' sec' : ''}" id="${id}">${txt}</button>`;
+const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+const inGame = () => isLocal() || S.players.some(p => p.id === ME);
+const iAmSpy = () => !isLocal() && myRole && myRole.gid === S.gid && myRole.spy;
+
+function cardHTML(r) {
+  const back = r.spy
+    ? `<div class="face back spy"><span style="font-size:64px">🕶️</span><div class="k">Tu papel</div><div class="w">Eres el espía</div><div class="r">No sabes dónde estáis.<br>Escucha y deduce el lugar.</div></div>`
+    : `<div class="face back"><span style="font-size:54px">${r.emoji}</span><div class="k">Estáis en</div><div class="w">${C.esc(r.place)}</div><div class="k" style="margin-top:8px">Tu papel</div><div class="r">${C.esc(r.role)}</div></div>`;
+  return `<div class="flip" id="flip"><div class="in"><div class="face front"><span class="em">🕶️</span><b>Mantén pulsado para ver</b></div>${back}</div></div>`;
+}
+function bindHold(f, onSeen) {
+  if (!f) return;
+  const down = e => { e.preventDefault(); L.holding = true; f.classList.add('open'); C.vibrate(25); C.beep(500, .05); };
+  const up = () => { if (!L.holding) return; L.holding = false; f.classList.remove('open'); onSeen && onSeen(); };
+  f.onpointerdown = down; f.onpointerup = up; f.onpointercancel = up; f.onpointerleave = up;
+  f.oncontextmenu = e => e.preventDefault();
+}
+function placesHTML(pickMode) {
+  if (L.crossGid !== S.gid) { L.crossGid = S.gid; L.cross = []; }
+  const items = S.places.map(n => `<button data-pl="${C.esc(n)}" class="${pickMode && L.pl === n ? 'sel' : L.cross.includes(n) ? 'x' : ''}">${C.esc(n)}</button>`).join('');
+  if (pickMode) return `<div class="pgrid" id="pgrid" style="max-height:46vh;overflow:auto">${items}</div>`;
+  return `<details class="places" id="places"${L.open ? ' open' : ''}><summary>📍 Lugares posibles <small>(${S.places.length} · toca para tachar)</small></summary><div class="pgrid" id="pgrid">${items}</div></details>`;
+}
+function bindPlaces(pickMode) {
+  const g = $('#pgrid'); if (!g) return;
+  g.onclick = e => {
+    const b = e.target.closest('[data-pl]'); if (!b) return;
+    const n = b.dataset.pl; C.vibrate(8);
+    if (pickMode) { L.pl = n; render(); return; }
+    L.cross = L.cross.includes(n) ? L.cross.filter(x => x !== n) : [...L.cross, n];
+    b.className = L.cross.includes(n) ? 'x' : '';
+  };
+}
+function myCardBtn() { return !isLocal() && myRole && myRole.gid === S.gid ? btn('peek', '🃏 Ver mi carta', 1) : ''; }
+function bindPeek() {
+  on('peek', () => {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:60;background:color-mix(in srgb,var(--bg) 94%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px';
+    d.innerHTML = cardHTML(myRole) + '<button class="btn sec" style="width:200px">Cerrar</button>';
+    document.body.append(d);
+    const f = d.querySelector('.flip');
+    f.onpointerdown = e => { e.preventDefault(); f.classList.add('open'); C.vibrate(20); };
+    f.onpointerup = f.onpointerleave = f.onpointercancel = () => f.classList.remove('open');
+    d.querySelector('button').onclick = () => d.remove();
+  });
+}
+function voteGrid(ids, extra) {
+  return `<div class="vgrid" id="vgrid">${ids.map(id => `<button class="vp${L.sel === id ? ' sel' : ''}" data-id="${id}">${av(pname(id), 42)}${C.esc(pname(id))}${extra ? `<small>${extra(id)}</small>` : ''}</button>`).join('')}</div>`;
+}
+function bindGrid() {
+  const g = $('#vgrid'); if (g) g.onclick = e => { const b = e.target.closest('.vp'); if (b) { L.sel = b.dataset.id; C.vibrate(15); C.beep(600, .04); render(); } };
+}
+
+const VIEWS = {
+  lobby() {
+    if (isLocal()) return ['', ''];
+    const host = room.isHost;
+    const list = S.players.map(p => `<div class="pl">${av(p.name)}<span class="grow">${C.esc(p.name)}${p.id === ME ? ' <span class="muted">(tú)</span>' : ''}</span>${p.id === room.host ? '<span class="badge">👑 Host</span>' : ''}</div>`).join('');
+    return [`<div class="sub">Código de la sala</div><div class="code">${C.esc(room.code)}</div>
+      <div class="sub">Los demás entran desde Cartos → <b>Unirme a una sala</b></div>
+      <div class="plist" id="lobbyList">${list}</div>${scoreHTML()}`,
+      host ? btn('start', S.players.length < 3 ? `Esperando jugadores (${S.players.length}/3)` : `Empezar con ${S.players.length}`) + btn('ropts', '⚙️ Reglas', 1)
+           : '<p class="sub" style="text-align:center">Esperando a que el host empiece…</p>',
+      () => { if (host) { $('#start').disabled = S.players.length < 3; on('start', () => act({ t: 'start' })); on('ropts', () => { drawSetup(); C.show('setup'); }); } }];
+  },
+  deal() {
+    if (isLocal()) {
+      const p = S.players[L.deal];
+      if (L.cover) return [`<span style="font-size:70px">🤫</span><div class="sub">Jugador ${L.deal + 1} de ${S.players.length}</div><div class="big">Pasa el móvil a<br>${av(p.name)} ${C.esc(p.name)}</div><p class="sub">Que nadie más mire la pantalla.</p>`,
+        btn('iam', `Soy ${C.esc(p.name)}`), () => on('iam', () => { L.cover = false; L.seen = false; C.vibrate(20); render(); })];
+      return [`<div class="big" style="font-size:22px">${C.esc(p.name)}, tu carta</div>${cardHTML(roleOf(p.id))}<p class="sub">Suelta para taparla.</p>`,
+        `<button class="btn" id="done"${L.seen ? '' : ' disabled'}>Listo, ya la he visto</button>`,
+        () => {
+          bindHold($('#flip'), () => { L.seen = true; const d = $('#done'); if (d) d.disabled = false; });
+          on('done', () => {
+            C.beep(400, .06);
+            if (L.deal + 1 < S.players.length) { L.deal++; L.cover = true; render(); }
+            else act({ t: 'go' });
+          });
+        }];
+    }
+    if (!inGame()) return ['<div class="big">Partida en curso</div><p class="sub">Entrarás en la siguiente.</p>', ''];
+    if (!myRole || myRole.gid !== S.gid) return ['<div class="muted">Recibiendo tu carta…</div>', ''];
+    const ready = S.ready.includes(ME);
+    return [`<div class="big" style="font-size:22px">Tu carta secreta</div>${cardHTML(myRole)}<p class="sub">Listos: ${S.ready.length} / ${S.players.length}</p>`,
+      (ready ? '<p class="sub" style="text-align:center">Esperando al resto…</p>' : `<button class="btn" id="ready"${L.seen ? '' : ' disabled'}>Listo</button>`) + (room.isHost ? btn('skip', 'Empezar ya', 1) : ''),
+      () => {
+        bindHold($('#flip'), () => { L.seen = true; const d = $('#ready'); if (d) d.disabled = false; });
+        on('ready', () => { C.beep(400, .06); act({ t: 'ready' }); });
+        on('skip', () => act({ t: 'go' }));
+      }];
+  },
+  play() {
+    const T = S.opts.time * 1000;
+    const canAsk = isLocal() || S.asker === ME || room.isHost;
+    const mine = !isLocal() && S.asker === ME;
+    if (L.picking) {
+      const ids = S.players.map(p => p.id).filter(id => isLocal() || id !== ME);
+      return [`<span style="font-size:48px">☝️</span><div class="big">¿A quién acusas?</div><p class="sub">${isLocal() ? 'El resto tendrá que estar de acuerdo.' : 'Solo puedes acusar una vez por partida. El resto votará.'}</p>${voteGrid(ids)}`,
+        `<button class="btn" id="acc"${L.sel ? '' : ' disabled'}>${L.sel ? 'Acusar a ' + C.esc(pname(L.sel)) : 'Elige a alguien'}</button>` + btn('accBack', 'Cancelar', 1),
+        () => { bindGrid(); on('acc', () => { const t = L.sel; L.sel = null; L.picking = false; act({ t: 'accuse', target: t }); }); on('accBack', () => { L.sel = null; L.picking = false; render(); }); }];
+    }
+    const targets = S.players.filter(p => p.id !== S.asker).map(p => `<button data-to="${p.id}"${p.id === S.last ? ' disabled' : ''}>${av(p.name, 26)}${C.esc(p.name)}</button>`).join('');
+    const log = S.log.length ? `<div class="hint">${S.log.map(([a, b]) => `${C.esc(pname(a))} → ${C.esc(pname(b))}`).join(' · ')}</div>` : '';
+    const canAccuse = isLocal() || (inGame() && !S.accusers.includes(ME));
+    return [`<div class="top"><div class="grow" style="text-align:left"><div class="sub" style="margin:0">Pregunta nº ${S.qn + 1}</div><div class="asker">${mine ? '¡Te toca preguntar!' : '🎤 ' + C.esc(pname(S.asker))}</div><div class="bar"><i id="bar"></i></div></div><div class="clock" id="clock"></div></div>
+      <p class="sub" style="margin:4px 0 0">${mine ? 'Elige a quién le haces una pregunta sobre el lugar.' : canAsk ? `¿A quién le pregunta ${C.esc(pname(S.asker))}?` : `${C.esc(pname(S.asker))} está eligiendo a quién preguntar.`}</p>
+      ${canAsk ? `<div class="targets" id="targets">${targets}</div>` : ''}${log}
+      ${placesHTML(false)}`,
+      (canAccuse ? btn('accuse', '☝️ Acusar a alguien') : '') +
+      (isLocal() ? btn('unmask', '🕶️ El espía se revela', 1) : iAmSpy() ? btn('unmask', '🕶️ Me revelo y adivino el lugar', 1) : '') + myCardBtn(),
+      () => {
+        const tg = $('#targets'); if (tg) tg.onclick = e => { const b = e.target.closest('[data-to]'); if (b && !b.disabled) act({ t: 'ask', to: b.dataset.to }); };
+        on('accuse', () => { L.picking = true; L.sel = null; render(); });
+        on('unmask', () => { if (confirm(isLocal() ? '¿Seguro? El espía se revela e intenta adivinar el lugar.' : '¿Seguro? Te revelas y tienes un único intento.')) act({ t: 'unmask' }); });
+        bindPlaces(false); bindPeek();
+        let last = -1, sent = false;
+        const tick = () => {
+          const left = Math.max(0, Math.ceil((S.timerEnd - Date.now()) / 1000));
+          const c = $('#clock'); if (!c) return clearInterval(tmr);
+          c.textContent = mmss(left); c.classList.toggle('low', left <= 30);
+          $('#bar').style.width = (100 * left * 1000 / T) + '%';
+          if (left !== last && left <= 10 && left > 0) { sfx.tick(); C.vibrate(15); }
+          last = left;
+          if (!left && amHost() && !sent) { sent = true; act({ t: 'timeup' }); }
+        };
+        tick(); tmr = setInterval(tick, 250);
+      }];
+  },
+  accuse() {
+    const a = S.acc, tn = C.esc(pname(a.target));
+    const head = `<span style="font-size:56px">⚖️</span><div class="sub">${a.by ? C.esc(pname(a.by)) + ' acusa a' : 'Acusáis a'}</div><div class="big">${av(pname(a.target), 34)} ${tn}</div>`;
+    if (isLocal()) return [`${head}<p class="sub">El reloj está parado. ¿Está todo el mundo (menos ${tn}) de acuerdo? Basta un «no» para seguir jugando.</p>`,
+      `<div class="yn">${btn('ayes', '✅ Todos de acuerdo')}${btn('ano', '❌ Alguien no', 1)}</div>`,
+      () => { on('ayes', () => act({ t: 'av', yes: true })); on('ano', () => act({ t: 'av', yes: false })); }];
+    const prog = `<p class="sub">Votos: ${S.voted.length} / ${S.players.length - 1} · hace falta unanimidad</p>`;
+    if (a.target === ME) return [`${head}<p class="sub">¡Te acusan! Defiéndete mientras los demás votan.</p>${prog}`, ''];
+    if (!inGame() || S.voted.includes(ME)) return [`${head}<p class="sub">Voto enviado. Esperando al resto…</p>${prog}`, ''];
+    return [`${head}<p class="sub">¿Crees que ${tn} es el espía? Si alguien dice que no, seguís jugando.</p>${prog}`,
+      `<div class="yn">${btn('ayes', '✅ Sí, es el espía')}${btn('ano', '❌ No', 1)}</div>`,
+      () => { on('ayes', () => act({ t: 'av', yes: true })); on('ano', () => act({ t: 'av', yes: false })); }];
+  },
+  final() {
+    const ids = S.players.map(p => p.id);
+    if (isLocal()) return [`<span style="font-size:56px">⏰</span><div class="big">¡Se acabó el tiempo!</div><p class="sub">Votad a la vez señalando a alguien. Elegid al más votado (si hay empate, gana el espía).</p>${voteGrid(ids)}`,
+      `<button class="btn" id="fv"${L.sel ? '' : ' disabled'}>${L.sel ? 'Desenmascarar a ' + C.esc(pname(L.sel)) : 'Elige a alguien'}</button>`,
+      () => { bindGrid(); on('fv', () => { const t = L.sel; L.sel = null; act({ t: 'fv', target: t }); }); }];
+    const prog = `<p class="sub">Han votado ${S.voted.length} de ${S.players.length}</p>`;
+    const close = room.isHost ? btn('close', 'Cerrar votación', 1) : '';
+    if (!inGame() || S.voted.includes(ME)) return [`<span style="font-size:56px">🗳️</span><div class="big">Voto enviado</div>${prog}`, close, () => on('close', () => act({ t: 'closefinal' }))];
+    return [`<span style="font-size:48px">⏰</span><div class="big">¡Tiempo! ¿Quién es el espía?</div><p class="sub">Voto secreto. Si hay empate, gana el espía.</p>${voteGrid(ids.filter(id => id !== ME), id => S.voted.includes(id) ? '✓ ha votado' : '')}${prog}`,
+      `<button class="btn" id="fv"${L.sel ? '' : ' disabled'}>${L.sel ? 'Votar a ' + C.esc(pname(L.sel)) : 'Elige a alguien'}</button>` + close,
+      () => { bindGrid(); on('fv', () => { const t = L.sel; L.sel = null; C.beep(800, .08); act({ t: 'fv', target: t }); }); on('close', () => act({ t: 'closefinal' })); }];
+  },
+  guess() {
+    const spyTurn = isLocal() || iAmSpy();
+    if (!spyTurn) return [`<span style="font-size:64px">🕶️</span><div class="big">¡El espía se ha revelado!</div><p class="sub">Está intentando adivinar dónde estáis… Un solo intento.</p>`, ''];
+    return [`<span style="font-size:44px">🕶️</span><div class="big">¿Dónde estáis?</div><p class="sub">${isLocal() ? 'Que el espía coja el móvil y elija el lugar. ' : ''}Un solo intento: si aciertas, ganas a lo grande.</p>${placesHTML(true)}`,
+      `<button class="btn" id="gsend"${L.pl ? '' : ' disabled'}>${L.pl ? 'Estamos en: ' + C.esc(L.pl) : 'Elige un lugar'}</button>`,
+      () => { bindPlaces(true); on('gsend', () => { const p = L.pl; L.pl = null; act({ t: 'guess', place: p }); }); }];
+  },
+  end() {
+    const E = S.end, crew = E.win === 'crew';
+    const sp = pname(E.spy);
+    const title = { caught: '¡Espía desenmascarado!', wrong: 'Habéis acusado a un inocente', tie: 'Empate: el espía se escapa', guessed: '¡El espía ha adivinado el lugar!', failed: 'El espía ha fallado el lugar' }[E.how];
+    const detail = E.how === 'wrong' ? `${C.esc(pname(E.target))} no era el espía.` : E.guess ? `Dijo: «${C.esc(E.guess)}».` : '';
+    const iWon = !isLocal() && inGame() && (crew ? E.spy !== ME : E.spy === ME);
+    const first = L.ended !== E.at; L.ended = E.at;
+    const roles = S.players.filter(p => p.id !== E.spy).map(p => `<div>${av(p.name, 22)}<b>${C.esc(p.name)}</b><span class="grow">${C.esc(E.roles[p.id] || '')}</span></div>`).join('');
+    return [`<div class="res"><span style="font-size:64px">${crew ? '🎉' : '🕶️'}</span><div class="big">${title}</div>${!isLocal() && inGame() ? `<div class="stamp ${iWon ? 'ok' : 'bad'}">${iWon ? 'HAS GANADO' : 'HAS PERDIDO'}</div>` : `<div class="stamp ${crew ? 'ok' : 'bad'}">${crew ? 'GANA EL GRUPO' : 'GANA EL ESPÍA'}</div>`}</div>
+      ${detail ? `<p class="sub">${detail}</p>` : ''}
+      <div class="placebox"><div class="sub" style="margin:0">El espía era ${av(sp, 22)} <b>${C.esc(sp)}</b> · estabais en</div><div class="w">${E.emoji} ${C.esc(E.place)}</div></div>
+      <div class="roles">${roles}</div>${scoreHTML(E.delta)}`,
+      amHost() ? btn('again', 'Otra partida 🔁') + btn(isLocal() ? 'cfg' : 'lob', isLocal() ? 'Cambiar jugadores o reglas' : 'Volver a la sala', 1) : '<p class="sub" style="text-align:center">Esperando a que el host empiece otra…</p>',
+      () => {
+        if (first) { burst(crew ? '🎉🎊✨' : '🕶️💼'); crew ? sfx.win() : sfx.bad(); C.vibrate([60, 40, 60]); }
+        on('again', () => act({ t: 'start' })); on('lob', () => act({ t: 'lobby' }));
+        on('cfg', () => { S = null; drawSetup(); C.show('setup'); });
+        on('rst', () => { S.scores = {}; C.set('espia.scores', {}); render(true); });
+        C.shareButton?.('#pd', () => ({ game: 'espia', subtitle: title, note: `El espía era ${sp} · ${E.emoji} ${E.place}`,
+          rows: Object.entries(S.scores || {}).filter(([n]) => S.players.some(p => p.name === n)).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value, label: 'pts' })) }));
+      }];
+  },
+};
+function scoreHTML(delta) {
+  const rows = Object.entries(S.scores || {}).filter(([n]) => S.players.some(p => p.name === n)).sort((a, b) => b[1] - a[1]);
+  if (!rows.length) return '';
+  return `<div class="lbl" style="align-self:flex-start">Marcador</div><div class="score" id="score">${rows.map(([n, v], i) => `<div class="pl">${i === 0 && v ? '👑' : ''}${av(n)}<span class="grow">${C.esc(n)}</span>${delta && delta[n] ? `<span class="d">+${delta[n]}</span>` : ''}<b>${v}</b></div>`).join('')}</div>`
+    + (isLocal() && delta ? '<button class="chip" id="rst" style="margin-top:6px">Reiniciar marcador</button>' : '');
+}
+function burst(chars) {
+  const b = document.createElement('div'); b.className = 'burst';
+  const cs = [...chars.replace(/️/g, '')].filter(c => c.trim());
+  for (let i = 0; i < 26; i++) {
+    const s = document.createElement('span'); s.textContent = C.pick(cs);
+    s.style.left = Math.random() * 100 + 'vw'; s.style.animationDelay = Math.random() * .8 + 's'; s.style.fontSize = 18 + Math.random() * 22 + 'px';
+    b.append(s);
+  }
+  document.body.append(b); setTimeout(() => b.remove(), 3500);
+}
+$('#playHome').onclick = e => {
+  if (S && !['end', 'lobby'].includes(S.phase) && !confirm('¿Salir de la partida?')) e.preventDefault();
+  else { if (room) room.leave(); C.clearGame(); }
+};
+
+/* ---------- Arranque ---------- */
+(async () => {
+  DATA = await C.json('lugares.json');
+  await C.ready;
+  DATA = DATA.filter(p => !p.adulto || C.setting('adult'));
+  C.playerPicker($('#plist'), { min: 3, onChange: a => { names = a; drawSetup(); } });
+  names = C.players();
+  if (!O.packs) O.packs = DATA.filter(p => !p.adulto).map(p => p.id);
+  O.packs = O.packs.filter(id => DATA.some(p => p.id === id));
+  drawSetup();
+  const code = new URLSearchParams(location.search).get('sala');
+  if (code) return askName(() => joinRoom(code.toUpperCase(), false), 'Vas a entrar en la sala ' + code.toUpperCase());
+  if ((F = C.fiesta.active() && C.fiesta.config('espia'))) {
+    names = F.players; O.mode = 'local'; O.time = F.tiempo || 300;
+    if (!O.packs.length) O.packs = DATA.filter(p => !p.adulto).map(p => p.id);
+    return $('#go').onclick();
+  }
+  C.resumePrompt({
+    onResume: s => {
+      if (s.sala) return askName(() => joinRoom(s.sala, false), 'Vas a entrar en la sala ' + s.sala);
+      S = s.S; H = s.H;
+      if (S.phase === 'play') S.timerEnd = Date.now() + S.left;
+      C.show('play'); render(true);
+    },
+    onNew() {},
+  });
+})();
+</script>
+</body>
+</html>

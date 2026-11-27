@@ -1,0 +1,57 @@
+{
+  "🎲 Variados": [
+    ["¿Mejor estación del año?", "Primavera", "Verano", "Otoño", "Invierno"],
+    ["¿Playa o montaña?", "Playa", "Montaña"],
+    ["¿Tortilla con o sin cebolla?", "Con cebolla", "Sin cebolla"],
+    ["¿Cuál es el mejor día de la semana?", "Viernes", "Sábado", "Domingo"],
+    ["¿Superpoder favorito?", "Volar", "Invisibilidad", "Teletransporte", "Leer mentes"],
+    ["¿Mascota ideal?", "Perro", "Gato", "Ninguna", "Algo raro"],
+    ["¿Cómo prefieres viajar?", "Avión", "Tren", "Coche", "Barco"],
+    ["¿Mejor momento del día?", "Mañana", "Tarde", "Noche", "Madrugada"],
+    ["¿Ducha por la mañana o por la noche?", "Mañana", "Noche"],
+    ["¿Qué harías con la lotería?", "Viajar", "Casa", "Invertir", "Dejar de trabajar"],
+    ["¿Peor tarea de casa?", "Planchar", "Fregar", "Limpiar el baño", "Tender"],
+    ["¿Ciudad o pueblo para vivir?", "Ciudad", "Pueblo"],
+    ["¿Qué te llevas a una isla desierta?", "Un cuchillo", "Un mechero", "Un libro", "Una persona"]
+  ],
+  "🍕 Comida": [
+    ["¿Pizza con piña?", "Sí, rica", "Jamás"],
+    ["¿Mejor comida del día?", "Desayuno", "Comida", "Merienda", "Cena"],
+    ["¿Dulce o salado?", "Dulce", "Salado"],
+    ["¿Croquetas de qué?", "Jamón", "Pollo", "Bacalao", "Setas"],
+    ["¿Café, té o nada?", "Café", "Té", "Nada"],
+    ["¿Patatas fritas de bolsa o caseras?", "De bolsa", "Caseras"],
+    ["¿Paella de qué?", "Valenciana", "Marisco", "Mixta", "Negra"],
+    ["¿Huevo frito: yema líquida o hecha?", "Líquida", "Hecha"],
+    ["¿Bebida para una fiesta?", "Cerveza", "Vino", "Cubata", "Refresco"],
+    ["¿Mejor cocina del mundo?", "Española", "Italiana", "Japonesa", "Mexicana"]
+  ],
+  "🎬 Ocio": [
+    ["¿Peli o serie?", "Peli", "Serie"],
+    ["¿Plan de sábado noche?", "Fiesta", "Cena tranquila", "Sofá y manta", "Juegos de mesa"],
+    ["¿Género de cine favorito?", "Comedia", "Terror", "Acción", "Romántica"],
+    ["¿Deporte para ver?", "Fútbol", "Baloncesto", "Tenis", "Ninguno"],
+    ["¿Libro en papel o electrónico?", "Papel", "Electrónico", "No leo"],
+    ["¿Vacaciones ideales?", "Relax en hotel", "Mochilero", "Crucero", "Casa rural"],
+    ["¿Concierto o festival?", "Concierto", "Festival"],
+    ["¿Música para un viaje en coche?", "Pop", "Rock", "Reguetón", "Podcast"]
+  ],
+  "🤔 Dilemas": [
+    ["¿Saber cuándo mueres o cómo?", "Cuándo", "Cómo", "Ninguna"],
+    ["¿Volver al pasado o ir al futuro?", "Pasado", "Futuro"],
+    ["¿Sin móvil o sin internet un mes?", "Sin móvil", "Sin internet"],
+    ["¿Ser muy rico o muy famoso?", "Rico", "Famoso"],
+    ["¿Hablar con animales o todos los idiomas?", "Animales", "Idiomas"],
+    ["¿Siempre calor o siempre frío?", "Calor", "Frío"],
+    ["¿Perdonarías una infidelidad?", "Sí", "No", "Depende"],
+    ["¿Leer la mente de tu pareja?", "Sí", "Ni loco"]
+  ],
+  "🔥 Picante +18": [
+    ["¿Primera cita ideal?", "Cena", "Copas", "Plan raro", "Peli en casa"],
+    ["¿Lo más importante en una pareja?", "Humor", "Físico", "Confianza", "Pasión"],
+    ["¿Volverías con un ex?", "Nunca", "Depende de cuál", "Ya lo hice"],
+    ["¿Ligar por app o en persona?", "App", "En persona"],
+    ["¿Mejor sitio para un primer beso?", "Portal", "Discoteca", "Playa", "Coche"],
+    ["¿Cuántas citas antes de algo serio?", "1", "3", "5 o más"]
+  ]
+}

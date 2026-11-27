@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#C2185B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>El famoso secreto</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#C2185B;--ok:#43A047}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--primary:#F06292}}
+:root[data-theme=dark]{--primary:#F06292}
+[hidden]{display:none!important}
+.row{display:flex;gap:8px;align-items:center}
+.grow{flex:1}
+.lbl{font-size:13px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:18px 0 8px}
+.seg{display:flex;background:var(--line);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;color:var(--fg);border-radius:9px;padding:8px 4px;font-size:14px;font-weight:600}
+.seg button.sel{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.15);font-weight:800}
+.hero{text-align:center;margin:8px 0 4px}
+.hero .em{font-size:64px;display:block}
+.pill{display:inline-block;background:var(--line);border-radius:10px;padding:5px 10px;font-size:14px;font-weight:700}
+.center{text-align:center}
+.big{font-size:26px;font-weight:900;margin:8px 0}
+.ex{font-size:14px;color:var(--muted);line-height:1.45;text-align:left}
+.list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px;text-align:left}
+.pl b{margin-left:auto}.pl.off{opacity:.45}.pl i{font-style:normal;color:var(--muted);font-size:14px}
+.pl.ok{border-color:var(--ok)}
+.delta{color:var(--ok);font-size:14px;margin-left:6px}
+.join{display:flex;gap:8px;margin-top:10px}.join .field{flex:1}.join .btn{width:auto}
+.fam{border-radius:24px;padding:22px 18px;color:#fff;background:linear-gradient(135deg,#C2185B,#6A1B9A);margin:10px 0 12px;text-align:center}
+.fam small{display:block;font-size:14px;opacity:.9;font-weight:700}
+.fam .n{display:block;font-size:min(9vw,36px);font-weight:900;line-height:1.15;margin:6px 0}
+.fam .c{font-size:13px;opacity:.85}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.yn button{height:76px;border:0;border-radius:20px;font-size:22px;font-weight:900;color:#fff}
+.yn .si{background:#43A047}.yn .no{background:#E53935}.yn .mm{grid-column:span 2;height:56px;background:#FB8C00;font-size:19px}
+.yn button.sel{outline:4px solid var(--fg);outline-offset:2px}
+.maj{font-size:44px;font-weight:900;margin:6px 0}
+.maj.si{color:#43A047}.maj.no{color:#E53935}.maj.mm{color:#FB8C00}
+.tally{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;font-size:14px}
+.tally span{background:var(--line);border-radius:10px;padding:5px 9px}
+.cover{font-size:72px;margin:10px 0 0}
+.banner{border-radius:14px;padding:10px 12px;margin:8px 0;font-weight:700;background:var(--line);text-align:left}
+.banner.ok{background:#C8E6C9;color:#1B5E20}.banner.ko{background:#FFCDD2;color:#B71C1C}
+textarea.field{min-height:84px;resize:none;font-size:16px;padding:10px 14px;box-sizing:border-box}
+.qbar{display:flex;gap:4px;justify-content:center;margin:6px 0}
+.qbar i{width:14px;height:14px;border-radius:50%;background:var(--line)}.qbar i.u{background:var(--primary)}
+</style>
+</head>
+<body>
+
+<section class="screen on" id="setup">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="hero"><span class="em">🎩</span><h1>El famoso secreto</h1><p class="sub">Todos saben qué famoso eres… menos tú. Por turnos, haz preguntas de sí o no y adivina quién eres con las mínimas posibles.</p></div>
+  <div class="seg" id="modeSeg"><button data-m="local">📱 Un móvil</button><button data-m="sala">📡 Cada uno su móvil</button></div>
+  <div id="localBox">
+    <div class="lbl">Jugadores <span id="pcount"></span></div>
+    <div id="plist"></div>
+    <div class="lbl">¿Quién elige los famosos?</div>
+    <div class="seg" id="repSeg"><button data-v="azar">🎲 El juego</button><button data-v="elegir">✍️ Nosotros</button></div>
+  </div>
+  <div class="lbl">Categorías</div>
+  <div class="chips" id="cats"></div>
+  <div class="lbl">Dificultad</div>
+  <div class="seg" id="difSeg"><button data-v="1">Fácil</button><button data-v="2">Normal</button><button data-v="3">Todos</button></div>
+  <div class="lbl">Preguntas por turno</div>
+  <div class="seg" id="qSeg"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div>
+  <div class="lbl">Vueltas máximas</div>
+  <div class="seg" id="vSeg"><button data-v="2">2</button><button data-v="3">3</button><button data-v="5">5</button></div>
+  <div class="dock"><button class="btn" id="go">Empezar</button></div>
+</section>
+
+<section class="screen" id="name">
+  <a class="home" href="../../">‹ Cartos</a>
+  <div class="center">
+    <span style="font-size:56px">🎩</span>
+    <div class="big">¿Cómo te llamas?</div>
+    <p class="sub" id="nameSub">Así te verán los demás en la sala.</p>
+    <input class="field" id="myname" placeholder="Tu nombre" maxlength="16" autocomplete="off">
+  </div>
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button><button class="btn sec" id="nameBack">Volver</button></div>
+</section>
+
+<section class="screen" id="pick">
+  <div class="row"><span class="pill">✍️ Elegir famosos</span><span class="grow"></span><span class="pill" id="pkCount"></span></div>
+  <div id="pkCover" class="center"></div>
+  <div id="pkForm">
+    <p class="sub" id="pkWho"></p>
+    <input class="field" id="pkIn" placeholder="Nombre del famoso o personaje" maxlength="40" autocomplete="off">
+    <p class="ex" id="pkHint"></p>
+    <div class="dock"><button class="btn" id="pkOk">Guardar</button><button class="btn sec" id="pkRnd">🎲 Que lo elija el juego</button></div>
+  </div>
+</section>
+
+<section class="screen" id="guess">
+  <div class="row"><span class="pill" id="gTag"></span></div>
+  <div class="center"><p class="cover">🤔</p><div class="big" id="gWho"></div><p class="sub">¿Quién crees que eres? Vale con el apellido o el nombre por el que se le conoce.</p></div>
+  <input class="field" id="gIn" placeholder="Creo que soy…" maxlength="40" autocomplete="off">
+  <div class="dock"><button class="btn" id="gOk">Comprobar</button><button class="btn sec" id="gGive">🏳️ Me rindo</button><button class="btn sec" id="gBack">Volver</button></div>
+</section>
+
+<section class="screen" id="play">
+  <div class="row"><a class="home" href="../../" id="playHome">‹ Cartos</a><span class="grow"></span><span class="pill" id="tag"></span></div>
+  <div id="pv" class="center"></div>
+  <div id="notesBox" hidden><div class="lbl" id="notesLbl">📝 Mis notas (solo en este móvil)</div><textarea class="field" id="notes" maxlength="400" placeholder="Sé que: español, deportista…"></textarea></div>
+  <div id="pv2"></div>
+  <div class="dock" id="pd"></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const $ = C.$;
+const CATS = [['espanoles', 'Españoles', '🇪🇸'], ['internacionales', 'Internacionales', '🌍'], ['ficcion', 'Ficción y dibujos', '🦸'], ['historicos', 'Históricos', '📜'],
+  ['deportistas', 'Deportistas', '⚽'], ['musica', 'Música', '🎤'], ['internet', 'Internet', '📱']];
+const ANS = { si: '✅ Sí', no: '❌ No', mm: '🤷 Más o menos' };
+let O = Object.assign({ mode: 'local', rep: 'azar', cats: CATS.map(c => c[0]), dif: 2, maxQ: 5, vueltas: 3 }, C.get('famoso.opts', {}));
+let DB = {}, names = C.players(), room = null, F = null;
+let S = null;   // estado público (en sala lo publica el host; nunca lleva los famosos)
+let P = {};     // secretos del host en sala: fam {id: {n, a, c}}
+let L = { flash: '', pkc: false };
+const saveO = () => C.set('famoso.opts', O);
+const sala = () => S && S.mode === 'sala';
+const isHost = () => !sala() || (room && room.isHost);
+const nm = id => C.esc((S && S.names && S.names[id]) || id || '¿?');
+const av = (id, s = 22) => C.avatar((S && S.names && S.names[id]) || id, s);
+const online = () => room ? room.players.filter(p => p.online !== false) : [];
+const isOn = id => !sala() || online().some(p => p.id === id);
+const asker = () => S.ids[S.turn];
+const pts = q => Math.max(1, 10 - q);
+
+/* ---------- Comparar respuestas ---------- */
+const STOP = new Set(['el', 'la', 'los', 'las', 'de', 'del', 'y', 'the', 'mr', 'sr', 'senor', 'don', 'dona']);
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9ñ]+/g, ' ').trim();
+const toks = s => norm(s).split(' ').filter(t => t && !STOP.has(t));
+function lev(a, b) {
+  const d = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let p = d[0]; d[0] = i;
+    for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; }
+  }
+  return d[b.length];
+}
+const near = (a, b) => a === b || (b.length >= 5 && lev(a, b) <= (b.length >= 9 ? 2 : 1));
+function matches(guess, f) {
+  const g = toks(guess).join(' '); if (!g || !f) return false;
+  const all = [f.n, ...(f.a || [])].map(x => toks(x).join(' ')).filter(Boolean);
+  if (all.some(c => near(g, c))) return true;
+  const gt = g.split(' '), nt = toks(f.n), last = nt.filter(t => !/^[ivx]+$/.test(t)).pop();
+  return gt.every(t => nt.some(n => near(t, n))) && (gt.length >= 2 || (last && near(gt[0], last) && gt[0].length >= 3));
+}
+
+/* ---------- Base de datos ---------- */
+const catName = c => (CATS.find(x => x[0] === c) || ['', ''])[1];
+function pool(used = []) {
+  const cats = O.cats.length ? O.cats : CATS.map(c => c[0]);
+  const u = new Set(used.map(norm));
+  const all = cats.flatMap(c => (DB[c] || []).map(e => ({ n: e[0], d: e[1], a: e[2] || [], c })));
+  const ok = all.filter(e => e.d <= O.dif && !u.has(norm(e.n)));
+  return ok.length ? ok : all.filter(e => !u.has(norm(e.n)));
+}
+const randFam = used => { const e = C.pick(pool(used)); return e ? { n: e.n, a: e.a, c: e.c } : { n: 'Rosalía', a: [], c: 'musica' }; };
+function fromText(t) {
+  const k = toks(t).join(' ');
+  for (const c of Object.keys(DB)) for (const e of DB[c]) if (k === toks(e[0]).join(' ') || (e[2] || []).some(x => toks(x).join(' ') === k)) return { n: e[0], a: e[2] || [], c };
+  return { n: t.trim(), a: [], c: '' };
+}
+
+/* ---------- Configuración ---------- */
+function drawSetup() {
+  C.$$('#modeSeg button').forEach(b => b.classList.toggle('sel', b.dataset.m === O.mode));
+  C.$$('#repSeg button').forEach(b => b.classList.toggle('sel', b.dataset.v === O.rep));
+  C.$$('#difSeg button').forEach(b => b.classList.toggle('sel', +b.dataset.v === O.dif));
+  C.$$('#qSeg button').forEach(b => b.classList.toggle('sel', +b.dataset.v === O.maxQ));
+  C.$$('#vSeg button').forEach(b => b.classList.toggle('sel', +b.dataset.v === O.vueltas));
+  $('#localBox').hidden = O.mode !== 'local';
+  $('#pcount').textContent = `(${names.length})`;
+  $('#cats').innerHTML = CATS.map(c => `<button class="chip ${O.cats.includes(c[0]) ? 'sel' : ''}" data-c="${c[0]}">${c[2]} ${c[1]}</button>`).join('');
+  $('#go').textContent = O.mode === 'sala' ? '📡 Crear sala' : names.length < 2 ? 'Mínimo 2 jugadores' : 'Empezar';
+}
+const seg = (sel, k, num) => $(sel).onclick = e => { const b = e.target.closest('button'); if (b) { O[k] = num ? +b.dataset.v : b.dataset.v; saveO(); drawSetup(); } };
+$('#modeSeg').onclick = e => { const b = e.target.closest('button'); if (b) { O.mode = b.dataset.m; saveO(); drawSetup(); } };
+seg('#repSeg', 'rep'); seg('#difSeg', 'dif', 1); seg('#qSeg', 'maxQ', 1); seg('#vSeg', 'vueltas', 1);
+$('#cats').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  const c = b.dataset.c; O.cats = O.cats.includes(c) ? O.cats.filter(x => x !== c) : [...O.cats, c];
+  if (!O.cats.length) O.cats = [c];
+  saveO(); drawSetup();
+};
+const baseState = (mode, ids, nmap) => ({ game: 'famoso', mode, phase: 'lobby', seq: 0, maxQ: O.maxQ, vueltas: O.vueltas,
+  ids, names: nmap, scores: {}, asked: {}, done: {}, turn: 0, vuelta: 1, q: 0, qn: 1, votes: {}, last: null });
+$('#go').onclick = () => {
+  if (O.mode === 'sala') return askName(n => enter(Room.newCode(), n), 'Vas a crear una sala nueva.');
+  if (names.length < 2) return C.toast('Hacen falta 2 jugadores');
+  if (!Object.keys(DB).length) return C.toast('Cargando famosos…');
+  S = baseState('local', C.shuffle(names), Object.fromEntries(names.map(n => [n, n])));
+  S.fam = {}; S.notes = {};
+  if (O.rep === 'elegir') { S.phase = 'pick'; S.pi = 0; L.pkc = true; return pub(); }
+  const used = [];
+  S.ids.forEach(id => { const f = randFam(used); used.push(f.n); S.fam[id] = f; });
+  startPlay();
+};
+
+/* ---------- Elegir famosos (un móvil) ---------- */
+function renderPick() {
+  C.show('pick');
+  const n = S.ids.length, picker = S.ids[S.pi], target = S.ids[(S.pi + 1) % n];
+  $('#pkCount').textContent = `${S.pi + 1}/${n}`;
+  $('#pkCover').hidden = !L.pkc; $('#pkForm').hidden = L.pkc;
+  if (L.pkc) {
+    $('#pkCover').innerHTML = `<p class="cover">🙈</p><p class="sub">Pasa el móvil a</p><div class="big">${av(picker, 30)} ${nm(picker)}</div>
+      <p class="ex">Va a elegir el famoso de <b>${nm(target)}</b>. ¡Que ${nm(target)} no mire la pantalla!</p><div class="dock"><button class="btn" id="pkMe">Soy ${nm(picker)}</button></div>`;
+    $('#pkMe').onclick = () => { L.pkc = false; renderPick(); $('#pkIn').focus(); };
+    return;
+  }
+  $('#pkWho').innerHTML = `${av(picker, 20)} <b>${nm(picker)}</b>, elige el famoso de ${av(target, 20)} <b>${nm(target)}</b>`;
+  $('#pkHint').textContent = 'Algo que conozca todo el grupo: famosos, personajes de ficción, históricos…';
+}
+function savePick(f) {
+  const target = S.ids[(S.pi + 1) % S.ids.length];
+  S.fam[target] = f; $('#pkIn').value = ''; C.vibrate(30);
+  if (++S.pi >= S.ids.length) return startPlay();
+  L.pkc = true; pub();
+}
+$('#pkOk').onclick = () => { const t = $('#pkIn').value.trim(); if (t.length < 2) { C.toast('Escribe un nombre'); return $('#pkIn').focus(); } savePick(fromText(t)); };
+$('#pkIn').onkeydown = e => { if (e.key === 'Enter') $('#pkOk').click(); };
+$('#pkRnd').onclick = () => savePick(randFam(Object.values(S.fam).map(f => f.n)));
+
+/* ---------- Nombre / sala ---------- */
+let nameCb = null;
+function askName(cb, sub) {
+  nameCb = cb; $('#nameSub').textContent = sub; $('#myname').value = C.myName();
+  C.show('name'); if (!C.myName()) $('#myname').focus();
+}
+$('#nameOk').onclick = () => {
+  const n = $('#myname').value.trim(); if (!n) { C.toast('Pon tu nombre'); return $('#myname').focus(); }
+  C.setMyName(n); nameCb && nameCb(n);
+};
+$('#myname').onkeydown = e => { if (e.key === 'Enter') $('#nameOk').click(); };
+$('#nameBack').onclick = () => { history.replaceState(null, '', location.pathname); C.show('setup'); };
+
+const pkey = () => 'famoso.p.' + room.code;
+const fkey = () => 'famoso.f.' + room.code;
+const roomNames = () => { const n = { ...(S && S.names || {}) }; room.players.forEach(p => n[p.id] = p.name); return n; };
+function enter(code, name) {
+  history.replaceState(null, '', '?sala=' + code);
+  room = Room.join(code, name, {
+    onPlayers() {
+      if (room.isHost) hostInit();
+      if (room.isHost && S && S.game === 'famoso') { S.names = roomNames(); if (S.phase !== 'play') S.ids = online().map(p => p.id); pub(); }
+      render();
+    },
+    onState(s) { if (room.isHost && P.mine) return; S = s; saveSala(); render(); },
+    onMsg(d, from) { if (room.isHost) hostMsg(d, from); else if (d.t === 'fams') { C.set(fkey(), { seq: d.seq, list: d.list }); render(); } },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+  S = S && S.mode === 'sala' ? S : null;
+  C.show('play'); render();
+}
+function hostInit() {
+  if (P.mine) return;
+  const prev = C.get(pkey(), null);
+  if (!S || S.game !== 'famoso') { S = baseState('sala', online().map(p => p.id), roomNames()); P = { mine: true }; return pub(); }
+  if (prev && prev.seq === S.seq) { P = { ...prev, mine: true }; return; }
+  P = { mine: true };
+  if (S.phase === 'play') { S = { ...S, phase: 'lobby' }; C.toast('Partida anulada (cambió el anfitrión)'); }
+  pub();
+}
+const saveSala = () => { if (room && S && S.seq) C.saveGame({ sala: room.code }); };
+const myList = () => { if (!sala()) return null; if (room.isHost) return P.fam ? listFor(room.me) : null; const f = C.get(fkey(), null); return f && f.seq === S.seq ? f.list : null; };
+const listFor = id => Object.fromEntries(S.ids.filter(x => x !== id && P.fam[x]).map(x => [x, P.fam[x].n]));
+
+/* ---------- Lógica del anfitrión (o del móvil único) ---------- */
+function pub() {
+  if (sala()) { P.seq = S.seq; C.set(pkey(), P); room.setState(S); saveSala(); }
+  else if (S.phase !== 'end') C.saveGame({ S });
+  render();
+}
+function startPlay() {
+  Object.assign(S, { phase: sala() ? 'play' : 'cover', turn: 0, vuelta: 1, q: 0, qn: 1, votes: {}, last: null, asked: {}, done: {} });
+  S.ids.forEach(id => { S.asked[id] = 0; S.scores[id] = S.scores[id] || 0; });
+  C.stat('famoso', 'rondas');
+  pub();
+}
+function hostStart() {
+  const ids = online().map(p => p.id);
+  if (ids.length < 2) return C.toast('Hacen falta 2 jugadores');
+  if (!Object.keys(DB).length) return C.toast('Cargando famosos…');
+  S.ids = ids; S.names = roomNames(); S.seq++; S.maxQ = O.maxQ; S.vueltas = O.vueltas;
+  const used = []; P.fam = {};
+  ids.forEach(id => { const f = randFam(used); used.push(f.n); P.fam[id] = f; });
+  ids.forEach(sendFams);
+  startPlay();
+}
+function sendFams(id) { if (id !== room.me) room.send({ t: 'fams', seq: S.seq, list: listFor(id) }, id); }
+function nextTurn() {
+  const n = S.ids.length;
+  if (S.ids.every(id => S.done[id] != null)) return finish();
+  let t = S.turn;
+  for (let k = 0; k < n; k++) {
+    t++; if (t >= n) { t = 0; S.vuelta++; }
+    if (S.vuelta > S.vueltas) return finish();
+    if (S.done[S.ids[t]] == null) break;
+  }
+  Object.assign(S, { turn: t, q: 0, qn: S.qn + 1, votes: {}, phase: sala() ? 'play' : 'cover' });
+  pub();
+}
+function answer(v) {   // un móvil: el grupo responde
+  if (S.q >= S.maxQ) return;
+  S.q++; S.asked[asker()]++; L.flash = v; C.vibrate(30); C.beep(v === 'si' ? 660 : v === 'no' ? 300 : 480);
+  if (S.q >= S.maxQ) S.phase = 'last';
+  pub();
+}
+function judge(id, text, give) {
+  const f = sala() ? P.fam[id] : S.fam[id];
+  const ok = !give && matches(text, f);
+  const r = { id, guess: String(text || '').slice(0, 40), ok, give: !!give, q: S.asked[id] };
+  if (ok) { r.pts = pts(S.asked[id]); S.done[id] = r.pts; S.scores[id] = (S.scores[id] || 0) + r.pts; r.name = f.n; C.statPlayer('famoso', S.names[id] || id, 'adivina'); C.beep(880); }
+  else if (give) { S.done[id] = 0; r.name = f.n; }
+  S.last = r;
+  if (sala()) return nextTurn();
+  S.phase = 'res'; pub();
+}
+function finish() {
+  S.phase = 'end';
+  S.reveal = Object.fromEntries(S.ids.map(id => [id, (sala() ? P.fam[id] : S.fam[id]).n]));
+  const best = Math.max(0, ...Object.values(S.scores));
+  C.stat('famoso', 'partidas');
+  if (best > 0) Object.entries(S.scores).forEach(([id, n]) => n === best && C.statPlayer('famoso', S.names[id] || id, 'gana'));
+  if (!sala()) C.clearGame();
+  pub();
+  if (F) setTimeout(() => C.fiesta.roundDone(Object.fromEntries(S.ids.map(id => [S.names[id], S.scores[id] || 0]))), 2500);
+}
+function hostMsg(d, from) {
+  if (!S || S.phase !== 'play' || !P.fam) return;
+  if (d.t === 'need' && S.ids.includes(from)) return sendFams(from);
+  if (d.qn !== S.qn) return;
+  const me = asker();
+  if (d.t === 'vote' && from !== me && S.ids.includes(from) && ANS[d.v]) {
+    if (!Object.keys(S.votes).length) { if (S.q >= S.maxQ) return; S.q++; S.asked[me]++; }
+    S.votes = { ...S.votes, [from]: d.v }; return pub();
+  }
+  if (from !== me && !(from === room.me && d.force)) return;
+  if (d.t === 'next' && Object.keys(S.votes).length && S.q < S.maxQ) { S.votes = {}; S.qn++; return pub(); }
+  if (d.t === 'guess') return judge(me, d.text, d.give);
+  if (d.t === 'pass') { S.last = { id: me, pass: true }; return nextTurn(); }
+}
+const act = d => { d.qn = S.qn; room.isHost ? hostMsg(d, room.me) : room.send(d); };
+
+/* ---------- Pintar ---------- */
+const order = () => S.ids.slice().sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0));
+const scoreList = (fams) => `<div class="list">${order().map((id, i) => {
+  const off = sala() && !isOn(id), d = S.done[id];
+  const f = fams && fams[id];
+  return `<div class="pl ${off ? 'off' : ''} ${d ? 'ok' : ''}" data-id="${C.esc(id)}">${i === 0 && S.scores[id] ? '👑' : '•'} ${av(id)} ${nm(id)}${f ? ` <i>· ${C.esc(f)}</i>` : ''}${sala() && room && id === room.host ? ' ⭐' : ''}${d ? `<span class="delta">✔ +${d}</span>` : d === 0 ? '<span class="delta" style="color:var(--muted)">🏳️</span>' : ''}<b>${S.scores[id] || 0}</b></div>`;
+}).join('')}</div>`;
+const ranking = () => order().map(id => ({ name: S.names[id] || id, value: S.scores[id] || 0, label: 'pts' }));
+const btn = (id, txt, cls = '') => `<button class="btn ${cls}" id="${id}">${txt}</button>`;
+const qbar = () => S.maxQ <= 10 ? `<div class="qbar">${Array.from({ length: S.maxQ }, (_, i) => `<i class="${i < S.q ? 'u' : ''}"></i>`).join('')}</div>` : '';
+const tagTxt = () => S.phase === 'lobby' ? 'Sala ' + room.code : S.phase === 'end' ? 'Final' : `Vuelta ${Math.min(S.vuelta, S.vueltas)}/${S.vueltas}`;
+function banner() {
+  const r = S.last; if (!r) return '';
+  if (r.pass) return `<div class="banner">⏭️ ${nm(r.id)} pasó turno</div>`;
+  if (r.ok) return `<div class="banner ok">🎉 ${nm(r.id)} adivinó: era <b>${C.esc(r.name)}</b> (${r.q} preguntas, +${r.pts})</div>`;
+  if (r.give) return `<div class="banner ko">🏳️ ${nm(r.id)} se rindió: era <b>${C.esc(r.name)}</b></div>`;
+  return `<div class="banner ko">❌ ${nm(r.id)} dijo “${C.esc(r.guess)}”… y no es</div>`;
+}
+let notesKey = '';
+function notes(key, label) {
+  $('#notesBox').hidden = !key;
+  if (!key) return;
+  $('#notesLbl').textContent = label;
+  if (notesKey !== key) { notesKey = key; $('#notes').value = sala() ? C.get(key, '') : (S.notes[key] || ''); }
+}
+$('#notes').oninput = () => {
+  if (!notesKey || !S) return;
+  if (sala()) C.set(notesKey, $('#notes').value); else { S.notes[notesKey] = $('#notes').value; C.saveGame({ S }); }
+};
+
+function render() {
+  const pv = $('#pv'), pv2 = $('#pv2'), pd = $('#pd');
+  if (!S) { if (room) { C.show('play'); $('#tag').textContent = 'Sala ' + room.code; pv.innerHTML = '<p class="sub">Conectando…</p>'; pv2.innerHTML = pd.innerHTML = ''; notes(''); } return; }
+  if (!sala() && S.phase === 'pick') return renderPick();
+  if (!sala() && S.phase === 'guess') return renderGuess();
+  if (sala() && L.guessing && S.phase === 'play' && asker() === room.me) return;
+  L.guessing = false;
+  C.show('play');
+  $('#tag').textContent = tagTxt();
+  pv2.innerHTML = pd.innerHTML = ''; notes('');
+  if (S.phase === 'end') return renderEnd();
+  if (sala()) return renderSala();
+  const who = asker(), f = S.fam[who];
+  if (S.phase === 'cover') {
+    pv.innerHTML = banner() + `<p class="cover">🙈</p><p class="sub">Turno de</p><div class="big">${av(who, 30)} ${nm(who)}</div>
+      <p class="ex">${nm(who)}: mira tus notas si quieres. Luego dale la vuelta al móvil para que lo vean <b>los demás</b> (tú no). Llevas ${S.asked[who]} preguntas.</p>`;
+    notes(who, `📝 Notas de ${S.names[who]}`);
+    pd.innerHTML = btn('show', `👀 Enseñar a los demás`);
+    $('#show').onclick = () => { S.phase = 'ask'; L.flash = ''; pub(); };
+  } else if (S.phase === 'ask') {
+    pv.innerHTML = `<div class="fam"><small>${nm(who)} es…</small><span class="n">${C.esc(f.n)}</span><span class="c">${C.esc(catName(f.c))}</span></div>
+      <p class="sub">${nm(who)} pregunta en voz alta (${S.q + 1}/${S.maxQ}). ¿Qué responde el grupo?</p>${qbar()}
+      <div class="yn"><button class="si" data-v="si">Sí</button><button class="no" data-v="no">No</button><button class="mm" data-v="mm">Más o menos</button></div>
+      ${L.flash ? `<p class="sub">Última respuesta: <b>${ANS[L.flash]}</b></p>` : ''}`;
+    C.$$('#pv .yn button').forEach(b => b.onclick = () => answer(b.dataset.v));
+    pd.innerHTML = btn('know', `🙋 ${nm(who)} cree saberlo`) + btn('pass', 'Pasar turno', 'sec');
+    $('#know').onclick = () => { S.phase = 'guess'; pub(); };
+    $('#pass').onclick = () => { S.last = { id: who, pass: true }; nextTurn(); };
+  } else if (S.phase === 'last') {
+    pv.innerHTML = `<p class="cover">⌛</p><div class="big">Se acabaron las preguntas</div><p class="sub">Última respuesta: <b>${ANS[L.flash] || '—'}</b></p>
+      <p class="ex">${nm(who)} puede intentar adivinar ahora o pasar el turno y seguir en la próxima vuelta.</p>`;
+    pd.innerHTML = btn('know', `🙋 Intentarlo`) + btn('pass', 'Pasar turno', 'sec');
+    $('#know').onclick = () => { S.phase = 'guess'; pub(); };
+    $('#pass').onclick = () => { S.last = { id: who, pass: true }; nextTurn(); };
+  } else if (S.phase === 'res') {
+    const r = S.last;
+    pv.innerHTML = `<p class="cover">${r.ok ? '🎉' : r.give ? '🏳️' : '❌'}</p><div class="big">${r.ok ? '¡Correcto!' : r.give ? 'Te has rendido' : '¡No!'}</div>` + banner() + scoreList();
+    if (r.ok) C.vibrate([40, 40, 80]);
+    pd.innerHTML = btn('next', 'Siguiente turno'); $('#next').onclick = nextTurn;
+  }
+}
+function renderGuess() {
+  C.show('guess');
+  const who = asker();
+  $('#gTag').textContent = `${S.names[who]} · ${S.asked[who]} preguntas`;
+  $('#gWho').innerHTML = `${av(who, 26)} ${nm(who)}`;
+  $('#gBack').hidden = false;
+}
+$('#gOk').onclick = () => {
+  const t = $('#gIn').value.trim(); if (!t) { C.toast('Escribe un nombre'); return; }
+  $('#gIn').value = '';
+  if (sala()) { L.guessing = false; act({ t: 'guess', text: t }); render(); return; }
+  judge(asker(), t);
+};
+$('#gIn').onkeydown = e => { if (e.key === 'Enter') $('#gOk').click(); };
+$('#gGive').onclick = () => {
+  if (!confirm('¿Seguro? Se desvela tu famoso y no sumas puntos.')) return;
+  $('#gIn').value = '';
+  if (sala()) { L.guessing = false; act({ t: 'guess', give: true }); render(); return; }
+  judge(asker(), '', true);
+};
+$('#gBack').onclick = () => { if (sala()) { L.guessing = false; return render(); } S.phase = S.q >= S.maxQ ? 'last' : 'ask'; pub(); };
+
+function renderSala() {
+  const pv = $('#pv'), pv2 = $('#pv2'), pd = $('#pd'), H = room.isHost, me = room.me;
+  if (S.phase === 'lobby') {
+    pv.innerHTML = `<p class="sub">Código de la sala</p><div class="code">${room.code}</div><div class="lbl">Jugadores (${online().length})</div>${scoreList()}
+      <p class="ex">Cada uno tendrá un famoso secreto: lo verán todos menos él. Por turnos, preguntad en voz alta cosas de sí o no.</p>${H ? '' : '<p class="sub">Esperando a que el anfitrión empiece…</p>'}`;
+    if (H) { pd.innerHTML = btn('start', online().length < 2 ? `Esperando jugadores (${online().length}/2)` : 'Empezar'); $('#start').disabled = online().length < 2; $('#start').onclick = hostStart; }
+    return;
+  }
+  const inGame = S.ids.includes(me), who = asker(), list = myList();
+  if (inGame && !list && L.need !== S.seq) { L.need = S.seq; act({ t: 'need' }); }
+  const vals = Object.values(S.votes), cnt = { si: 0, no: 0, mm: 0 }; vals.forEach(v => cnt[v]++);
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]), tie = top[0][1] === top[1][1];
+  const voters = S.ids.filter(id => id !== who && isOn(id)).length;
+  const tally = vals.length ? `<div class="tally"><span>Sí ${cnt.si}</span><span>No ${cnt.no}</span><span>Más o menos ${cnt.mm}</span><span>${vals.length}/${voters}</span></div>` : '';
+  if (!inGame) {
+    pv.innerHTML = banner() + '<p style="font-size:56px">⏳</p><p class="sub">Partida en curso. Entrarás en la siguiente.</p>' + scoreList();
+  } else if (who === me) {
+    const maj = !vals.length ? '<p class="sub">Esperando respuestas…</p>' : tie ? `<div class="maj">🤔 Empate</div>` : `<div class="maj ${top[0][0]}">${ANS[top[0][0]]}</div>`;
+    pv.innerHTML = banner() + `<div class="big">🎤 Te toca preguntar</div><p class="sub">Haz en voz alta una pregunta de sí o no sobre tu famoso (llevas ${S.q}/${S.maxQ} en este turno).</p>${qbar()}${maj}${tally}`;
+    pd.innerHTML = btn('know', '🙋 ¡Lo sé!') + (S.q < S.maxQ ? btn('nextQ', 'Siguiente pregunta', 'sec') : '') + btn('pass', 'Pasar turno', 'sec');
+    $('#nextQ') && ($('#nextQ').disabled = !vals.length, $('#nextQ').onclick = () => act({ t: 'next' }));
+    $('#know').onclick = () => { L.guessing = true; C.show('guess'); $('#gTag').textContent = `${S.asked[me]} preguntas`; $('#gWho').innerHTML = `${av(me, 26)} ${nm(me)}`; $('#gIn').focus(); };
+    $('#pass').onclick = () => act({ t: 'pass' });
+  } else {
+    const mine = S.votes[me], fam = list && list[who];
+    pv.innerHTML = banner() + `<div class="fam"><small>${av(who, 20)} ${nm(who)} es…</small><span class="n">${fam ? C.esc(fam) : '…'}</span></div>
+      <p class="sub">Escucha su pregunta y responde (${Math.max(S.q, 1)}/${S.maxQ}):</p>
+      <div class="yn"><button class="si ${mine === 'si' ? 'sel' : ''}" data-v="si">Sí</button><button class="no ${mine === 'no' ? 'sel' : ''}" data-v="no">No</button><button class="mm ${mine === 'mm' ? 'sel' : ''}" data-v="mm">Más o menos</button></div>${tally}`;
+    C.$$('#pv .yn button').forEach(b => b.onclick = () => { C.vibrate(25); act({ t: 'vote', v: b.dataset.v }); });
+    if (!vals.length && S.q >= S.maxQ) C.$$('#pv .yn button').forEach(b => b.disabled = true);
+    if (H && !isOn(who)) { pd.innerHTML = btn('skip', `Saltar a ${nm(who)} (desconectado)`, 'sec'); $('#skip').onclick = () => hostMsg({ t: 'pass', qn: S.qn, force: 1 }, me); }
+  }
+  if (inGame) notes('famoso.n.' + room.code + '.' + S.seq, '📝 Mis notas sobre mi famoso (solo tú las ves)');
+  pv2.innerHTML = `<div class="lbl">Famosos de los demás</div>` + scoreList(list || {});
+}
+function renderEnd() {
+  const pv = $('#pv'), pd = $('#pd'), r = ranking(), top = r[0];
+  pv.innerHTML = `<p style="font-size:56px;margin:6px 0 0">🏆</p><div class="big">${top && top.value ? C.esc(top.name) + ' gana' : 'Fin de la partida'}</div>${banner()}
+    <div class="lbl" style="text-align:left">Cada uno era…</div>${scoreList(S.reveal || {})}`;
+  if (F) return;
+  if (isHost()) {
+    pd.innerHTML = btn('again', 'Otra partida');
+    $('#again').onclick = () => {
+      S.scores = {}; S.last = null; S.reveal = null;
+      if (sala()) { S.phase = 'lobby'; return pub(); }
+      $('#go').onclick();
+    };
+  }
+  C.ready.then(() => C.shareButton?.('#pd', () => ({ game: 'famoso', subtitle: top && top.value ? 'Ganador: ' + top.name : '', rows: ranking() })));
+}
+$('#playHome').onclick = e => {
+  if (!S || S.phase === 'end' || (sala() && S.phase === 'lobby')) { room && room.leave(); return; }
+  if (!confirm(sala() ? '¿Salir de la sala?' : '¿Salir? La partida se guarda para seguir luego.')) e.preventDefault();
+  else if (room) room.leave();
+};
+
+/* ---------- Arranque ---------- */
+(async () => {
+  DB = await C.json('famosos.json');
+  await C.ready;
+  C.playerPicker($('#plist'), { min: 2, onChange: a => { names = a; drawSetup(); } });
+  names = C.players();
+  drawSetup();
+  const code = new URLSearchParams(location.search).get('sala');
+  if (code) { const c = code.toUpperCase().slice(0, 4); return C.myName() ? enter(c, C.myName()) : askName(n => enter(c, n), 'Vas a entrar en la sala ' + c); }
+  if ((F = C.fiesta.active() && C.fiesta.config('famoso'))) {
+    names = F.players; O = { ...O, mode: 'local', rep: 'azar', dif: 1, maxQ: F.preguntas || 5, vueltas: F.vueltas || 2 };
+    return $('#go').onclick();
+  }
+  C.resumePrompt({
+    onResume: s => {
+      if (s.sala) return askName(n => enter(s.sala, n), 'Vas a entrar en la sala ' + s.sala);
+      S = s.S; render();
+    },
+    onNew() {},
+  });
+})();
+</script>
+</body>
+</html>

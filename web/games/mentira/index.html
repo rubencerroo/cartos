@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#00897B">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>¿Mentira o verdad?</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#00897B;--v:#43A047;--m:#E53935}
+@media (prefers-color-scheme:dark){:root{--primary:#4DB6AC}}
+[hidden]{display:none!important}
+.modes{display:grid;gap:10px;margin-top:6px}
+.mode{display:flex;gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;padding:14px;color:#fff;font-size:15px}
+.mode .e{font-size:30px}.mode b{display:block;font-size:17px}.mode small{opacity:.85}
+.mode:active{transform:scale(.97)}
+.join{display:flex;gap:8px;margin-top:10px}.join .field{flex:1;text-transform:uppercase;letter-spacing:4px;font-weight:800;text-align:center}.join .btn{width:auto}
+.hud{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px;margin-bottom:10px}
+.hud .tag{background:var(--line);border-radius:12px;padding:7px 11px}
+.hud .x{margin-left:auto;border:0;background:var(--line);color:var(--fg);border-radius:12px;padding:7px 12px;font-weight:800}
+.timer{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;background:var(--primary);transition:width .25s linear}
+.dato{flex:1;display:flex;flex-direction:column;justify-content:center;border-radius:24px;padding:22px;color:#fff;min-height:200px}
+.dato .t{font-size:14px;font-weight:700;opacity:.9;margin-bottom:10px}
+.dato p{margin:0;font-size:min(7vw,30px);font-weight:800;line-height:1.2}
+.vote{display:flex;gap:10px;margin-top:12px}
+.vote button{flex:1;height:76px;border:0;border-radius:20px;color:#fff;font-size:20px;font-weight:900}
+.vote button:active{transform:scale(.96)}
+.vote .bv{background:var(--v)}.vote .bm{background:var(--m)}
+.vote.done button{opacity:.35}.vote.done button.me{opacity:1;outline:4px solid var(--fg)}
+.rev{margin-top:12px;border-radius:20px;padding:16px;background:var(--card);border:1px solid var(--line)}
+.rev h3{margin:0 0 6px;font-size:24px}.rev h3.v{color:var(--v)}.rev h3.m{color:var(--m)}
+.rev p{margin:0;font-size:16px;line-height:1.35}
+.rev p::before{content:"¿Sabías que…? ";font-weight:800}
+.rev small{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+#duel{padding:0;gap:0}
+.dh{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(env(safe-area-inset-bottom) + 14px);color:#fff}
+.dh.up{transform:rotate(180deg);padding-bottom:calc(env(safe-area-inset-top) + 14px)}
+.dh .sc{display:flex;justify-content:space-between;font-weight:900;font-size:18px}
+.dh p{flex:1;margin:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:min(5.5vw,24px);font-weight:800;line-height:1.2}
+.dh .vote{margin:0}.dh .vote button{height:64px}
+.dh .vote.out button{opacity:.3}
+.dh .msg{text-align:center;font-weight:800;min-height:22px}
+.dmid{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--bg)}
+.dmid button{border:0;border-radius:12px;padding:8px 12px;font-weight:800;background:var(--line);color:var(--fg)}
+.dmid #dNext{margin-left:auto;background:var(--primary);color:#fff}
+.res{font-weight:800;font-size:17px;margin-bottom:8px}
+.bars{display:flex;height:34px;border-radius:12px;overflow:hidden;margin:10px 0 6px;font-weight:800;color:#fff;font-size:14px}
+.bars div{display:flex;align-items:center;justify-content:center;min-width:0;transition:flex .5s}
+.list{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.pl{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:16px}
+.pl b{margin-left:auto}.pl.off{opacity:.45}.pl .ok{color:var(--v)}.pl .ko{color:var(--m)}
+.big{font-size:56px;font-weight:900;text-align:center;color:var(--primary);margin:20px 0 0}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<section id="home" class="screen on">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Mentira o verdad?</h1>
+  <p class="sub">Sale un dato. ¿Te lo crees o es un bulo? Elige temas y modo.</p>
+  <div class="chips" id="temas"></div>
+  <h2>Dificultad</h2>
+  <div class="chips" id="difs"></div>
+  <h2>Modo</h2>
+  <div class="modes">
+    <button class="mode" style="background:#00897B" data-m="grupo"><span class="e">🗣️</span><span><b>En grupo, un móvil</b><small>Leed, debatid en voz alta y tocad lo que decida el grupo</small></span></button>
+    <button class="mode" style="background:#FB8C00" data-m="reloj"><span class="e">⏱️</span><span><b>Contrarreloj</b><small>Tú solo: acierta todos los que puedas en 60 segundos</small></span></button>
+    <button class="mode" style="background:#5E35B1" data-m="duelo"><span class="e">⚔️</span><span><b>Duelo 1 contra 1</b><small>Un móvil en medio: gana quien acierte primero</small></span></button>
+    <button class="mode" style="background:#5E35B1" data-m="sala"><span class="e">📱</span><span><b>Crear sala</b><small>Cada uno vota desde su móvil, con marcador</small></span></button>
+  </div>
+  <div class="join"><input class="field" id="code" maxlength="4" placeholder="CÓDIGO" autocomplete="off"><button class="btn sec" id="joinBtn">Unirme</button></div>
+</section>
+
+<section id="name" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>¿Cómo te llamas?</h1>
+  <p class="sub" id="nameSub"></p>
+  <input class="field" id="nameIn" maxlength="16" placeholder="Tu nombre" autocomplete="off">
+  <div class="dock"><button class="btn" id="nameOk">Entrar</button><button class="btn sec" onclick="C.show('home')">Volver</button></div>
+</section>
+
+<section id="play" class="screen">
+  <div class="hud"><span class="tag" id="hScore"></span><span class="tag" id="hStreak"></span><button class="x" id="quit">Salir</button></div>
+  <div class="timer" id="tBar"><i></i></div>
+  <div class="dato" id="lDato"><div class="t"></div><p></p></div>
+  <div class="vote" id="lVote"><button class="bv" data-v="1">VERDAD</button><button class="bm" data-v="0">MENTIRA</button></div>
+  <div class="rev" id="lRev" hidden><h3></h3><p></p></div>
+  <div class="dock" id="lDock" hidden><button class="btn" id="lNext">Siguiente</button></div>
+</section>
+
+<section id="duel" class="screen">
+  <div class="dh up" id="d0"><div class="sc"><span>Jugador 1</span><span class="pt"></span></div><p></p><div class="msg"></div><div class="vote"><button class="bv" data-v="1">VERDAD</button><button class="bm" data-v="0">MENTIRA</button></div></div>
+  <div class="dmid"><button id="dQuit">Salir</button><span class="sub" style="margin:0">A 5 puntos</span><button id="dNext" hidden>Siguiente</button></div>
+  <div class="dh" id="d1"><div class="sc"><span>Jugador 2</span><span class="pt"></span></div><p></p><div class="msg"></div><div class="vote"><button class="bv" data-v="1">VERDAD</button><button class="bm" data-v="0">MENTIRA</button></div></div>
+</section>
+
+<section id="end" class="screen">
+  <h1 id="eTitle">¡Fin!</h1>
+  <div class="big" id="eScore"></div>
+  <p class="sub center" id="eSub"></p>
+  <div class="dock"><button class="btn" id="again">Otra vez</button><button class="btn sec" onclick="C.show('home')">Menú</button></div>
+</section>
+
+<section id="lobby" class="screen">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Sala</h1>
+  <p class="sub">Comparte el código. Se puede entrar desde el inicio de Cartos.</p>
+  <div class="code" id="rCode"></div>
+  <h2>Jugadores</h2>
+  <div class="list" id="rPlayers"></div>
+  <p class="sub center" id="rWait"></p>
+  <div class="dock"><button class="btn" id="rStart">Empezar (10 rondas)</button><button class="btn sec" id="rLeave">Salir</button></div>
+</section>
+
+<section id="rq" class="screen">
+  <div class="hud"><span class="tag" id="qN"></span><span class="tag" id="qVotes"></span><button class="x" id="qLeave">Salir</button></div>
+  <div class="timer" id="qBar"><i></i></div>
+  <div class="dato" id="qDato"><div class="t"></div><p></p></div>
+  <div class="vote" id="qVote"><button class="bv" data-v="1">VERDAD</button><button class="bm" data-v="0">MENTIRA</button></div>
+  <div class="rev" id="qRev" hidden>
+    <div class="res" id="qRes"></div>
+    <h3></h3><p></p>
+    <div class="bars"><div style="background:var(--v)" id="bV"></div><div style="background:var(--m)" id="bM"></div></div>
+    <div class="list" id="qBoard"></div>
+  </div>
+  <div class="dock" id="qDock" hidden><button class="btn" id="qNext">Siguiente</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script src="../../shared/room.js"></script>
+<script>
+const ROUNDS = 10, SECS = 20, SOLO = 60;
+let F = null; const nR = () => F ? F.preguntas : ROUNDS;
+let DATA, TEMAS, sel = new Set(C.get('mentira.temas', null) || []), deck = [], used = new Set(), dif = C.get('mentira.dif', 0);
+const DIFS = [['🎲 Todo', [1, 2, 3]], ['🙂 Fácil', [1]], ['🤔 Normal', [1, 2]], ['🧠 Difícil', [2, 3]]];
+let L = null; // partida local
+
+function colorOf(t) { return (TEMAS.find(x => x[0] === t) || [, , , '#00897B'])[3]; }
+function labelOf(t) { const x = TEMAS.find(x => x[0] === t); return x ? x[2] + ' ' + x[1] : ''; }
+function draw() {
+  if (!deck.length) {
+    const ok = d => sel.has(d[0]) && DIFS[dif][1].includes(d[4]);
+    deck = DATA.filter(d => ok(d) && !used.has(d[2]));
+    if (!deck.length) { used.clear(); deck = DATA.filter(ok); }
+    if (!deck.length) deck = DATA.filter(d => sel.has(d[0]));
+    deck = C.shuffle(deck);
+  }
+  const d = deck.pop(); used.add(d[2]); return { t: d[0], v: !!d[1], d: d[2], e: d[3], f: d[5] || '' };
+}
+function paintDato(el, x) {
+  el.style.background = colorOf(x.t);
+  el.querySelector('.t').textContent = labelOf(x.t);
+  const p = el.querySelector('p'); p.textContent = x.d; p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop');
+}
+function paintRev(el, x) {
+  const h = el.querySelector('h3'); h.textContent = x.v ? '✅ VERDAD' : '❌ MENTIRA'; h.className = x.v ? 'v' : 'm';
+  el.querySelector('p').textContent = x.e.replace(/^(Verdad|Mentira)\.\s*/, '');
+  let f = el.querySelector('small'); if (!f) { f = document.createElement('small'); el.querySelector('p').after(f); }
+  f.textContent = x.f ? 'Fuente: ' + x.f : '';
+}
+function markVote(box, v) { box.classList.add('done'); box.querySelectorAll('button').forEach(b => b.classList.toggle('me', b.dataset.v === (v ? '1' : '0'))); }
+function resetVote(box) { box.classList.remove('done'); box.querySelectorAll('button').forEach(b => b.classList.remove('me')); }
+function pts(streak) { return 10 + 5 * Math.min(streak - 1, 4); }
+
+// ---------- Inicio ----------
+function renderTemas() {
+  C.$('#temas').innerHTML = TEMAS.map(t => `<button class="chip ${sel.has(t[0]) ? 'sel' : ''}" data-t="${t[0]}">${t[2]} ${C.esc(t[1])}</button>`).join('');
+}
+function renderDifs() {
+  C.$('#difs').innerHTML = DIFS.map((x, i) => `<button class="chip ${i === dif ? 'sel' : ''}" data-i="${i}">${x[0]}</button>`).join('');
+}
+C.$('#difs').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  dif = +b.dataset.i; C.set('mentira.dif', dif); deck = []; renderDifs();
+};
+C.$('#temas').onclick = e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  sel.has(b.dataset.t) ? sel.delete(b.dataset.t) : sel.add(b.dataset.t);
+  if (!sel.size) sel = new Set(TEMAS.map(t => t[0]));
+  C.set('mentira.temas', [...sel]); deck = []; renderTemas();
+};
+C.$$('.mode').forEach(b => b.onclick = () => {
+  const m = b.dataset.m;
+  if (m === 'sala') askName('Para crear la sala', n => host(n)); else if (m === 'duelo') startDuel(); else startLocal(m);
+});
+C.$('#joinBtn').onclick = () => {
+  const c = C.$('#code').value.trim().toUpperCase();
+  if (c.length !== 4) return C.toast('El código tiene 4 letras');
+  askName('Para entrar en la sala ' + c, n => guest(c, n));
+};
+let nameCb;
+function askName(sub, cb) {
+  if (C.myName()) return cb(C.myName());
+  nameCb = cb; C.$('#nameSub').textContent = sub; C.show('name'); C.$('#nameIn').focus();
+}
+C.$('#nameOk').onclick = () => {
+  const n = C.$('#nameIn').value.trim(); if (!n) return C.toast('Pon un nombre');
+  C.setMyName(n); nameCb(n);
+};
+C.$('#nameIn').onkeydown = e => { if (e.key === 'Enter') C.$('#nameOk').click(); };
+
+// ---------- Un móvil ----------
+function startLocal(mode) {
+  L = { mode, score: 0, streak: 0, best: 0, n: 0, ok: 0, cur: null, end: mode === 'reloj' ? Date.now() + SOLO * 1000 : 0 };
+  C.$('#tBar').hidden = mode !== 'reloj';
+  C.clearGame(); C.show('play'); nextLocal();
+  if (mode === 'reloj') tickLocal();
+}
+function tickLocal() {
+  if (!L || L.mode !== 'reloj' || !C.$('#play').classList.contains('on')) return;
+  const left = L.end - Date.now();
+  C.$('#tBar i').style.width = Math.max(0, left / (SOLO * 10)) + '%';
+  if (left <= 0) return endLocal();
+  requestAnimationFrame(tickLocal);
+}
+function hudLocal() {
+  C.$('#hScore').textContent = (L.mode === 'grupo' ? `${L.n}/${nR()} · ` : '') + L.score + ' pts';
+  C.$('#hStreak').textContent = '🔥 ' + L.streak;
+}
+function nextLocal() {
+  if (L.mode === 'grupo' && L.n >= nR()) return endLocal();
+  L.n++; L.cur = draw(); L.answered = false;
+  if (L.mode === 'grupo') C.saveGame({ ...L, used: [...used] });
+  paintDato(C.$('#lDato'), L.cur); resetVote(C.$('#lVote'));
+  C.$('#lRev').hidden = true; C.$('#lDock').hidden = true; hudLocal();
+}
+C.$('#lVote').onclick = e => {
+  const b = e.target.closest('button'); if (!b || L.answered) return;
+  L.answered = true; const v = b.dataset.v === '1', ok = v === L.cur.v;
+  markVote(C.$('#lVote'), v);
+  if (ok) C.stat('mentira', 'aciertos');
+  if (ok) { L.streak++; L.ok++; L.best = Math.max(L.best, L.streak); L.score += pts(L.streak); C.beep(880); C.vibrate(30); }
+  else { L.streak = 0; C.beep(220, .25, 'square'); C.vibrate([60, 40, 60]); }
+  hudLocal();
+  if (L.mode === 'reloj') {
+    C.toast(ok ? '✅ ¡Bien!' : '❌ Era ' + (L.cur.v ? 'verdad' : 'mentira'), 700);
+    setTimeout(() => L && Date.now() < L.end && nextLocal(), 450);
+    return;
+  }
+  paintRev(C.$('#lRev'), L.cur);
+  C.$('#lRev h3').textContent = (ok ? '¡Acertasteis! ' : '¡Fallasteis! ') + C.$('#lRev h3').textContent;
+  C.$('#lRev').hidden = false; C.$('#lDock').hidden = false;
+};
+C.$('#lNext').onclick = nextLocal;
+C.$('#quit').onclick = () => { L = null; C.clearGame(); C.show('home'); };
+function endLocal() {
+  const k = 'mentira.record.' + L.mode, rec = C.get(k, 0), nuevo = L.score > rec;
+  if (nuevo) C.set(k, L.score);
+  C.clearGame(); C.stat('mentira', 'partidas'); C.statMax('mentira', 'racha', L.best);
+  if (F) return C.fiesta.roundDone(Object.fromEntries(F.players.map(n => [n, L.ok])));
+  C.$('#eTitle').textContent = nuevo && L.score ? '¡Nuevo récord!' : '¡Fin!';
+  C.$('#eScore').textContent = L.score + ' pts';
+  C.$('#eSub').textContent = `${L.ok} aciertos de ${L.mode === 'reloj' ? L.n - (L.answered ? 0 : 1) : L.n} · mejor racha 🔥 ${L.best} · récord ${Math.max(rec, L.score)}`;
+  C.$('#again').onclick = () => startLocal(L.mode);
+  C.shareButton?.('#end .dock', () => ({ game: 'mentira', subtitle: C.$('#eTitle').textContent, note: C.$('#eSub').textContent, rows: [{ name: C.myName() || 'Yo', value: L.score, label: 'pts' }] }));
+  C.show('end');
+}
+
+// ---------- Duelo ----------
+const DCOL = ['#1E88E5', '#E53935'], DWIN = 5;
+let D = null;
+function startDuel() {
+  D = { pts: [0, 0] }; [0, 1].forEach(i => C.$('#d' + i).style.background = DCOL[i]);
+  C.show('duel'); nextDuel();
+}
+function nextDuel() {
+  D.cur = draw(); D.out = [false, false]; D.done = false;
+  [0, 1].forEach(i => {
+    const h = C.$('#d' + i); h.querySelector('p').textContent = D.cur.d; h.querySelector('.msg').textContent = '';
+    h.querySelector('.pt').textContent = D.pts[i] + ' pts'; h.querySelector('.vote').classList.remove('out');
+  });
+  C.$('#dNext').hidden = true;
+}
+function duelEnd(winner) {
+  D.done = true;
+  const sol = (D.cur.v ? '✅ Era VERDAD. ' : '❌ Era MENTIRA. ') + D.cur.e.replace(/^(Verdad|Mentira).s*/, '');
+  [0, 1].forEach(i => {
+    C.$('#d' + i + ' .pt').textContent = D.pts[i] + ' pts';
+    C.$('#d' + i + ' p').textContent = sol;
+    C.$('#d' + i + ' .msg').textContent = winner < 0 ? 'Nadie acierta' : winner === i ? '🎉 ¡Punto para ti!' : '😬 Se te adelantó';
+  });
+  if (D.pts.some(p => p >= DWIN)) {
+    const w = D.pts[0] >= DWIN ? 1 : 2;
+    C.stat('mentira', 'partidas');
+    setTimeout(() => {
+      C.$('#eTitle').textContent = '¡Gana el jugador ' + w + '!';
+      C.$('#eScore').textContent = D.pts.join(' – ');
+      C.$('#eSub').textContent = 'Duelo a ' + DWIN + ' puntos';
+      C.$('#again').onclick = startDuel;
+      C.shareButton?.('#end .dock', () => ({ game: 'mentira', subtitle: 'Duelo a ' + DWIN + ' puntos', highlight: 'Jugador ' + w, rows: [0, 1].map(i => ({ name: 'Jugador ' + (i + 1), value: D.pts[i], label: 'pts' })).sort((a, b) => b.value - a.value) }));
+      C.show('end');
+    }, 2500);
+  } else C.$('#dNext').hidden = false;
+}
+[0, 1].forEach(i => C.$('#d' + i + ' .vote').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !D || D.done || D.out[i]) return;
+  if ((b.dataset.v === '1') === D.cur.v) { D.pts[i]++; C.beep(880); C.vibrate(30); duelEnd(i); return; }
+  D.out[i] = true; C.$('#d' + i + ' .vote').classList.add('out'); C.$('#d' + i + ' .msg').textContent = '❌ Fallaste, le toca al otro';
+  C.beep(220, .25, 'square');
+  if (D.out[0] && D.out[1]) duelEnd(-1);
+});
+C.$('#dNext').onclick = nextDuel;
+C.$('#dQuit').onclick = () => { D = null; C.show('home'); };
+
+// ---------- Sala ----------
+let room = null, S = null, myVote = null, deadline = 0, lastN = -1, votes = {}, timerOn = false;
+const nameOf = id => ((room.players.find(p => p.id === id) || {}).name) || (S && S.names && S.names[id]) || '¿?';
+
+function host(name) { connect(Room.newCode(), name); }
+function guest(code, name) { connect(code, name); }
+function connect(code, name) {
+  if (room) room.leave();
+  S = null; lastN = -1; votes = {};
+  history.replaceState(null, '', '?sala=' + code); C.ready.then(() => C.saveGame({ sala: code }));
+  C.$('#rCode').textContent = code; C.show('lobby'); renderLobby();
+  room = Room.join(code, name, {
+    onPlayers() {
+      if (room.isHost && !room.state) publish({ phase: 'lobby', n: 0, scores: {}, streaks: {}, names: {} });
+      if (room.isHost && S && S.phase === 'q') checkAll();
+      renderLobby(); if (S && S.phase !== 'lobby') renderRoom();
+    },
+    onState(s) { if (s && s.game === 'mentira') { S = s; renderRoom(); } },
+    onMsg(d, from) { if (room.isHost && S && S.phase === 'q' && d && d.n === S.n && !(from in votes)) { votes[from] = !!d.vote; publish({ ...S, voted: Object.keys(votes) }); checkAll(); } },
+    onStatus(s) { if (s === 'closed') C.toast('Reconectando…'); },
+  });
+}
+function publish(s) { S = { ...s, game: 'mentira' }; room.setState(S); renderRoom(); }
+function leaveRoom() { room && room.leave(); room = null; C.clearGame?.(); S = null; history.replaceState(null, '', location.pathname); C.show('home'); }
+C.$('#rLeave').onclick = C.$('#qLeave').onclick = leaveRoom;
+
+function renderLobby() {
+  if (!room) return;
+  C.$('#rPlayers').innerHTML = room.players.map(p => `<div class="pl ${p.online ? '' : 'off'}">${p.id === room.host ? '👑' : '🙂'} ${av(p.name)}${C.esc(p.name)}${p.id === room.me ? ' (tú)' : ''}</div>`).join('') || '<p class="sub">Conectando…</p>';
+  C.$('#rStart').hidden = !room.isHost;
+  C.$('#rWait').textContent = room.isHost ? '' : 'Esperando a que el anfitrión empiece…';
+}
+C.$('#rStart').onclick = () => {
+  if (room.players.filter(p => p.online).length < 2) C.toast('Jugáis solo tú… vale, pero mejor con más gente');
+  const names = {}; room.players.forEach(p => names[p.id] = p.name);
+  newRound({ phase: 'q', n: 0, scores: {}, streaks: {}, names });
+};
+function newRound(base) {
+  votes = {};
+  const n = base.n + 1;
+  publish({ ...base, phase: 'q', n, total: ROUNDS, dato: draw(), secs: SECS, voted: [], result: null });
+}
+function checkAll() {
+  const on = room.players.filter(p => p.online).map(p => p.id);
+  if (on.length && on.every(id => id in votes)) reveal();
+}
+function reveal() {
+  if (!S || S.phase !== 'q') return;
+  const scores = { ...S.scores }, streaks = { ...S.streaks }, names = { ...S.names }, res = {};
+  room.players.forEach(p => names[p.id] = p.name);
+  Object.keys(names).forEach(id => {
+    const ok = id in votes ? votes[id] === S.dato.v : null;
+    res[id] = id in votes ? (ok ? 1 : 0) : -1;
+    streaks[id] = ok ? (streaks[id] || 0) + 1 : 0;
+    if (ok) scores[id] = (scores[id] || 0) + pts(streaks[id]);
+  });
+  const nv = Object.values(votes).filter(Boolean).length;
+  publish({ ...S, phase: 'rev', scores, streaks, names, result: res, pv: nv, pm: Object.keys(votes).length - nv });
+}
+C.$('#qVote').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !S || S.phase !== 'q' || myVote !== null) return;
+  myVote = b.dataset.v === '1'; markVote(C.$('#qVote'), myVote); C.vibrate(20);
+  if (room.isHost) { votes[room.me] = myVote; publish({ ...S, voted: Object.keys(votes) }); checkAll(); }
+  else room.send({ vote: myVote, n: S.n });
+};
+C.$('#qNext').onclick = () => {
+  if (S.n >= S.total || S.phase === 'end') {
+    if (S.phase === 'end') newRound({ ...S, n: 0, scores: {}, streaks: {} });
+    else { publish({ ...S, phase: 'end' }); endRoom(); }
+  } else newRound(S);
+};
+function endRoom() {
+  const sc = {}; Object.keys(S.names).forEach(id => sc[S.names[id]] = S.scores[id] || 0);
+  const max = Math.max(0, ...Object.values(sc));
+  C.stat('mentira', 'partidas');
+  if (max) Object.keys(sc).filter(n => sc[n] === max).forEach(n => C.statPlayer('mentira', n, 'gana'));
+}
+const av = n => C.avatar ? C.avatar(n, 24) + ' ' : '';
+function board() {
+  const ids = Object.keys(S.names || {}).sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0));
+  return ids.map((id, i) => {
+    const r = S.result && S.phase === 'rev' ? S.result[id] : null;
+    const mark = r === 1 ? '<span class="ok">✔</span>' : r === 0 ? '<span class="ko">✘</span>' : r === -1 ? '<span class="sub" style="margin:0">—</span>' : (i === 0 ? '🏆' : '');
+    const st = S.streaks[id] > 1 ? ` 🔥${S.streaks[id]}` : '';
+    return `<div class="pl">${mark} ${av(S.names[id])}${C.esc(S.names[id])}${id === room.me ? ' (tú)' : ''}${st}<b>${S.scores[id] || 0}</b></div>`;
+  }).join('');
+}
+function renderRoom() {
+  if (!room || !S) return;
+  if (S.phase === 'lobby') { C.show('lobby'); renderLobby(); return; }
+  C.show('rq');
+  if (S.n !== lastN) {
+    lastN = S.n; myVote = null; resetVote(C.$('#qVote'));
+    if (S.phase === 'q') { deadline = Date.now() + S.secs * 1000; if (!timerOn) tickRoom(); }
+  }
+  if (S.dato) paintDato(C.$('#qDato'), S.dato);
+  const online = room.players.filter(p => p.online).length;
+  C.$('#qN').textContent = S.phase === 'end' ? 'Marcador final' : `Ronda ${S.n}/${S.total}`;
+  C.$('#qVotes').textContent = S.phase === 'q' ? `🗳️ ${(S.voted || []).length}/${online}` : '';
+  C.$('#qVotes').hidden = S.phase !== 'q';
+  const rev = S.phase !== 'q';
+  C.$('#qBar').hidden = rev; C.$('#qVote').hidden = rev; C.$('#qRev').hidden = !rev; C.$('#qDato').hidden = S.phase === 'end';
+  if (S.phase === 'q' && (S.voted || []).includes(room.me) && myVote === null) C.$('#qVote').classList.add('done');
+  if (rev) {
+    const r = S.result && S.result[room.me];
+    C.$('#qRes').textContent = S.phase === 'end' ? '🏁 ¡Partida terminada!' : r === 1 ? `✅ ¡Acertaste! +${pts(S.streaks[room.me])}` : r === 0 ? '❌ Fallaste' : '⌛ No votaste';
+    C.$('#qRev h3').hidden = C.$('#qRev p').hidden = C.$('#qRev .bars').hidden = S.phase === 'end';
+    if (S.phase === 'rev') {
+      paintRev(C.$('#qRev'), S.dato);
+      const tot = S.pv + S.pm || 1;
+      C.$('#bV').style.flex = S.pv || (S.pm ? 0 : 1); C.$('#bM').style.flex = S.pm || (S.pv ? 0 : 1);
+      C.$('#bV').textContent = S.pv ? `Verdad ${Math.round(S.pv * 100 / tot)}%` : '';
+      C.$('#bM').textContent = S.pm ? `Mentira ${Math.round(S.pm * 100 / tot)}%` : '';
+      if (r === 1) C.beep(880); else if (r === 0) C.beep(220, .25, 'square');
+    }
+    C.$('#qBoard').innerHTML = board();
+    if (S.phase === 'end') C.shareButton?.('#qBoard', () => ({ game: 'mentira', rows: Object.keys(S.names || {}).sort((a, b) => (S.scores[b] || 0) - (S.scores[a] || 0)).map(id => ({ name: S.names[id], value: S.scores[id] || 0, label: 'pts' })) }));
+  }
+  C.$('#qDock').hidden = !(rev && room.isHost);
+  C.$('#qNext').textContent = S.phase === 'end' ? 'Otra partida' : S.n >= S.total ? 'Ver marcador final' : 'Siguiente';
+}
+function tickRoom() {
+  timerOn = !!(S && S.phase === 'q' && room);
+  if (!timerOn) return;
+  const left = deadline - Date.now();
+  C.$('#qBar i').style.width = Math.max(0, left / (S.secs * 10)) + '%';
+  if (left <= 0) { if (room.isHost) reveal(); timerOn = false; return; }
+  requestAnimationFrame(tickRoom);
+}
+
+// ---------- Arranque ----------
+C.json('datos.json').then(j => {
+  DATA = j.datos; TEMAS = j.temas;
+  sel = new Set([...sel].filter(t => TEMAS.some(x => x[0] === t)));
+  if (!sel.size) sel = new Set(TEMAS.map(t => t[0]));
+  dif = DIFS[dif] ? dif : 0;
+  renderTemas(); renderDifs();
+  const code = new URLSearchParams(location.search).get('sala');
+  if (code) return askName('Para entrar en la sala ' + code.toUpperCase(), n => guest(code, n));
+  C.ready.then(() => (F = C.fiesta.active() && C.fiesta.config('mentira')) ? startLocal('grupo') : C.resumePrompt({
+    onResume: s => {
+      if (s.sala) return askName('Para entrar en la sala ' + s.sala, n => guest(s.sala, n));
+      used = new Set(s.used || []); L = s; C.$('#tBar').hidden = true; C.show('play');
+      L.n--; deck.push([L.cur.t, L.cur.v ? 1 : 0, L.cur.d, L.cur.e, 0, L.cur.f]); nextLocal();
+    },
+    onNew() {},
+  }));
+});
+</script>
+</body>
+</html>

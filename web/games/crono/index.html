@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#5E35B1">
+<link rel="manifest" href="../../manifest.webmanifest">
+<title>Cronómetro ciego</title>
+<link rel="stylesheet" href="../../shared/cartos.css">
+<style>
+:root{--primary:#5E35B1;--good:#43A047;--bad:#E53935}
+@media (prefers-color-scheme:dark){:root{--primary:#9575CD}}
+.scroll{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.addrow{display:flex;gap:8px;margin-top:8px}.addrow .field{flex:1}.addrow .btn{width:auto;padding:0 18px}
+.chip .x{margin-left:6px;opacity:.6}
+.lbl{font-weight:800;margin-bottom:8px;display:block}
+.who{font-size:22px;font-weight:900;color:var(--primary);text-align:center}
+.goal{text-align:center;font-size:18px}.goal b{font-size:30px}
+.pad{flex:1;min-height:280px;border-radius:28px;border:0;background:var(--primary);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;touch-action:none;user-select:none;-webkit-user-select:none;position:relative;overflow:hidden;font-weight:800}
+.pad.run{background:#212121}.pad.done{background:var(--card);color:var(--fg);border:2px solid var(--line)}
+.pad .t{font-size:64px;font-weight:900;font-variant-numeric:tabular-nums;transition:opacity .3s}
+.pad .t.hid{opacity:0}
+.pad .h{font-size:17px;opacity:.85}
+.pad .d{position:absolute;font-size:28px;font-weight:900;color:#FFEB3B;pointer-events:none;animation:pop .9s ease-out forwards}
+@keyframes pop{0%{transform:scale(.4);opacity:0}25%{transform:scale(1.15);opacity:1}100%{transform:scale(1);opacity:0}}
+.blind .pad.run{background:#000}
+body.blackout{background:#000}
+body.blackout #play .home,body.blackout #play .who,body.blackout #play .goal{visibility:hidden}
+#duel{padding:0;gap:0}
+#duel .pad{border-radius:0;min-height:0}
+#duel .pad.top{transform:rotate(180deg)}
+#duel .mid{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:var(--bg);font-weight:800;gap:8px}
+#duel .mid .btn{width:auto;height:40px;padding:0 14px}
+.res{text-align:center}
+.res .big{font-size:58px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.1}
+.res .diff{font-size:26px;font-weight:900;margin-top:4px}
+.res .diff.ok{color:var(--good)}.res .diff.ko{color:var(--bad)}
+.res .msg{font-size:18px;margin-top:6px}
+.res.anim .big{animation:bump .5s ease-out}
+@keyframes bump{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.row{display:flex;justify-content:space-between;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:17px;gap:8px}
+.row:last-child{border:0}.row b{font-size:18px}.row small{opacity:.7}
+.row .plus{color:var(--good);font-weight:800;margin-left:6px;font-size:14px}
+.center{text-align:center}
+</style>
+</head>
+<body>
+<section class="screen on" id="menu">
+  <a class="home" href="../../">‹ Cartos</a>
+  <h1>Cronómetro ciego</h1>
+  <p class="sub">Pulsa para arrancar, el reloj desaparece y vuelve a pulsar cuando creas que has llegado al objetivo.</p>
+  <div class="scroll">
+    <div class="card"><span class="lbl">Jugadores</span>
+      <div id="plist"></div></div>
+    <div class="card"><span class="lbl">Objetivo</span><div class="chips" id="goals"></div></div>
+    <div class="card"><span class="lbl">Rondas</span><div class="chips" id="rounds"></div></div>
+    <div class="card"><span class="lbl">Modo</span><div class="chips" id="modes"></div>
+      <p class="sub" id="modeInfo" style="margin:8px 0 0"></p></div>
+    <div class="card"><span class="lbl">Récords</span><div id="recs"></div></div>
+  </div>
+  <div class="dock"><button class="btn" id="startBtn">⏱️ Empezar</button></div>
+</section>
+
+<section class="screen" id="play">
+  <a class="home" href="#" id="quit1">‹ Salir</a>
+  <div class="who" id="pWho"></div>
+  <div class="goal" id="pGoal"></div>
+  <button class="pad" id="pad"><span class="t" id="padT">0,000</span><span class="h" id="padH">Pulsa para empezar</span></button>
+</section>
+
+<section class="screen" id="duel">
+  <button class="pad top" id="padA"><span class="t">0,000</span><span class="h"></span></button>
+  <div class="mid"><span id="dInfo"></span><button class="btn sec" id="quit2">Salir</button></div>
+  <button class="pad" id="padB"><span class="t">0,000</span><span class="h"></span></button>
+</section>
+
+<section class="screen" id="result">
+  <h1 id="rTitle"></h1>
+  <div class="scroll" id="rBody"></div>
+  <div class="dock"><button class="btn" id="rNext">Siguiente</button></div>
+</section>
+
+<section class="screen" id="board">
+  <h1 id="bTitle"></h1>
+  <div class="scroll"><div class="card" id="bRound"></div><div class="card" id="bTotal"></div></div>
+  <div class="dock"><button class="btn" id="bNext"></button><button class="btn sec" id="bMenu">Menú</button></div>
+</section>
+
+<script src="../../shared/cartos.js"></script>
+<script>
+const GOALS = [['5', '5 s'], ['10', '10 s'], ['15', '15 s'], ['30', '30 s'], ['azar', '🎲 5-20 s']];
+const ROUNDS = [1, 3, 5, 8];
+const MODES = {
+  normal: ['Normal', 'El reloj se ve 1,5 segundos y luego desaparece.'],
+  dificil: ['Difícil', 'El reloj no se ve nunca.'],
+  distra: ['Distracciones', 'Salen números falsos, textos y pitidos para despistar.'],
+  ciegas: ['A ciegas total', 'Pantalla completamente negra mientras cuentas.'],
+  duelo: ['Duelo', 'Dos jugadores a la vez, cada uno en su mitad de la pantalla.']
+};
+const FAKES = ['¡YA!', '7…', '3,2', '¿Seguro?', '¡Ahora!', '12', 'Casi…', '¡Para!', '4', '9,8', '😱', 'Tic tac'];
+let cfg = { goal: C.get('crono.goal', '10'), rounds: C.get('crono.rounds', 3), mode: C.get('crono.mode', 'normal') };
+let players = C.players().slice(0, 12), G;
+
+const fmt = ms => (ms / 1000).toFixed(3).replace('.', ',');
+const fmtS = ms => (ms >= 0 ? '+' : '−') + fmt(Math.abs(ms)) + ' s';
+
+function chips(el, items, cur, on) {
+  el.innerHTML = items.map(([v, l]) => `<button class="chip${String(v) === String(cur) ? ' sel' : ''}" data-v="${v}">${l}</button>`).join('');
+  el.onclick = e => { const b = e.target.closest('.chip'); if (b) on(b.dataset.v); };
+}
+function drawMenu() {
+  chips(C.$('#goals'), GOALS, cfg.goal, v => { cfg.goal = v; C.set('crono.goal', v); drawMenu(); });
+  chips(C.$('#rounds'), ROUNDS.map(n => [n, n]), cfg.rounds, v => { cfg.rounds = +v; C.set('crono.rounds', +v); drawMenu(); });
+  chips(C.$('#modes'), Object.entries(MODES).map(([k, v]) => [k, v[0]]), cfg.mode, v => { cfg.mode = v; C.set('crono.mode', v); drawMenu(); });
+  C.$('#modeInfo').textContent = MODES[cfg.mode][1];
+  const r = C.get('crono.records', {});
+  const ks = Object.keys(r).sort((a, b) => a - b);
+  C.$('#recs').innerHTML = ks.length ? ks.map(k => `<div class="row"><span>${k} s</span><span>${C.esc(r[k].name)} <b>${fmt(r[k].diff)} s</b></span></div>`).join('') : '<span class="sub">Aún no hay récords.</span>';
+}
+let picker, F = null;
+
+C.$('#startBtn').onclick = () => {
+  if (!players.length) return C.toast('Añade al menos un jugador');
+  if (cfg.mode === 'duelo' && players.length < 2) return C.toast('El duelo necesita dos jugadores');
+  players = picker.names().slice(0, 12);
+  if (!players.length) return C.toast('Añade al menos un jugador');
+  if (cfg.mode === 'duelo' && players.length < 2) return C.toast('El duelo necesita dos jugadores');
+  C.clearGame();
+  G = { round: 0, total: Object.fromEntries(players.map(p => [p, 0])), list: [...players] };
+  newRound();
+};
+
+function targetMs() { return (cfg.goal === 'azar' ? 5 + Math.floor(Math.random() * 16) : +cfg.goal) * 1000; }
+
+function newRound() {
+  C.saveGame({ cfg, G: { round: G.round, total: G.total, list: G.list } });
+  C.stat('crono', 'rondas');
+  G.round++; G.res = []; G.turn = 0;
+  const order = C.shuffle(G.list);
+  if (cfg.mode === 'duelo') {
+    G.pairs = [];
+    for (let i = 0; i < order.length; i += 2) G.pairs.push([order[i], order[i + 1] ?? null]);
+  } else G.order = order;
+  nextTurn();
+}
+function nextTurn() {
+  if (cfg.mode === 'duelo') { if (G.turn >= G.pairs.length) return showBoard(); startDuel(G.pairs[G.turn]); }
+  else { if (G.turn >= G.order.length) return showBoard(); startSolo(G.order[G.turn]); }
+}
+
+// ----- Cronómetro (un pad) -----
+function makeTimer(pad, target, onDone) {
+  const t = pad.querySelector('.t'), h = pad.querySelector('.h');
+  const st = { phase: 'ready', t0: 0, raf: 0, distra: 0, hideAt: cfg.mode === 'dificil' || cfg.mode === 'ciegas' ? 0 : 1500 };
+  pad.className = pad.className.replace(/\b(run|done)\b/g, '').trim();
+  t.textContent = '0,000'; t.classList.remove('hid'); h.textContent = 'Pulsa para empezar';
+  pad.querySelectorAll('.d').forEach(d => d.remove());
+  const tick = () => {
+    const el = performance.now() - st.t0;
+    if (el >= st.hideAt) t.classList.add('hid'); else t.textContent = fmt(el);
+    st.raf = requestAnimationFrame(tick);
+  };
+  const distract = () => {
+    if (st.phase !== 'run') return;
+    const d = document.createElement('div'); d.className = 'd';
+    d.textContent = C.pick(FAKES);
+    d.style.left = 10 + Math.random() * 60 + '%'; d.style.top = 10 + Math.random() * 70 + '%';
+    pad.append(d); setTimeout(() => d.remove(), 900);
+    if (Math.random() < .6) C.beep(300 + Math.random() * 900, .08, C.pick(['sine', 'square', 'triangle']));
+    if (Math.random() < .3) C.vibrate(30);
+    st.distra = setTimeout(distract, 500 + Math.random() * 1400);
+  };
+  pad.onpointerdown = e => {
+    const now = performance.now();
+    e.preventDefault();
+    if (st.phase === 'ready') {
+      st.phase = 'run'; st.t0 = now; pad.classList.add('run');
+      h.textContent = 'Pulsa al llegar al objetivo';
+      if (st.hideAt === 0) t.classList.add('hid');
+      C.vibrate(40); C.beep(880, .1);
+      st.raf = requestAnimationFrame(tick);
+      if (cfg.mode === 'distra') st.distra = setTimeout(distract, 700 + Math.random() * 800);
+      if (cfg.mode === 'ciegas' && pad.id === 'pad') document.body.classList.add('blackout');
+    } else if (st.phase === 'run') {
+      const ms = now - st.t0;
+      st.phase = 'done'; cancelAnimationFrame(st.raf); clearTimeout(st.distra);
+      document.body.classList.remove('blackout');
+      pad.classList.remove('run'); pad.classList.add('done');
+      t.textContent = fmt(ms); t.classList.remove('hid');
+      const diff = ms - target;
+      h.textContent = fmtS(diff);
+      C.vibrate(Math.abs(diff) < 200 ? [60, 40, 60] : 80); C.beep(Math.abs(diff) < 200 ? 1320 : 440, .15);
+      onDone(ms);
+    }
+  };
+  return st;
+}
+function stopTimers() {
+  [C.$('#pad'), C.$('#padA'), C.$('#padB')].forEach(p => p.onpointerdown = null);
+  document.body.classList.remove('blackout');
+}
+
+function startSolo(name) {
+  const target = targetMs();
+  C.$('#pWho').textContent = `Ronda ${G.round}/${cfg.rounds} · ${name}`;
+  C.$('#pGoal').innerHTML = `Objetivo <b>${target / 1000} s</b>`;
+  C.$('#play').classList.toggle('blind', cfg.mode === 'ciegas');
+  makeTimer(C.$('#pad'), target, ms => setTimeout(() => {
+    const r = record(name, target, ms);
+    showResult([r]);
+  }, 350));
+  C.show('play');
+}
+
+function startDuel([a, b]) {
+  const target = targetMs(), got = {};
+  C.$('#dInfo').textContent = `Ronda ${G.round}/${cfg.rounds} · Objetivo ${target / 1000} s`;
+  const done = () => {
+    if (Object.keys(got).length < 2) return;
+    setTimeout(() => {
+      const rs = [record(a, target, got.A)];
+      if (b) rs.push(record(b, target, got.B));
+      showResult(rs);
+    }, 500);
+  };
+  [['A', a ?? '—'], ['B', b ?? 'Fantasma']].forEach(([k, n]) => {
+    const pad = C.$('#pad' + k);
+    makeTimer(pad, target, ms => { got[k] = ms; done(); });
+    pad.querySelector('.h').textContent = `${n}: pulsa para empezar`;
+  });
+  C.show('duel');
+}
+
+function record(name, target, ms) {
+  const r = { name, target, ms, diff: ms - target };
+  G.res.push(r);
+  if (Math.abs(r.diff) < 50) { C.stat('crono', 'clavados'); C.statPlayer('crono', name, 'clavado'); }
+  const recs = C.get('crono.records', {}), k = target / 1000;
+  if (!recs[k] || Math.abs(r.diff) < recs[k].diff) {
+    recs[k] = { name, diff: Math.round(Math.abs(r.diff)) }; C.set('crono.records', recs); r.rec = true;
+    C.stat('crono', 'records'); C.statPlayer('crono', name, 'record');
+  }
+  return r;
+}
+
+function verdict(d) {
+  d = Math.abs(d);
+  return d < 50 ? '🎯 ¡Clavado!' : d < 200 ? '🔥 Buenísimo' : d < 500 ? '👍 Nada mal' : d < 1500 ? '😅 Regular' : '🙈 Ni cerca';
+}
+function showResult(rs) {
+  stopTimers();
+  C.$('#rTitle').innerHTML = rs.length > 1 ? 'Duelo' : C.avatar(rs[0].name) + ' ' + C.esc(rs[0].name);
+  C.$('#rBody').innerHTML = rs.map((r, i) => `<div class="card res anim">
+    ${rs.length > 1 ? `<b>${C.esc(r.name)}</b>` : ''}
+    <div class="big" data-ms="${r.ms}">0,000</div>
+    <div class="sub">Objetivo ${r.target / 1000} s</div>
+    <div class="diff ${Math.abs(r.diff) < 500 ? 'ok' : 'ko'}">${fmtS(r.diff)}</div>
+    <div class="msg">${verdict(r.diff)}${r.rec ? ' · 🏆 ¡Récord!' : ''}</div></div>`).join('')
+    + (rs.length > 1 ? `<p class="center"><b>${C.esc(Math.abs(rs[0].diff) <= Math.abs(rs[1].diff) ? rs[0].name : rs[1].name)}</b> gana el duelo</p>` : '');
+  C.$$('#rBody .big').forEach(el => {
+    const end = +el.dataset.ms, t0 = performance.now();
+    const step = () => { const p = Math.min(1, (performance.now() - t0) / 700); el.textContent = fmt(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+  if (rs.some(r => r.rec)) setTimeout(() => C.beep(1568, .2), 300);
+  G.turn++;
+  C.show('result');
+}
+C.$('#rNext').onclick = nextTurn;
+
+function showBoard() {
+  const rs = [...G.res].sort((a, b) => Math.abs(a.diff) - Math.abs(b.diff));
+  const n = rs.length;
+  rs.forEach((r, i) => { r.pts = n - i; G.total[r.name] += r.pts; });
+  const last = G.round >= cfg.rounds;
+  C.$('#bTitle').textContent = last ? '🏁 Clasificación final' : `Fin de la ronda ${G.round}`;
+  C.$('#bRound').innerHTML = `<span class="lbl">Ronda ${G.round}</span>` + rs.map((r, i) => `<div class="row"><span>${i + 1}. ${C.avatar(r.name, 22)} ${C.esc(r.name)} <small>${fmt(r.ms)} / ${r.target / 1000}</small></span><span>${fmtS(r.diff)}<span class="plus">+${r.pts}</span></span></div>`).join('');
+  const tot = Object.entries(G.total).sort((a, b) => b[1] - a[1]);
+  C.$('#bTotal').innerHTML = '<span class="lbl">Acumulado</span>' + tot.map(([p, s], i) => `<div class="row"><span>${last && i === 0 ? '👑 ' : `${i + 1}. `}${C.avatar(p, 22)} ${C.esc(p)}</span><b>${s}</b></div>`).join('');
+  C.$('#bNext').textContent = last ? 'Otra partida' : `Ronda ${G.round + 1}`;
+  if (last) {
+    C.beep(988, .15); setTimeout(() => C.beep(1319, .25), 160);
+    C.clearGame(); C.stat('crono', 'partidas'); C.statPlayer('crono', tot[0][0], 'gana');
+    C.statMax('crono', 'puntos', tot[0][1]);
+    if (F) setTimeout(() => C.fiesta.roundDone(G.total), 2500);
+    C.shareButton?.('#board .dock', () => ({ game: 'crono', rows: tot.map(([name, value]) => ({ name, value, label: 'pts' })) }));
+  }
+  C.show('board');
+}
+C.$('#bNext').onclick = () => {
+  if (G.round >= cfg.rounds) { G = { round: 0, total: Object.fromEntries(G.list.map(p => [p, 0])), list: G.list }; }
+  newRound();
+};
+const toMenu = e => { e && e.preventDefault(); stopTimers(); drawMenu(); C.show('menu'); };
+C.$('#bMenu').onclick = toMenu; C.$('#quit1').onclick = toMenu; C.$('#quit2').onclick = toMenu;
+
+drawMenu();
+C.ready.then(() => {
+  picker = C.playerPicker(C.$('#plist'), { min: 1, onChange: n => { players = n.slice(0, 12); } });
+  players = picker.names().slice(0, 12);
+  if ((F = C.fiesta.active() && C.fiesta.config('crono'))) {
+    players = F.players.slice(0, 12); cfg = { ...cfg, rounds: F.rondas || 1, mode: cfg.mode === 'duelo' ? 'normal' : cfg.mode };
+    G = { round: 0, total: Object.fromEntries(players.map(p => [p, 0])), list: [...players] };
+    return newRound();
+  }
+  C.resumePrompt({
+    onResume: s => { cfg = s.cfg; G = s.G; players = G.list; newRound(); },
+    onNew: () => C.show('menu'),
+  });
+});
+</script>
+</body>
+</html>

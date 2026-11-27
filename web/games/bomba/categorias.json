@@ -1,0 +1,3736 @@
+{
+"categorias": [
+{
+"c": "Comida",
+"t": "comida",
+"d": 1,
+"l": "ABCDEFGHIJLMNOPRSTV"
+},
+{
+"c": "Frutas",
+"t": "comida",
+"d": 1,
+"l": "ACFGLMNPS"
+},
+{
+"c": "Verduras y hortalizas",
+"t": "comida",
+"d": 1,
+"l": "ABCEGJLPR"
+},
+{
+"c": "Postres",
+"t": "comida",
+"d": 1,
+"l": "BCFGMNPT"
+},
+{
+"c": "Bebidas",
+"t": "comida",
+"d": 1,
+"l": "ABCGLMRSTV"
+},
+{
+"c": "Platos típicos españoles",
+"t": "comida",
+"d": 2,
+"l": "ABCFGLMPST"
+},
+{
+"c": "Cosas que se comen en Navidad",
+"t": "comida",
+"d": 2,
+"l": "BCGLMNPTV"
+},
+{
+"c": "Ingredientes de una pizza",
+"t": "comida",
+"d": 2,
+"l": "ABCJMPT"
+},
+{
+"c": "Tapas de bar",
+"t": "comida",
+"d": 2,
+"l": "ABCGJMPST"
+},
+{
+"c": "Cosas que hay en una nevera",
+"t": "comida",
+"d": 1,
+"l": "ABCHJLMNPST"
+},
+{
+"c": "Sabores de helado",
+"t": "comida",
+"d": 2,
+"l": "ACFLMNPTV"
+},
+{
+"c": "Tipos de pan",
+"t": "comida",
+"d": 3,
+"l": "BCHIMPT"
+},
+{
+"c": "Quesos",
+"t": "comida",
+"d": 3,
+"l": "BCEGMPRT"
+},
+{
+"c": "Marcas de comida o bebida",
+"t": "comida",
+"d": 2,
+"l": "ABCDFHLMNOPRS"
+},
+{
+"c": "Supermercados",
+"t": "comida",
+"d": 3,
+"l": "ACDEGLM"
+},
+{
+"c": "Comida rápida",
+"t": "comida",
+"d": 2,
+"l": "ABCHNPST"
+},
+{
+"c": "Cosas que se fríen",
+"t": "comida",
+"d": 2,
+"l": "ABCHPST"
+},
+{
+"c": "Cosas que se untan",
+"t": "comida",
+"d": 3,
+"l": "AMNP"
+},
+{
+"c": "Salsas",
+"t": "comida",
+"d": 2,
+"l": "ABCMPST"
+},
+{
+"c": "Especias y condimentos",
+"t": "comida",
+"d": 3,
+"l": "ACJMOPS"
+},
+{
+"c": "Tipos de pasta",
+"t": "comida",
+"d": 3,
+"l": "CFLMNPRST"
+},
+{
+"c": "Cócteles o combinados",
+"t": "comida",
+"d": 3,
+"l": "BCDMPS"
+},
+{
+"c": "Golosinas y chucherías",
+"t": "comida",
+"d": 2,
+"l": "ACGMNPRT"
+},
+{
+"c": "Cosas de desayuno",
+"t": "comida",
+"d": 1,
+"l": "ABCDGLMPT"
+},
+{
+"c": "Embutidos",
+"t": "comida",
+"d": 2,
+"l": "BCJLMPS"
+},
+{
+"c": "Pescados y mariscos",
+"t": "comida",
+"d": 2,
+"l": "ABCGLMPRST"
+},
+{
+"c": "Comida que odian los niños",
+"t": "comida",
+"d": 2,
+"l": "ABCEGLP"
+},
+{
+"c": "Cosas que se piden en un bar",
+"t": "comida",
+"d": 2,
+"l": "ABCMPTV"
+},
+{
+"c": "Marcas de cerveza",
+"t": "comida",
+"d": 3,
+"l": "ACDEHMS"
+},
+{
+"c": "Cosas que se pueden comprar con un euro",
+"t": "comida",
+"d": 2,
+"l": "ABCHLPT"
+},
+{
+"c": "Frutos secos",
+"t": "comida",
+"d": 3,
+"l": "ACNPT"
+},
+{
+"c": "Cosas que llevan chocolate",
+"t": "comida",
+"d": 2,
+"l": "BCGHNPT"
+},
+{
+"c": "Platos de cuchara",
+"t": "comida",
+"d": 3,
+"l": "CFGLMPS"
+},
+{
+"c": "Bocadillos",
+"t": "comida",
+"d": 2,
+"l": "BCJLMPST"
+},
+{
+"c": "Comida de otros países",
+"t": "comida",
+"d": 2,
+"l": "BCFMNPRST"
+},
+{
+"c": "Cosas que se ponen en una ensalada",
+"t": "comida",
+"d": 2,
+"l": "ACLMPT"
+},
+{
+"c": "Cosas que se hacen al horno",
+"t": "comida",
+"d": 2,
+"l": "BCGLMPT"
+},
+{
+"c": "Bollería",
+"t": "comida",
+"d": 2,
+"l": "BCDEMNPST"
+},
+{
+"c": "Cosas que se comen con las manos",
+"t": "comida",
+"d": 1,
+"l": "ABCGHMPS"
+},
+{
+"c": "Comida que se come fría",
+"t": "comida",
+"d": 2,
+"l": "ACEGHPS"
+},
+{
+"c": "Cosas picantes",
+"t": "comida",
+"d": 3,
+"l": "CGJMPT"
+},
+{
+"c": "Cosas que se beben calientes",
+"t": "comida",
+"d": 2,
+"l": "CHIMPT"
+},
+{
+"c": "Cosas de una barbacoa",
+"t": "comida",
+"d": 2,
+"l": "ABCHLMPS"
+},
+{
+"c": "Comida de cine",
+"t": "comida",
+"d": 2,
+"l": "CGNPR"
+},
+{
+"c": "Cosas de un menú del día",
+"t": "comida",
+"d": 2,
+"l": "ACEFGLMPS"
+},
+{
+"c": "Cosas amargas",
+"t": "comida",
+"d": 3,
+"l": "ACHMPT"
+},
+{
+"c": "Comida que mancha",
+"t": "comida",
+"d": 3,
+"l": "CHMS"
+},
+{
+"c": "Cosas que se comen en verano",
+"t": "comida",
+"d": 2,
+"l": "ACGHMPS"
+},
+{
+"c": "Cosas de un bufé libre",
+"t": "comida",
+"d": 2,
+"l": "ABCEGPS"
+},
+{
+"c": "Cosas que tienen huevo",
+"t": "comida",
+"d": 2,
+"l": "BCFHMNPST"
+},
+{
+"c": "Comida de hospital",
+"t": "comida",
+"d": 3,
+"l": "CJPS"
+},
+{
+"c": "Cosas que se toman de aperitivo",
+"t": "comida",
+"d": 2,
+"l": "ABCMPV"
+},
+{
+"c": "Famosos españoles",
+"t": "pop",
+"d": 1,
+"l": "ABCDEJLMNOPRS"
+},
+{
+"c": "Cantantes",
+"t": "pop",
+"d": 1,
+"l": "ABCDEJLMNORS"
+},
+{
+"c": "Grupos de música",
+"t": "pop",
+"d": 2,
+"l": "ABCEGILMOS"
+},
+{
+"c": "Actores o actrices",
+"t": "pop",
+"d": 2,
+"l": "ABCDEHJLMNPRST"
+},
+{
+"c": "Personajes de dibujos animados",
+"t": "pop",
+"d": 1,
+"l": "ABCDGHLMOPST"
+},
+{
+"c": "Superhéroes",
+"t": "pop",
+"d": 2,
+"l": "ABCDFHILMST"
+},
+{
+"c": "Villanos de película",
+"t": "pop",
+"d": 3,
+"l": "BDGHJLMSV"
+},
+{
+"c": "Películas",
+"t": "pop",
+"d": 1,
+"l": "ACEGHIJLMPRST"
+},
+{
+"c": "Series de televisión",
+"t": "pop",
+"d": 1,
+"l": "ABCDEFGHLMNOPST"
+},
+{
+"c": "Programas de la tele",
+"t": "pop",
+"d": 2,
+"l": "ACEGLMOPST"
+},
+{
+"c": "Canciones del verano",
+"t": "pop",
+"d": 2,
+"l": "ABCDEGLMPSTV"
+},
+{
+"c": "Canciones que todo el mundo se sabe",
+"t": "pop",
+"d": 2,
+"l": "ABCDEGLMPST"
+},
+{
+"c": "Instrumentos musicales",
+"t": "pop",
+"d": 2,
+"l": "ABCGHMOPSTV"
+},
+{
+"c": "Bailes",
+"t": "pop",
+"d": 2,
+"l": "BCFJMPRSTV"
+},
+{
+"c": "Personajes de cuentos",
+"t": "pop",
+"d": 2,
+"l": "ABCGHLPRS"
+},
+{
+"c": "Videojuegos",
+"t": "pop",
+"d": 2,
+"l": "ABCDFGHMPST"
+},
+{
+"c": "Personajes de videojuegos",
+"t": "pop",
+"d": 3,
+"l": "ABDLMPS"
+},
+{
+"c": "Personajes de Disney",
+"t": "pop",
+"d": 2,
+"l": "ABCDGJMPRST"
+},
+{
+"c": "Youtubers o streamers",
+"t": "pop",
+"d": 3,
+"l": "AEGIRTV"
+},
+{
+"c": "Personajes de anuncios",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Anuncios de la tele",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas de los años 90",
+"t": "pop",
+"d": 2,
+"l": "ABCDGMPST"
+},
+{
+"c": "Pokémon u otros bichos de videojuego",
+"t": "pop",
+"d": 3,
+"l": "BCMPS"
+},
+{
+"c": "Películas de miedo",
+"t": "pop",
+"d": 3,
+"l": "ACEHILMPST"
+},
+{
+"c": "Películas de dibujos",
+"t": "pop",
+"d": 2,
+"l": "ABCDEFHLMPRSTV"
+},
+{
+"c": "Sagas de películas",
+"t": "pop",
+"d": 3,
+"l": "AHIJMRST"
+},
+{
+"c": "Personajes de cómic",
+"t": "pop",
+"d": 2,
+"l": "ABCDJLMST"
+},
+{
+"c": "Raperos o reguetoneros",
+"t": "pop",
+"d": 3,
+"l": "ABCDJMNRS"
+},
+{
+"c": "Concursos de la tele",
+"t": "pop",
+"d": 3,
+"l": "ACGLMOPS"
+},
+{
+"c": "Personajes de series",
+"t": "pop",
+"d": 2,
+"l": "ABCDJLMNPRST"
+},
+{
+"c": "Parejas famosas",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Famosos que salen en el Hola",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se ven en una gala de premios",
+"t": "pop",
+"d": 2,
+"l": "ABCFLMPSV"
+},
+{
+"c": "Frases míticas de películas",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Canciones de Eurovisión",
+"t": "pop",
+"d": 3,
+"l": "ACEGHLMSTV"
+},
+{
+"c": "Robots o máquinas famosas",
+"t": "pop",
+"d": 3,
+"l": "BCHRT"
+},
+{
+"c": "Personajes con capa",
+"t": "pop",
+"d": 3,
+"l": "BDMS"
+},
+{
+"c": "Magos o brujas famosos",
+"t": "pop",
+"d": 3,
+"l": "BGHMS"
+},
+{
+"c": "Juegos de móvil",
+"t": "pop",
+"d": 2,
+"l": "ABCFPST"
+},
+{
+"c": "Emojis",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Memes",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Bandas sonoras que se tararean",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Personajes de los Simpson u otra serie de dibujos",
+"t": "pop",
+"d": 3,
+"l": "ABHLMNS"
+},
+{
+"c": "Cantantes que ya no están",
+"t": "pop",
+"d": 3,
+"l": "ACJLMNPR"
+},
+{
+"c": "Cosas de TikTok",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hacen los influencers",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Ciudades de España",
+"t": "espana",
+"d": 1,
+"l": "ABCGHJLMOPSTV"
+},
+{
+"c": "Provincias españolas",
+"t": "espana",
+"d": 2,
+"l": "ABCGHJLMNOPSTV"
+},
+{
+"c": "Ríos de España",
+"t": "espana",
+"d": 3,
+"l": "ADEGJMNORST"
+},
+{
+"c": "Fiestas populares españolas",
+"t": "espana",
+"d": 2,
+"l": "AFMRST"
+},
+{
+"c": "Cosas típicas de España",
+"t": "espana",
+"d": 1,
+"l": "AFGJPST"
+},
+{
+"c": "Deportistas españoles",
+"t": "espana",
+"d": 2,
+"l": "ABCFGIMNPRS"
+},
+{
+"c": "Cosas de Semana Santa",
+"t": "espana",
+"d": 2,
+"l": "BCPST"
+},
+{
+"c": "Cosas de la feria",
+"t": "espana",
+"d": 2,
+"l": "ACFGLPT"
+},
+{
+"c": "Cosas del Camino de Santiago",
+"t": "espana",
+"d": 2,
+"l": "ABCMPSV"
+},
+{
+"c": "Cosas de los Reyes Magos",
+"t": "espana",
+"d": 2,
+"l": "ABCGMR"
+},
+{
+"c": "Cosas de una oficina de Hacienda",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dicen los españoles en el extranjero",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Hoteles, playas o rincones de España",
+"t": "espana",
+"d": 3,
+"l": "ABCGILMNST"
+},
+{
+"c": "Palabras que solo se dicen en tu pueblo",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Expresiones españolas",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se compran en un chino",
+"t": "espana",
+"d": 2,
+"l": "ABCGLMPT"
+},
+{
+"c": "Pueblos de España",
+"t": "espana",
+"d": 3,
+"l": "ABCGLMPST"
+},
+{
+"c": "Comunidades autónomas",
+"t": "espana",
+"d": 3,
+"l": "ACEGLMNR"
+},
+{
+"c": "Monumentos de España",
+"t": "espana",
+"d": 3,
+"l": "ACGLMPST"
+},
+{
+"c": "Cosas de Madrid",
+"t": "espana",
+"d": 2,
+"l": "ABCGLMPRST"
+},
+{
+"c": "Cosas de Barcelona",
+"t": "espana",
+"d": 2,
+"l": "ABCGLMPRS"
+},
+{
+"c": "Cosas andaluzas",
+"t": "espana",
+"d": 2,
+"l": "ABCFGJMPRS"
+},
+{
+"c": "Cosas gallegas",
+"t": "espana",
+"d": 2,
+"l": "ACGLMOPST"
+},
+{
+"c": "Cosas de un pueblo en fiestas",
+"t": "espana",
+"d": 2,
+"l": "ABCDFGOPTV"
+},
+{
+"c": "Cosas que se hacen en verano en España",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas de la siesta",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Refranes",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas de un mercadillo",
+"t": "espana",
+"d": 2,
+"l": "ABCFJLMPRST"
+},
+{
+"c": "Cosas de las Fallas o San Fermín",
+"t": "espana",
+"d": 3,
+"l": "ACFMNPST"
+},
+{
+"c": "Cosas de un bar de toda la vida",
+"t": "espana",
+"d": 2,
+"l": "ABCMPST"
+},
+{
+"c": "Cosas que dicen los abuelos españoles",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas de la tele de antes",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Programas de la radio",
+"t": "espana",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas de una boda española",
+"t": "espana",
+"d": 2,
+"l": "ABCDLMPRTV"
+},
+{
+"c": "Políticos españoles",
+"t": "espana",
+"d": 3,
+"l": "ABCFGIPRS"
+},
+{
+"c": "Deportes",
+"t": "deporte",
+"d": 1,
+"l": "ABCEFGHJMNPRSTV"
+},
+{
+"c": "Equipos de fútbol",
+"t": "deporte",
+"d": 1,
+"l": "ABCEGJLMNOPRSTV"
+},
+{
+"c": "Futbolistas",
+"t": "deporte",
+"d": 2,
+"l": "BCDGILMNPRSV"
+},
+{
+"c": "Cosas que hay en un gimnasio",
+"t": "deporte",
+"d": 2,
+"l": "ABCDEMPST"
+},
+{
+"c": "Cosas que se gritan en un partido",
+"t": "deporte",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas de un estadio",
+"t": "deporte",
+"d": 2,
+"l": "ABCGMPST"
+},
+{
+"c": "Deportes olímpicos",
+"t": "deporte",
+"d": 2,
+"l": "ABCEGHJLMNPRSTV"
+},
+{
+"c": "Deportes de riesgo",
+"t": "deporte",
+"d": 3,
+"l": "AEMPS"
+},
+{
+"c": "Cosas que se usan en un deporte",
+"t": "deporte",
+"d": 1,
+"l": "ABCGMPRST"
+},
+{
+"c": "Tenistas",
+"t": "deporte",
+"d": 3,
+"l": "ADFMNRS"
+},
+{
+"c": "Pilotos de carreras",
+"t": "deporte",
+"d": 3,
+"l": "ACFHLMSV"
+},
+{
+"c": "Jugadores de baloncesto",
+"t": "deporte",
+"d": 3,
+"l": "CGJLMPRS"
+},
+{
+"c": "Posiciones o jugadas de fútbol",
+"t": "deporte",
+"d": 3,
+"l": "ACDEFLPRT"
+},
+{
+"c": "Cosas de una piscina",
+"t": "deporte",
+"d": 2,
+"l": "BCGMNPST"
+},
+{
+"c": "Cosas que hace un árbitro",
+"t": "deporte",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas de un partido de pachangas",
+"t": "deporte",
+"d": 2,
+"l": ""
+},
+{
+"c": "Ejercicios de gimnasio",
+"t": "deporte",
+"d": 3,
+"l": "ABCDFPS"
+},
+{
+"c": "Cosas de la Fórmula 1",
+"t": "deporte",
+"d": 3,
+"l": "ABCGMNPRS"
+},
+{
+"c": "Lesiones",
+"t": "deporte",
+"d": 3,
+"l": "CEGLRT"
+},
+{
+"c": "Cosas que se ponen en el uniforme",
+"t": "deporte",
+"d": 2,
+"l": "BCDEGMPS"
+},
+{
+"c": "Deportes con pelota",
+"t": "deporte",
+"d": 2,
+"l": "BFGHPRTV"
+},
+{
+"c": "Deportes de invierno",
+"t": "deporte",
+"d": 3,
+"l": "BCEHPS"
+},
+{
+"c": "Cosas de un maratón",
+"t": "deporte",
+"d": 2,
+"l": "ACDGMPRT"
+},
+{
+"c": "Equipos de cualquier deporte de otros países",
+"t": "deporte",
+"d": 3,
+"l": "ABCDJLMNPR"
+},
+{
+"c": "Cosas que hay en un baño",
+"t": "casa",
+"d": 1,
+"l": "ABCDEGJLMPST"
+},
+{
+"c": "Cosas que hay en una cocina",
+"t": "casa",
+"d": 1,
+"l": "ABCEFHLMNOPST"
+},
+{
+"c": "Cosas que hay en un dormitorio",
+"t": "casa",
+"d": 1,
+"l": "ACELMPST"
+},
+{
+"c": "Cosas que hay en un salón",
+"t": "casa",
+"d": 1,
+"l": "ACLMPSTV"
+},
+{
+"c": "Cosas que hay en un garaje",
+"t": "casa",
+"d": 2,
+"l": "ABCHLMNPRT"
+},
+{
+"c": "Herramientas",
+"t": "casa",
+"d": 2,
+"l": "ABCDLMPST"
+},
+{
+"c": "Electrodomésticos",
+"t": "casa",
+"d": 2,
+"l": "ABCFHLMNSTV"
+},
+{
+"c": "Muebles",
+"t": "casa",
+"d": 1,
+"l": "ABCELMPST"
+},
+{
+"c": "Cosas que se enchufan",
+"t": "casa",
+"d": 2,
+"l": "ABCFLMNPSTV"
+},
+{
+"c": "Cosas que funcionan con pilas",
+"t": "casa",
+"d": 2,
+"l": "ACDLMRT"
+},
+{
+"c": "Cosas que tienen botones",
+"t": "casa",
+"d": 2,
+"l": "ACMRT"
+},
+{
+"c": "Cosas que se pierden siempre",
+"t": "casa",
+"d": 2,
+"l": "ACGLMPT"
+},
+{
+"c": "Cosas que se tiran a la basura",
+"t": "casa",
+"d": 2,
+"l": "ABCLPT"
+},
+{
+"c": "Cosas que se ven desde la ventana",
+"t": "casa",
+"d": 2,
+"l": "ACEFGNPT"
+},
+{
+"c": "Cosas de una mudanza",
+"t": "casa",
+"d": 2,
+"l": "ACLMP"
+},
+{
+"c": "Cosas de una ferretería",
+"t": "casa",
+"d": 2,
+"l": "ABCDLMPST"
+},
+{
+"c": "Cosas que hay en un trastero",
+"t": "casa",
+"d": 2,
+"l": "ABCLMPT"
+},
+{
+"c": "Cosas que se limpian",
+"t": "casa",
+"d": 2,
+"l": "ABCMPSTV"
+},
+{
+"c": "Productos de limpieza",
+"t": "casa",
+"d": 3,
+"l": "ABDEFJLPS"
+},
+{
+"c": "Cosas que hay en un armario",
+"t": "casa",
+"d": 2,
+"l": "ABCGJMPRSTV"
+},
+{
+"c": "Cosas que hay en un cajón",
+"t": "casa",
+"d": 2,
+"l": "ABCGLMPT"
+},
+{
+"c": "Cosas que se rompen en casa",
+"t": "casa",
+"d": 2,
+"l": "ABCGLMPTV"
+},
+{
+"c": "Cosas de un jardín",
+"t": "casa",
+"d": 2,
+"l": "ABCFHMPRST"
+},
+{
+"c": "Cosas que hay en un balcón",
+"t": "casa",
+"d": 2,
+"l": "BCMPST"
+},
+{
+"c": "Cosas que hacen ruido por la noche",
+"t": "casa",
+"d": 2,
+"l": ""
+},
+{
+"c": "Tareas de casa",
+"t": "casa",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se guardan en la despensa",
+"t": "casa",
+"d": 2,
+"l": "ACGHLMPST"
+},
+{
+"c": "Cosas de una casa de pueblo",
+"t": "casa",
+"d": 2,
+"l": "ABCGHLMPT"
+},
+{
+"c": "Cosas de una habitación de adolescente",
+"t": "casa",
+"d": 2,
+"l": "ACGLMPS"
+},
+{
+"c": "Cosas que se compran en Ikea",
+"t": "casa",
+"d": 2,
+"l": "ABCELMPS"
+},
+{
+"c": "Cosas de un piso de estudiantes",
+"t": "casa",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hay debajo de la cama",
+"t": "casa",
+"d": 3,
+"l": "ACLMP"
+},
+{
+"c": "Cosas que se cuelgan en la pared",
+"t": "casa",
+"d": 2,
+"l": "ACEFLMPRT"
+},
+{
+"c": "Cosas que dan calor",
+"t": "casa",
+"d": 2,
+"l": "ABCEFMS"
+},
+{
+"c": "Cosas del cuarto de la plancha",
+"t": "casa",
+"d": 3,
+"l": "CPT"
+},
+{
+"c": "Cosas que hay en un bolso",
+"t": "casa",
+"d": 1,
+"l": "ABCGLMPT"
+},
+{
+"c": "Cosas que llevas en la mochila",
+"t": "casa",
+"d": 1,
+"l": "ABCDGLMPST"
+},
+{
+"c": "Cosas que hay en un hospital",
+"t": "lugares",
+"d": 2,
+"l": "ABCEGJMPRST"
+},
+{
+"c": "Cosas que hay en un colegio",
+"t": "lugares",
+"d": 1,
+"l": "ABCEGLMPRST"
+},
+{
+"c": "Cosas que hay en una oficina",
+"t": "lugares",
+"d": 2,
+"l": "ACEFGIMPST"
+},
+{
+"c": "Cosas que hay en la playa",
+"t": "lugares",
+"d": 1,
+"l": "ABCGHMOPRST"
+},
+{
+"c": "Cosas que hay en un parque",
+"t": "lugares",
+"d": 1,
+"l": "ABCFJLMPRST"
+},
+{
+"c": "Cosas que hay en un supermercado",
+"t": "lugares",
+"d": 1,
+"l": "ABCDFHLMPST"
+},
+{
+"c": "Cosas que hay en un coche",
+"t": "lugares",
+"d": 2,
+"l": "ABCEFGLMPRV"
+},
+{
+"c": "Cosas que hay en un avión",
+"t": "lugares",
+"d": 2,
+"l": "ABCMPSTV"
+},
+{
+"c": "Cosas que hay en una boda",
+"t": "lugares",
+"d": 2,
+"l": "ABCDFILMNPRTV"
+},
+{
+"c": "Cosas que hay en una discoteca",
+"t": "lugares",
+"d": 2,
+"l": "ABCDGLMPS"
+},
+{
+"c": "Cosas que hay en un camping",
+"t": "lugares",
+"d": 2,
+"l": "ABCFLMNPST"
+},
+{
+"c": "Cosas que hay en un circo",
+"t": "lugares",
+"d": 2,
+"l": "ACEFLMPT"
+},
+{
+"c": "Cosas de un parque de atracciones",
+"t": "lugares",
+"d": 2,
+"l": "ACGMNPT"
+},
+{
+"c": "Cosas de un castillo",
+"t": "lugares",
+"d": 2,
+"l": "ACFMPRT"
+},
+{
+"c": "Cosas de una granja",
+"t": "lugares",
+"d": 2,
+"l": "ACEGHPRT"
+},
+{
+"c": "Cosas de un hotel",
+"t": "lugares",
+"d": 2,
+"l": "ABCDLMPRST"
+},
+{
+"c": "Cosas de un restaurante",
+"t": "lugares",
+"d": 2,
+"l": "ACMPST"
+},
+{
+"c": "Cosas de una cafetería",
+"t": "lugares",
+"d": 2,
+"l": "ABCDMPST"
+},
+{
+"c": "Cosas de un aeropuerto",
+"t": "lugares",
+"d": 2,
+"l": "ABCMPST"
+},
+{
+"c": "Cosas de una estación de tren",
+"t": "lugares",
+"d": 2,
+"l": "ABCHMRTV"
+},
+{
+"c": "Cosas de un banco",
+"t": "lugares",
+"d": 3,
+"l": "ACDFHPT"
+},
+{
+"c": "Cosas de un museo",
+"t": "lugares",
+"d": 2,
+"l": "ACEMPST"
+},
+{
+"c": "Cosas de una biblioteca",
+"t": "lugares",
+"d": 2,
+"l": "ACELMS"
+},
+{
+"c": "Cosas que hay en una ciudad",
+"t": "lugares",
+"d": 1,
+"l": "ABCEFMPST"
+},
+{
+"c": "Cosas que hay en un pueblo",
+"t": "lugares",
+"d": 2,
+"l": "ABCFHIMPT"
+},
+{
+"c": "Tiendas",
+"t": "lugares",
+"d": 2,
+"l": "ACFJLMPT"
+},
+{
+"c": "Cosas que hay en un tanatorio",
+"t": "lugares",
+"d": 3,
+"l": "ACFLV"
+},
+{
+"c": "Cosas de un cine",
+"t": "lugares",
+"d": 2,
+"l": "ABCEGPT"
+},
+{
+"c": "Cosas que hay en una peluquería",
+"t": "lugares",
+"d": 2,
+"l": "ACLPST"
+},
+{
+"c": "Cosas que hay en un zoo",
+"t": "lugares",
+"d": 2,
+"l": "ACGHJLMOPST"
+},
+{
+"c": "Cosas de un hospital veterinario",
+"t": "lugares",
+"d": 3,
+"l": "ACJPV"
+},
+{
+"c": "Cosas que hay en un barco",
+"t": "lugares",
+"d": 2,
+"l": "ABCMPRTV"
+},
+{
+"c": "Cosas de una iglesia",
+"t": "lugares",
+"d": 2,
+"l": "ABCIMPSV"
+},
+{
+"c": "Cosas de una gasolinera",
+"t": "lugares",
+"d": 2,
+"l": "ACGLMPT"
+},
+{
+"c": "Cosas de una farmacia",
+"t": "lugares",
+"d": 2,
+"l": "ACGIJPT"
+},
+{
+"c": "Cosas de una cárcel",
+"t": "lugares",
+"d": 3,
+"l": "ABCGLPRT"
+},
+{
+"c": "Cosas de una universidad",
+"t": "lugares",
+"d": 2,
+"l": "ABCEFLMPT"
+},
+{
+"c": "Cosas de un teatro",
+"t": "lugares",
+"d": 2,
+"l": "ABCEGMPT"
+},
+{
+"c": "Cosas de un acuario",
+"t": "lugares",
+"d": 3,
+"l": "ACMPT"
+},
+{
+"c": "Cosas de una comisaría",
+"t": "lugares",
+"d": 3,
+"l": "ACDEMPS"
+},
+{
+"c": "Cosas de una fábrica",
+"t": "lugares",
+"d": 3,
+"l": "ACMOP"
+},
+{
+"c": "Cosas de un spa",
+"t": "lugares",
+"d": 3,
+"l": "ABCJMPST"
+},
+{
+"c": "Países",
+"t": "mundo",
+"d": 1,
+"l": "ABCEFGHIJLMNPRSTV"
+},
+{
+"c": "Capitales del mundo",
+"t": "mundo",
+"d": 2,
+"l": "ABCDEGHLMNOPRSTV"
+},
+{
+"c": "Ríos del mundo",
+"t": "mundo",
+"d": 3,
+"l": "ADEGMNORST"
+},
+{
+"c": "Montañas o cordilleras",
+"t": "mundo",
+"d": 3,
+"l": "ACEHMPST"
+},
+{
+"c": "Islas",
+"t": "mundo",
+"d": 2,
+"l": "ACFGHILMST"
+},
+{
+"c": "Monumentos famosos",
+"t": "mundo",
+"d": 2,
+"l": "ABCEGLMPST"
+},
+{
+"c": "Idiomas",
+"t": "mundo",
+"d": 2,
+"l": "ACEFGHIJNPRST"
+},
+{
+"c": "Nacionalidades",
+"t": "mundo",
+"d": 2,
+"l": "ACEFGHIJMNPRSTV"
+},
+{
+"c": "Destinos de vacaciones",
+"t": "mundo",
+"d": 2,
+"l": "ABCDGIJLMNPRST"
+},
+{
+"c": "Animales",
+"t": "mundo",
+"d": 1,
+"l": "ABCDEFGHIJLMNOPRSTV"
+},
+{
+"c": "Animales de granja",
+"t": "mundo",
+"d": 1,
+"l": "ABCGOPTV"
+},
+{
+"c": "Animales marinos",
+"t": "mundo",
+"d": 2,
+"l": "ABCDLMOPRST"
+},
+{
+"c": "Aves",
+"t": "mundo",
+"d": 2,
+"l": "ABCGHLPRT"
+},
+{
+"c": "Insectos",
+"t": "mundo",
+"d": 2,
+"l": "ABCGHLMOPST"
+},
+{
+"c": "Razas de perro",
+"t": "mundo",
+"d": 3,
+"l": "BCDGHLMPRST"
+},
+{
+"c": "Animales que dan miedo",
+"t": "mundo",
+"d": 2,
+"l": "ABCLMPRTV"
+},
+{
+"c": "Nombres de mascota",
+"t": "mundo",
+"d": 1,
+"l": "ABCDGLMNPRST"
+},
+{
+"c": "Plantas o flores",
+"t": "mundo",
+"d": 2,
+"l": "ABCGHJLMNOPRT"
+},
+{
+"c": "Árboles",
+"t": "mundo",
+"d": 3,
+"l": "ACEHMNOPS"
+},
+{
+"c": "Cosas que hay en el mar",
+"t": "mundo",
+"d": 2,
+"l": "ABCOPRS"
+},
+{
+"c": "Cosas que hay en el bosque",
+"t": "mundo",
+"d": 2,
+"l": "ACHMPRST"
+},
+{
+"c": "Cosas que hay en el desierto",
+"t": "mundo",
+"d": 3,
+"l": "ACDEOPS"
+},
+{
+"c": "Cosas que hay en el cielo",
+"t": "mundo",
+"d": 2,
+"l": "ACEGLNPS"
+},
+{
+"c": "Cosas del espacio",
+"t": "mundo",
+"d": 2,
+"l": "ACEGLMNPST"
+},
+{
+"c": "Planetas, estrellas y constelaciones",
+"t": "mundo",
+"d": 3,
+"l": "AJLMNOPSTV"
+},
+{
+"c": "Fenómenos meteorológicos",
+"t": "mundo",
+"d": 3,
+"l": "AGHLNRT"
+},
+{
+"c": "Elementos químicos",
+"t": "mundo",
+"d": 3,
+"l": "ABCFHLMNOPS"
+},
+{
+"c": "Figuras geométricas",
+"t": "mundo",
+"d": 3,
+"l": "CEHOPRT"
+},
+{
+"c": "Unidades de medida",
+"t": "mundo",
+"d": 3,
+"l": "CGHLMST"
+},
+{
+"c": "Cosas de los dinosaurios",
+"t": "mundo",
+"d": 3,
+"l": "CDEHPTV"
+},
+{
+"c": "Cosas que hacen los gatos",
+"t": "mundo",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que tiene una vaca",
+"t": "mundo",
+"d": 2,
+"l": "CLMPRT"
+},
+{
+"c": "Ciudades del mundo",
+"t": "mundo",
+"d": 2,
+"l": "ABCDEGHLMNOPRSTV"
+},
+{
+"c": "Animales de la selva",
+"t": "mundo",
+"d": 2,
+"l": "ACGHJLMOPST"
+},
+{
+"c": "Animales pequeños",
+"t": "mundo",
+"d": 2,
+"l": "ACGHLMRS"
+},
+{
+"c": "Animales que vuelan",
+"t": "mundo",
+"d": 2,
+"l": "ABCGLMPV"
+},
+{
+"c": "Animales con cuernos",
+"t": "mundo",
+"d": 3,
+"l": "BCGRTV"
+},
+{
+"c": "Partes de una planta",
+"t": "mundo",
+"d": 3,
+"l": "FHPRST"
+},
+{
+"c": "Mares y océanos",
+"t": "mundo",
+"d": 3,
+"l": "ACIMNP"
+},
+{
+"c": "Volcanes o cosas de volcanes",
+"t": "mundo",
+"d": 3,
+"l": "CELMV"
+},
+{
+"c": "Animales de compañía",
+"t": "mundo",
+"d": 1,
+"l": "CGHPT"
+},
+{
+"c": "Cosas que hay en una montaña",
+"t": "mundo",
+"d": 2,
+"l": "ABCLMNPR"
+},
+{
+"c": "Piedras preciosas o minerales",
+"t": "mundo",
+"d": 3,
+"l": "ACDEJMOPR"
+},
+{
+"c": "Cosas de los polos",
+"t": "mundo",
+"d": 3,
+"l": "BFHIOPT"
+},
+{
+"c": "Banderas con rojo",
+"t": "mundo",
+"d": 3,
+"l": "ACEJMPST"
+},
+{
+"c": "Profesiones",
+"t": "variadas",
+"d": 1,
+"l": "ABCDEFGIJLMNOPRSTV"
+},
+{
+"c": "Personajes históricos",
+"t": "variadas",
+"d": 3,
+"l": "ABCEFGHJLMNPRS"
+},
+{
+"c": "Reyes y reinas",
+"t": "variadas",
+"d": 3,
+"l": "ACEFIJLMS"
+},
+{
+"c": "Inventos",
+"t": "variadas",
+"d": 2,
+"l": "ABCFGILMPRT"
+},
+{
+"c": "Escritores",
+"t": "variadas",
+"d": 3,
+"l": "ABCDGLMPSV"
+},
+{
+"c": "Libros famosos",
+"t": "variadas",
+"d": 3,
+"l": "ACDEHLMORT"
+},
+{
+"c": "Pintores",
+"t": "variadas",
+"d": 3,
+"l": "BDFGMPRSV"
+},
+{
+"c": "Dioses o personajes mitológicos",
+"t": "variadas",
+"d": 3,
+"l": "AHMPT"
+},
+{
+"c": "Juguetes",
+"t": "variadas",
+"d": 1,
+"l": "ABCDLMPRT"
+},
+{
+"c": "Juegos de mesa",
+"t": "variadas",
+"d": 2,
+"l": "ACDHMPRT"
+},
+{
+"c": "Asignaturas",
+"t": "variadas",
+"d": 2,
+"l": "BCDEFGHILMT"
+},
+{
+"c": "Prendas de ropa",
+"t": "variadas",
+"d": 1,
+"l": "ABCFGJLMPSTV"
+},
+{
+"c": "Complementos y accesorios",
+"t": "variadas",
+"d": 2,
+"l": "ABCGLMPRS"
+},
+{
+"c": "Calzado",
+"t": "variadas",
+"d": 2,
+"l": "ABCDMNPS"
+},
+{
+"c": "Tipos de tela",
+"t": "variadas",
+"d": 3,
+"l": "ACLNPST"
+},
+{
+"c": "Colores",
+"t": "variadas",
+"d": 1,
+"l": "ABCGLMNOPRTV"
+},
+{
+"c": "Partes del cuerpo",
+"t": "variadas",
+"d": 1,
+"l": "ABCDEHLMNOPRT"
+},
+{
+"c": "Enfermedades o dolencias",
+"t": "variadas",
+"d": 2,
+"l": "ACDGHLMORST"
+},
+{
+"c": "Cosas de botiquín",
+"t": "variadas",
+"d": 2,
+"l": "AEGIJPTV"
+},
+{
+"c": "Cosas de maquillaje o cosmética",
+"t": "variadas",
+"d": 2,
+"l": "ABCDEGLMPRS"
+},
+{
+"c": "Peinados",
+"t": "variadas",
+"d": 3,
+"l": "ACEFMRT"
+},
+{
+"c": "Medios de transporte",
+"t": "variadas",
+"d": 1,
+"l": "ABCFGHLMPTV"
+},
+{
+"c": "Cosas que tienen ruedas",
+"t": "variadas",
+"d": 1,
+"l": "ABCMPST"
+},
+{
+"c": "Cosas redondas",
+"t": "variadas",
+"d": 1,
+"l": "ABCGLMNPR"
+},
+{
+"c": "Cosas rojas",
+"t": "variadas",
+"d": 1,
+"l": "ACFGLMPST"
+},
+{
+"c": "Cosas verdes",
+"t": "variadas",
+"d": 1,
+"l": "ACGHLMPR"
+},
+{
+"c": "Cosas amarillas",
+"t": "variadas",
+"d": 1,
+"l": "ABCLMPST"
+},
+{
+"c": "Cosas que pinchan",
+"t": "variadas",
+"d": 2,
+"l": "ACEGPT"
+},
+{
+"c": "Cosas que pican",
+"t": "variadas",
+"d": 2,
+"l": "ACGJMP"
+},
+{
+"c": "Cosas frías",
+"t": "variadas",
+"d": 2,
+"l": "ACGHNP"
+},
+{
+"c": "Cosas que huelen mal",
+"t": "variadas",
+"d": 2,
+"l": "ABCHMP"
+},
+{
+"c": "Cosas blandas",
+"t": "variadas",
+"d": 2,
+"l": "ACGLMNOPS"
+},
+{
+"c": "Cosas pegajosas",
+"t": "variadas",
+"d": 3,
+"l": "ACGLMP"
+},
+{
+"c": "Cosas que brillan",
+"t": "variadas",
+"d": 2,
+"l": "ADELORS"
+},
+{
+"c": "Cosas que vuelan",
+"t": "variadas",
+"d": 2,
+"l": "ACDGHMPS"
+},
+{
+"c": "Cosas que se rompen fácilmente",
+"t": "variadas",
+"d": 2,
+"l": "ACGHLPTV"
+},
+{
+"c": "Cosas que se pueden doblar",
+"t": "variadas",
+"d": 2,
+"l": "ACMPST"
+},
+{
+"c": "Cosas que dan miedo",
+"t": "variadas",
+"d": 2,
+"l": "ACFMNPRST"
+},
+{
+"c": "Cosas de cumpleaños",
+"t": "variadas",
+"d": 1,
+"l": "ACGPRTV"
+},
+{
+"c": "Cosas de Halloween",
+"t": "variadas",
+"d": 2,
+"l": "ABCDEFGHMPTV"
+},
+{
+"c": "Cosas de Navidad",
+"t": "variadas",
+"d": 1,
+"l": "ABCEGLNPRTV"
+},
+{
+"c": "Cosas de verano",
+"t": "variadas",
+"d": 1,
+"l": "ABCHMPSV"
+},
+{
+"c": "Cosas de invierno",
+"t": "variadas",
+"d": 1,
+"l": "ABCGLMNP"
+},
+{
+"c": "Palabras en inglés que usamos",
+"t": "variadas",
+"d": 2,
+"l": "BCFHLMPST"
+},
+{
+"c": "Nombres de chico",
+"t": "variadas",
+"d": 1,
+"l": "ABCDEFGHIJLMNOPRSTV"
+},
+{
+"c": "Nombres de chica",
+"t": "variadas",
+"d": 1,
+"l": "ABCDEFGHILMNOPRSTV"
+},
+{
+"c": "Apellidos",
+"t": "variadas",
+"d": 2,
+"l": "ABCDFGHJLMNOPRSV"
+},
+{
+"c": "Cosas que te llevarías a una isla desierta",
+"t": "variadas",
+"d": 2,
+"l": "ABCLMPST"
+},
+{
+"c": "Cosas que se olvidan al ir de viaje",
+"t": "variadas",
+"d": 2,
+"l": "ACGLMPT"
+},
+{
+"c": "Superpoderes",
+"t": "variadas",
+"d": 2,
+"l": "ADIRTV"
+},
+{
+"c": "Cosas que se hacen con las manos",
+"t": "variadas",
+"d": 2,
+"l": "ACEPST"
+},
+{
+"c": "Verbos",
+"t": "variadas",
+"d": 1,
+"l": "ABCDEFGHJLMNOPRSTV"
+},
+{
+"c": "Adjetivos para describir a alguien",
+"t": "variadas",
+"d": 2,
+"l": "ABCDEFGILMNPRSTV"
+},
+{
+"c": "Emociones o sentimientos",
+"t": "variadas",
+"d": 2,
+"l": "ACEFIMNORT"
+},
+{
+"c": "Palabras de más de 8 letras",
+"t": "variadas",
+"d": 3,
+"l": "ACDEIMPRT"
+},
+{
+"c": "Palabras con tilde",
+"t": "variadas",
+"d": 3,
+"l": "ABCEJLMPRST"
+},
+{
+"c": "Palabras de tres letras",
+"t": "variadas",
+"d": 3,
+"l": "ABCDELMOPRST"
+},
+{
+"c": "Onomatopeyas",
+"t": "variadas",
+"d": 3,
+"l": "BCGJMPRT"
+},
+{
+"c": "Oficios antiguos",
+"t": "variadas",
+"d": 3,
+"l": "ABCHLP"
+},
+{
+"c": "Armas o cosas de guerra",
+"t": "variadas",
+"d": 2,
+"l": "ABCEFLMPT"
+},
+{
+"c": "Cosas de piratas",
+"t": "variadas",
+"d": 2,
+"l": "ABCGLMPT"
+},
+{
+"c": "Cosas de la Edad Media",
+"t": "variadas",
+"d": 3,
+"l": "ABCDEFHLMRT"
+},
+{
+"c": "Apps del móvil",
+"t": "variadas",
+"d": 2,
+"l": "ABCFGIMNST"
+},
+{
+"c": "Palabras de informática",
+"t": "variadas",
+"d": 3,
+"l": "ABCDEFHMPRSTV"
+},
+{
+"c": "Cosas que hacen ruido",
+"t": "variadas",
+"d": 2,
+"l": "ABCDGLMPRST"
+},
+{
+"c": "Cosas que tienen agujeros",
+"t": "variadas",
+"d": 2,
+"l": "ACGMPS"
+},
+{
+"c": "Cosas que tienen alas",
+"t": "variadas",
+"d": 2,
+"l": "ADGHMPV"
+},
+{
+"c": "Cosas cuadradas",
+"t": "variadas",
+"d": 2,
+"l": "ABCDLMPV"
+},
+{
+"c": "Cosas que se llevan en la cabeza",
+"t": "variadas",
+"d": 2,
+"l": "BCDGPST"
+},
+{
+"c": "Cosas de bebé",
+"t": "variadas",
+"d": 2,
+"l": "ABCPT"
+},
+{
+"c": "Cosas de abuelo",
+"t": "variadas",
+"d": 2,
+"l": "ABCGLMPS"
+},
+{
+"c": "Cosas que se regalan",
+"t": "variadas",
+"d": 1,
+"l": "ABCFJLMPRTV"
+},
+{
+"c": "Cosas que se coleccionan",
+"t": "variadas",
+"d": 2,
+"l": "ACEMPS"
+},
+{
+"c": "Hobbies",
+"t": "variadas",
+"d": 2,
+"l": "ABCDFGJLMPST"
+},
+{
+"c": "Juegos de patio",
+"t": "variadas",
+"d": 2,
+"l": "ACEPRST"
+},
+{
+"c": "Cosas que dan suerte",
+"t": "variadas",
+"d": 3,
+"l": "AHPTV"
+},
+{
+"c": "Cosas de magia",
+"t": "variadas",
+"d": 2,
+"l": "ABCHMPSV"
+},
+{
+"c": "Monstruos o seres fantásticos",
+"t": "variadas",
+"d": 2,
+"l": "ADEFGHMOSV"
+},
+{
+"c": "Trabajos de verano",
+"t": "variadas",
+"d": 2,
+"l": "ACMPST"
+},
+{
+"c": "Palabras relacionadas con el amor",
+"t": "variadas",
+"d": 2,
+"l": "ABCEMNPST"
+},
+{
+"c": "Lugares para una primera cita",
+"t": "variadas",
+"d": 2,
+"l": "ABCMPRT"
+},
+{
+"c": "Cosas que caben en un bolsillo",
+"t": "variadas",
+"d": 1,
+"l": "ABCGLMPT"
+},
+{
+"c": "Cosas más grandes que una casa",
+"t": "variadas",
+"d": 2,
+"l": "ABCEGMPRT"
+},
+{
+"c": "Cosas de la Antigua Roma",
+"t": "variadas",
+"d": 3,
+"l": "ACDGLMSTV"
+},
+{
+"c": "Profesiones de película",
+"t": "variadas",
+"d": 2,
+"l": "ADEJMPSV"
+},
+{
+"c": "Cosas que llevan los turistas",
+"t": "variadas",
+"d": 2,
+"l": "ACGMPS"
+},
+{
+"c": "Cosas de superhéroe",
+"t": "variadas",
+"d": 2,
+"l": "ACMPST"
+},
+{
+"c": "Cosas de un mago o una bruja",
+"t": "variadas",
+"d": 2,
+"l": "ABCEHMPSV"
+},
+{
+"c": "Marcas de coches",
+"t": "variadas",
+"d": 2,
+"l": "ABCFHJLMNOPRSTV"
+},
+{
+"c": "Marcas de ropa",
+"t": "variadas",
+"d": 2,
+"l": "ABCDGHLMNPSTV"
+},
+{
+"c": "Marcas de tecnología",
+"t": "variadas",
+"d": 2,
+"l": "ABDGHLMNOPS"
+},
+{
+"c": "Redes sociales y apps",
+"t": "variadas",
+"d": 2,
+"l": "BFGILPST"
+},
+{
+"c": "Cosas de oficina",
+"t": "variadas",
+"d": 2,
+"l": "ABCGLMPT"
+},
+{
+"c": "Material escolar",
+"t": "variadas",
+"d": 1,
+"l": "ACEGLMPRST"
+},
+{
+"c": "Cosas que se compran por internet",
+"t": "variadas",
+"d": 2,
+"l": "ABCJLMPRST"
+},
+{
+"c": "Cosas que se alquilan",
+"t": "variadas",
+"d": 2,
+"l": "ABCDHLMPST"
+},
+{
+"c": "Cosas que se prestan y nunca vuelven",
+"t": "variadas",
+"d": 2,
+"l": "ABCDLMPT"
+},
+{
+"c": "Cosas que tienen pantalla",
+"t": "variadas",
+"d": 2,
+"l": "ACMOPRST"
+},
+{
+"c": "Cosas de plástico",
+"t": "variadas",
+"d": 2,
+"l": "ABCGJPT"
+},
+{
+"c": "Cosas de madera",
+"t": "variadas",
+"d": 2,
+"l": "ABCLMPST"
+},
+{
+"c": "Cosas de metal",
+"t": "variadas",
+"d": 2,
+"l": "ACLMPST"
+},
+{
+"c": "Cosas de cristal",
+"t": "variadas",
+"d": 2,
+"l": "BCGLMPSV"
+},
+{
+"c": "Cosas de papel",
+"t": "variadas",
+"d": 2,
+"l": "ABCLMPRS"
+},
+{
+"c": "Cosas que tienen cuerdas",
+"t": "variadas",
+"d": 3,
+"l": "ACGHRV"
+},
+{
+"c": "Cosas que se atan",
+"t": "variadas",
+"d": 2,
+"l": "ABCLMP"
+},
+{
+"c": "Cosas que se abren y se cierran",
+"t": "variadas",
+"d": 2,
+"l": "ABCGLMPV"
+},
+{
+"c": "Cosas que se inflan",
+"t": "variadas",
+"d": 3,
+"l": "BCFGLP"
+},
+{
+"c": "Cosas con números",
+"t": "variadas",
+"d": 2,
+"l": "ACDLMRT"
+},
+{
+"c": "Cosas con letras",
+"t": "variadas",
+"d": 2,
+"l": "ACLMPRT"
+},
+{
+"c": "Cosas que tienen dientes",
+"t": "variadas",
+"d": 3,
+"l": "ACPST"
+},
+{
+"c": "Cosas que se derriten",
+"t": "variadas",
+"d": 3,
+"l": "CHMNV"
+},
+{
+"c": "Cosas que se mojan",
+"t": "variadas",
+"d": 2,
+"l": "ACPST"
+},
+{
+"c": "Cosas que se encienden",
+"t": "variadas",
+"d": 2,
+"l": "ACFHLMORTV"
+},
+{
+"c": "Cosas que tienen cola",
+"t": "variadas",
+"d": 2,
+"l": "ACGPRTV"
+},
+{
+"c": "Cosas que hacen cosquillas",
+"t": "variadas",
+"d": 3,
+"l": "ABCDPS"
+},
+{
+"c": "Cosas que ruedan",
+"t": "variadas",
+"d": 2,
+"l": "BCDLMNPR"
+},
+{
+"c": "Cosas que flotan",
+"t": "variadas",
+"d": 2,
+"l": "BCGHMPT"
+},
+{
+"c": "Cosas pesadas",
+"t": "variadas",
+"d": 2,
+"l": "ABCLMNPRT"
+},
+{
+"c": "Cosas muy pequeñas",
+"t": "variadas",
+"d": 2,
+"l": "ABCGHMOPS"
+},
+{
+"c": "Cosas que vienen en pareja",
+"t": "variadas",
+"d": 2,
+"l": "CGMOP"
+},
+{
+"c": "Cosas que se hacen con agua",
+"t": "variadas",
+"d": 2,
+"l": "BCDFLNP"
+},
+{
+"c": "Cosas que tienen tapa",
+"t": "variadas",
+"d": 2,
+"l": "BCLMOPT"
+},
+{
+"c": "Cosas que tienen llave",
+"t": "variadas",
+"d": 2,
+"l": "ABCMPT"
+},
+{
+"c": "Cosas que tienen motor",
+"t": "variadas",
+"d": 2,
+"l": "ABCLMT"
+},
+{
+"c": "Cosas que dice tu madre",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Excusas para no ir a trabajar",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Excusas para llegar tarde",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Excusas para no ir a una cena",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en una primera cita",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Frases típicas de un profesor",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que nunca dirías en una entrevista de trabajo",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que harías si te tocara la lotería",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Razones para romper con alguien",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hacen los abuelos",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Mentiras típicas",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que haces en la ducha",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hacen los turistas",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que pasan en el grupo de WhatsApp familiar",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se hacen un domingo",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Planes para un sábado por la noche",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que te dan vergüenza",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que haces por la mañana",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hacía la gente antes de los móviles",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hacen los niños pequeños",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Tradiciones de Nochevieja",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que haces cuando te aburres",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hacen los políticos",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se hacen en una fiesta",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se hacen en la piscina",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se hacen en el coche",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen al despertarse",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en una discusión de pareja",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se hacen en la playa",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que pasan en una boda",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dice un camarero",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dice un médico",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen por teléfono",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dice un jefe",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Frases de los padres cuando eras pequeño",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen al pedir perdón",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en el ascensor",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se le dicen a un perro",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen al ganar",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen al perder",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Motivos para llamar al trabajo enfermo",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se hacen en un atasco",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que pasan en una cena de Navidad",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Propósitos de Año Nuevo",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se prometen y no se cumplen",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no deberías hacer en un funeral",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no se le dicen a un suegro",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que un perro no debería comer",
+"t": "absurdas",
+"d": 2,
+"l": "ACHLP"
+},
+{
+"c": "Lo primero que harías si fueras invisible",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Lo que nunca harías por dinero",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores nombres para un bebé",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Palabras que suenan a insulto pero no lo son",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Motes de amigos",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Regalos horribles",
+"t": "absurdas",
+"d": 2,
+"l": "ACLPT"
+},
+{
+"c": "Insultos cariñosos",
+"t": "absurdas",
+"d": 2,
+"l": "BCGLMPT"
+},
+{
+"c": "Cosas que nunca meterías en un microondas",
+"t": "absurdas",
+"d": 2,
+"l": "ACHLMPT"
+},
+{
+"c": "Peores superpoderes",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no deberías decir en un avión",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Malas ideas para una primera cita",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Nombres ridículos para un perro",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que un alienígena no entendería de los humanos",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que harías si fueras un gato",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores sabores de helado",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que nunca llevarías a una boda",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no quieres encontrar en tu sopa",
+"t": "absurdas",
+"d": 2,
+"l": "ACGHLMP"
+},
+{
+"c": "Cosas que no deberías hacer en el gimnasio",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores lugares para quedarse dormido",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Excusas para no devolver un tupper",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dirías si te pillan cantando solo",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores mensajes para mandar a tu jefe",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no se hacen en una biblioteca",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que gritarías en una montaña rusa",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Inventos que nadie necesita",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que esconderías si viene tu madre",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores profesiones para alguien torpe",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Nombres para un grupo de música malo",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dice un pirata",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores regalos para un primer aniversario",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Lo que diría tu perro si hablara",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas raras que hace la gente en el metro",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no se deben tocar en un museo",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores eslóganes para un restaurante",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que te comerías por un millón de euros",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Señales de que una fiesta va mal",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no quieres oír de un piloto",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que nunca dirías a un dentista",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Nombres para un hámster",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores frases para ligar",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se le pueden robar a un fantasma",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que pasan en una despedida de soltero",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Excusas para no quedar con tu ex",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen después de una resaca",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Mentiras en una app de ligar",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hay en la mesilla de noche",
+"t": "adultos",
+"d": 2,
+"l": "ABCGLMPT"
+},
+{
+"c": "Lugares raros para dar un beso",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se hacen en una primera cita que sale mal",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Palabras para decir que alguien está bueno",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dan vergüenza al día siguiente de una fiesta",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en un mensaje a las 3 de la mañana",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Bebidas para una noche loca",
+"t": "adultos",
+"d": 2,
+"l": "ACGJMRTV"
+},
+{
+"c": "Cosas que se esconden de tus padres",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Señales de que alguien quiere ligar contigo",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que pasan en un piso compartido",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no deberías buscar en internet en el trabajo",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Partes del cuerpo que te gustan de alguien",
+"t": "adultos",
+"d": 2,
+"l": "BCLMOPS"
+},
+{
+"c": "Motivos para no volver a beber",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hay en un bolso al volver de fiesta",
+"t": "adultos",
+"d": 2,
+"l": "ABCLMPT"
+},
+{
+"c": "Cosas que pasan en una cena de parejas",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que nunca le contarías a tu madre",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se comen con cuchara",
+"t": "comida",
+"d": 2,
+"l": "ACFGLMNPS"
+},
+{
+"c": "Cosas que se ponen en un bocadillo",
+"t": "comida",
+"d": 1,
+"l": "ABCJLMPT"
+},
+{
+"c": "Comida de avión",
+"t": "comida",
+"d": 3,
+"l": "ACEPS"
+},
+{
+"c": "Cosas que se compran en una panadería",
+"t": "comida",
+"d": 2,
+"l": "BCDEMNPR"
+},
+{
+"c": "Comida que se pide a domicilio",
+"t": "comida",
+"d": 2,
+"l": "BCHPST"
+},
+{
+"c": "Cosas dulces",
+"t": "comida",
+"d": 1,
+"l": "BCFGHMNPT"
+},
+{
+"c": "Cosas saladas",
+"t": "comida",
+"d": 2,
+"l": "ACGJPS"
+},
+{
+"c": "Cosas que se hacen con patata",
+"t": "comida",
+"d": 2,
+"l": "CFPRT"
+},
+{
+"c": "Cosas que se comen en una feria",
+"t": "comida",
+"d": 2,
+"l": "ABCGHMPT"
+},
+{
+"c": "Comida verde",
+"t": "comida",
+"d": 2,
+"l": "ABCGLP"
+},
+{
+"c": "Comida de abuela",
+"t": "comida",
+"d": 2,
+"l": "ACFLMPT"
+},
+{
+"c": "Cosas que se toman en el cine",
+"t": "comida",
+"d": 2,
+"l": "CGNPR"
+},
+{
+"c": "Personajes de película de animación",
+"t": "pop",
+"d": 2,
+"l": "ABCDEFHLMNOPRS"
+},
+{
+"c": "Grupos españoles",
+"t": "pop",
+"d": 3,
+"l": "ACEHLMOS"
+},
+{
+"c": "Canciones para cantar en un karaoke",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Películas españolas",
+"t": "pop",
+"d": 3,
+"l": "ABCLMNOPRST"
+},
+{
+"c": "Personajes malvados de dibujos",
+"t": "pop",
+"d": 3,
+"l": "CGHMRS"
+},
+{
+"c": "Famosos con nombre de una palabra",
+"t": "pop",
+"d": 2,
+"l": ""
+},
+{
+"c": "Personajes de libros",
+"t": "pop",
+"d": 3,
+"l": "ABCDHLMPS"
+},
+{
+"c": "Juegos de consola antiguos",
+"t": "pop",
+"d": 3,
+"l": "CDMPST"
+},
+{
+"c": "Cosas de una película del oeste",
+"t": "pop",
+"d": 2,
+"l": "ABCDPRSV"
+},
+{
+"c": "Cosas de una película de terror",
+"t": "pop",
+"d": 2,
+"l": "ACEFGMNPSTV"
+},
+{
+"c": "Cosas de una película de espías",
+"t": "pop",
+"d": 2,
+"l": "ACDGMPS"
+},
+{
+"c": "Presentadores de televisión",
+"t": "pop",
+"d": 3,
+"l": "ABCJLMPS"
+},
+{
+"c": "Cosas de una verbena",
+"t": "espana",
+"d": 2,
+"l": "ABCFGMOPT"
+},
+{
+"c": "Cosas del Mediterráneo",
+"t": "espana",
+"d": 2,
+"l": "ACMNOPST"
+},
+{
+"c": "Cosas del norte de España",
+"t": "espana",
+"d": 2,
+"l": "ACGLMNPS"
+},
+{
+"c": "Cosas de Canarias",
+"t": "espana",
+"d": 3,
+"l": "ACGLMPT"
+},
+{
+"c": "Cosas de un pueblo de costa",
+"t": "espana",
+"d": 2,
+"l": "ABCMPRS"
+},
+{
+"c": "Cosas de la Navidad en España",
+"t": "espana",
+"d": 2,
+"l": "BCGLMNPRTV"
+},
+{
+"c": "Platos con arroz",
+"t": "espana",
+"d": 3,
+"l": "ACNP"
+},
+{
+"c": "Cosas de una procesión",
+"t": "espana",
+"d": 3,
+"l": "BCIMNPST"
+},
+{
+"c": "Cosas de una bicicleta",
+"t": "deporte",
+"d": 2,
+"l": "ABCFMPRS"
+},
+{
+"c": "Deportes acuáticos",
+"t": "deporte",
+"d": 3,
+"l": "BNPSV"
+},
+{
+"c": "Cosas de un vestuario",
+"t": "deporte",
+"d": 2,
+"l": "ABCDGMPST"
+},
+{
+"c": "Cosas que dice un entrenador",
+"t": "deporte",
+"d": 2,
+"l": ""
+},
+{
+"c": "Estadios de fútbol",
+"t": "deporte",
+"d": 3,
+"l": "ABCLMNSV"
+},
+{
+"c": "Cosas de una carrera de coches",
+"t": "deporte",
+"d": 2,
+"l": "ABCGMNPRV"
+},
+{
+"c": "Juegos de playa",
+"t": "deporte",
+"d": 2,
+"l": "ACFPRV"
+},
+{
+"c": "Cosas del boxeo",
+"t": "deporte",
+"d": 3,
+"l": "ABCGLNPR"
+},
+{
+"c": "Cosas que hay en el coche familiar",
+"t": "casa",
+"d": 2,
+"l": "ABCGLMPST"
+},
+{
+"c": "Cosas que se ponen en la mesa",
+"t": "casa",
+"d": 1,
+"l": "ABCMPSTV"
+},
+{
+"c": "Cosas que hay en la terraza",
+"t": "casa",
+"d": 2,
+"l": "ABCMPST"
+},
+{
+"c": "Cosas que se lavan a mano",
+"t": "casa",
+"d": 2,
+"l": "BCJMPST"
+},
+{
+"c": "Cosas que hacen los vecinos",
+"t": "casa",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que hay en un baño de bar",
+"t": "casa",
+"d": 2,
+"l": "ACEGJPS"
+},
+{
+"c": "Plantas de interior",
+"t": "casa",
+"d": 3,
+"l": "ABCFHMPS"
+},
+{
+"c": "Cosas que se guardan en el congelador",
+"t": "casa",
+"d": 2,
+"l": "BCGHLPV"
+},
+{
+"c": "Cosas de una notaría",
+"t": "lugares",
+"d": 3,
+"l": "ACDFNPS"
+},
+{
+"c": "Cosas que hay en un tren",
+"t": "lugares",
+"d": 2,
+"l": "ABCLMPRSV"
+},
+{
+"c": "Cosas que hay en una tienda de ropa",
+"t": "lugares",
+"d": 2,
+"l": "ACEMPST"
+},
+{
+"c": "Cosas que hay en un parque infantil",
+"t": "lugares",
+"d": 2,
+"l": "ABCGLMPST"
+},
+{
+"c": "Cosas que hay en una autopista",
+"t": "lugares",
+"d": 2,
+"l": "ABCGLPS"
+},
+{
+"c": "Cosas que hay en una consulta médica",
+"t": "lugares",
+"d": 2,
+"l": "ABCEFJMPST"
+},
+{
+"c": "Cosas de una tienda de mascotas",
+"t": "lugares",
+"d": 2,
+"l": "ACJLPT"
+},
+{
+"c": "Cosas que hay en un centro comercial",
+"t": "lugares",
+"d": 2,
+"l": "ABCEFMPRST"
+},
+{
+"c": "Cosas de un laboratorio",
+"t": "lugares",
+"d": 3,
+"l": "ABCEFMPT"
+},
+{
+"c": "Animales con rayas o manchas",
+"t": "mundo",
+"d": 2,
+"l": "ACGJLPT"
+},
+{
+"c": "Animales que viven en el agua",
+"t": "mundo",
+"d": 1,
+"l": "ABCDLMPRST"
+},
+{
+"c": "Animales que ponen huevos",
+"t": "mundo",
+"d": 2,
+"l": "ACGLPST"
+},
+{
+"c": "Cosas de la selva",
+"t": "mundo",
+"d": 2,
+"l": "ALMPRST"
+},
+{
+"c": "Países de Europa",
+"t": "mundo",
+"d": 2,
+"l": "ABCDEFGHILMNPRS"
+},
+{
+"c": "Países de América",
+"t": "mundo",
+"d": 3,
+"l": "ABCEGHMNPV"
+},
+{
+"c": "Países de África",
+"t": "mundo",
+"d": 3,
+"l": "AEGLMNST"
+},
+{
+"c": "Cosas de Japón",
+"t": "mundo",
+"d": 3,
+"l": "BMNST"
+},
+{
+"c": "Cosas de Italia",
+"t": "mundo",
+"d": 2,
+"l": "ACGLMPRTV"
+},
+{
+"c": "Cosas de Francia",
+"t": "mundo",
+"d": 2,
+"l": "BCFLMNPT"
+},
+{
+"c": "Cosas de Estados Unidos",
+"t": "mundo",
+"d": 2,
+"l": "ABCDHLMNPST"
+},
+{
+"c": "Cosas que hace un médico",
+"t": "variadas",
+"d": 2,
+"l": "AEOR"
+},
+{
+"c": "Cosas de color negro",
+"t": "variadas",
+"d": 2,
+"l": "ACGMNPT"
+},
+{
+"c": "Cosas de color blanco",
+"t": "variadas",
+"d": 2,
+"l": "ABCHLNPS"
+},
+{
+"c": "Cosas de color azul",
+"t": "variadas",
+"d": 2,
+"l": "ACMOP"
+},
+{
+"c": "Cosas de goma",
+"t": "variadas",
+"d": 2,
+"l": "BCGLMPT"
+},
+{
+"c": "Cosas que se compran en un estanco",
+"t": "variadas",
+"d": 3,
+"l": "ACLMST"
+},
+{
+"c": "Cosas que hay que cargar",
+"t": "variadas",
+"d": 2,
+"l": "ABCMORT"
+},
+{
+"c": "Cosas que se cortan",
+"t": "variadas",
+"d": 2,
+"l": "ABCMPT"
+},
+{
+"c": "Cosas que se rascan",
+"t": "variadas",
+"d": 3,
+"l": "ABCEPS"
+},
+{
+"c": "Cosas que se apagan",
+"t": "variadas",
+"d": 2,
+"l": "ACFHLMRTV"
+},
+{
+"c": "Cosas que suenan",
+"t": "variadas",
+"d": 2,
+"l": "ABCDGMPRST"
+},
+{
+"c": "Cosas con tapón",
+"t": "variadas",
+"d": 2,
+"l": "BCLPT"
+},
+{
+"c": "Cosas de los años 80",
+"t": "variadas",
+"d": 3,
+"l": "ABCGLMPRSTV"
+},
+{
+"c": "Profesiones con uniforme",
+"t": "variadas",
+"d": 2,
+"l": "ABCEFMPS"
+},
+{
+"c": "Cosas de la tercera edad",
+"t": "variadas",
+"d": 2,
+"l": "ABCDGJLMP"
+},
+{
+"c": "Cosas de una clase de ciencias",
+"t": "variadas",
+"d": 3,
+"l": "ABCEFLMPT"
+},
+{
+"c": "Instrumentos de una orquesta",
+"t": "variadas",
+"d": 3,
+"l": "ACFOPTV"
+},
+{
+"c": "Palabras que acaban en -ón",
+"t": "variadas",
+"d": 2,
+"l": "ABCDJLMPRST"
+},
+{
+"c": "Palabras que acaban en -ito",
+"t": "variadas",
+"d": 3,
+"l": "ABCGMPS"
+},
+{
+"c": "Palabras con doble erre",
+"t": "variadas",
+"d": 3,
+"l": "BCGPRT"
+},
+{
+"c": "Cosas que dice un abuelo en la comida",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en una reunión de trabajo",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen cuando hace calor",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que dice un vendedor",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en una mudanza",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Frases de un anuncio de colonia",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en un examen",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen al cocinar",
+"t": "frases",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que nunca dirías en una boda",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores nombres para un barco",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se harían en una nave espacial",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores sitios para una primera cita",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Inventos para no levantarse del sofá",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que no deberías decir a un policía",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores trabajos del mundo",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que harías si fueras presidente del Gobierno por un día",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores cosas para encontrar en un zapato",
+"t": "absurdas",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que pasan en un after",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Peores frases para un primer mensaje",
+"t": "adultos",
+"d": 2,
+"l": ""
+},
+{
+"c": "Cosas que se dicen en el taxi a las 6 de la mañana",
+"t": "adultos",
+"d": 2,
+"l": ""
+}
+]
+}
