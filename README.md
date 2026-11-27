@@ -4,6 +4,8 @@
 
 **En vivo:** https://cartjos.pages.dev
 
+![Captura](docs/captura.png)
+
 ## Cómo funciona
 
 - **PWA en JavaScript sin frameworks**: módulos compartidos (`web/shared`), un juego por carpeta (`web/games`) y un service worker para jugar sin conexión.
