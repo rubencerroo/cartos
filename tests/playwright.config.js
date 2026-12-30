@@ -20,6 +20,6 @@ module.exports = defineConfig({
   ],
   webServer: local ? [
     { command: 'npx wrangler dev --port 8787 --ip 127.0.0.1', cwd: '../rooms', port: 8787, reuseExistingServer: true, timeout: 120_000 },
-    { command: 'npx wrangler pages dev --port 8788 --ip 127.0.0.1', cwd: '..', url: 'http://127.0.0.1:8788/', reuseExistingServer: true, timeout: 120_000 },
+    { command: 'npx wrangler pages dev --port 8788 --ip 127.0.0.1 --binding ADULT_PASSWORD=prueba-tests-cartos --d1 LOGS', cwd: '..', url: 'http://127.0.0.1:8788/', reuseExistingServer: true, timeout: 120_000 },
   ] : undefined,
 });

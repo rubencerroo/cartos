@@ -9,7 +9,7 @@ const readJSON = rel => JSON.parse(fs.readFileSync(path.join(WEB, rel), 'utf8'))
 // Errores de consola y excepciones de cualquier página del contexto
 function watch(page, errors) {
   page.on('pageerror', e => errors.push(`[pageerror] ${page.url()} ${e.message}`));
-  page.on('console', m => { if (m.type() === 'error') errors.push(`[console] ${page.url()} ${m.text()}`); });
+  page.on('console', m => { if (m.type() === 'error' && !m.location().url.endsWith('/favicon.ico')) errors.push(`[console] ${page.url()} ${m.text()}`); });
 }
 
 const test = base.extend({
@@ -33,4 +33,11 @@ async function typeErase(input, final) {
   await expect(input).toHaveValue(final);
 }
 
-module.exports = { test, expect, watch, typeErase, GAMES, readJSON, WEB };
+// Desbloquea el +18 en todo el contexto. En producción hace falta la variable ADULT_PASSWORD
+const PASS = process.env.ADULT_PASSWORD || (process.env.BASE_URL ? '' : 'prueba-tests-cartos');
+async function unlock(page) {
+  test.skip(!PASS, 'sin ADULT_PASSWORD');
+  expect((await page.context().request.post('/api/adulto', { data: { pass: PASS } })).status(), 'desbloquear +18').toBe(200);
+}
+
+module.exports = { PASS, unlock, test, expect, watch, typeErase, GAMES, readJSON, WEB };

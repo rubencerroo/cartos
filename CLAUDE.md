@@ -42,5 +42,11 @@ Colección de juegos de fiesta en español. Una sola web (PWA) en Cloudflare Pag
 - `shared/cartos.js` envía por lotes a `/api/log` (`functions/api/log.js` → D1 `cartos-logs`, esquema en `db/logs.sql`): errores JS, clics (elemento + texto corto, nunca lo escrito en inputs), cambios de pantalla y visitas, con plataforma (app-android, pwa-ios, ios…) e ids anónimos de dispositivo y sesión. `C.log(tipo, datos)` para eventos propios. No envía nada en localhost ni con `navigator.webdriver` (tests). Ajuste `telemetria` para desactivarlo.
 - Consultar: `scripts/logs.sh errores [horas]`, `resumen`, `sesion <id>` (reproduce lo que hizo alguien), `juego <id>`, `sql "..."`.
 
+## Contenido +18 (bloqueado con contraseña)
+- El servidor no entrega nada +18 a un móvil sin desbloquear: `functions/_middleware.js` manda al menú los juegos `beber: true` y filtra los datos del resto con `functions/_lib/filtro.js` (marcas `adult`/`adulto`/`adultos`, categorías con "+18" y lista de palabras). Al añadir contenido adulto, márcalo así.
+- Se activa en Ajustes → «Adultos» con la contraseña (secreto `ADULT_PASSWORD` de Pages, nunca en el repo: es público). Cambiarla bloquea todos los móviles. Límite de 8 fallos por IP cada 15 min (D1 `LOGS`).
+- Con el +18 apagado, ningún texto visible debe delatarlo (lo comprueba `tests/adulto.spec.js`). En los juegos: `C.setting('adult')`.
+- `web/_routes.json`: excluir solo ficheros sueltos, nunca carpetas con `*` (permitiría saltarse el filtro).
+
 ## Modo fiesta
 - Un juego solo arranca en modo fiesta si lo abrió la propia fiesta: URL con `?fiesta=1` y `fiesta.current` igual al juego. Abierto a mano desde el menú, se juega normal. Una fiesta sin actividad caduca a las 6 h.

@@ -465,7 +465,7 @@ function renderRoom() {
 }
 
 const sala = new URLSearchParams(location.search).get('sala');
-if (sala) askName('Para entrar en la sala ' + sala.toUpperCase(), n => connect(sala.toUpperCase(), n));
+if (sala) C.ready.then(() => askName('Para entrar en la sala ' + sala.toUpperCase(), n => connect(sala.toUpperCase(), n)));
 else C.ready.then(() => (F = C.fiesta.active() && C.fiesta.config('intruso'))
   ? loaded.then(() => start({ mode: 'todos', players: F.players, total: F.preguntas || 5, secs: +opts.time, dif: '0' }))
   : C.resumePrompt({

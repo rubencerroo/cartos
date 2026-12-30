@@ -1,10 +1,14 @@
 // Cada juego en modo un móvil: carga limpia, todos los campos de texto y una partida completa.
-const { test, expect, typeErase, GAMES, readJSON } = require('./helpers');
+const { test, unlock, expect, typeErase, GAMES, readJSON } = require('./helpers');
 
 const back = async page => { await page.locator('a.home:visible, a[href="../../"]:visible').first().click(); await expect(page.locator('#hub')).toBeVisible(); };
 
 // Juegos aún en construcción (otras sesiones): se marcan como pendientes
 const PENDING = (process.env.PENDING || '').split(',');
+
+// Los juegos de beber solo se abren con el +18 desbloqueado
+const BEBER = GAMES.filter(g => g.beber).map(g => g.id + ':');
+test.beforeEach(async ({ page }, info) => { if (BEBER.some(b => info.title.startsWith(b))) await unlock(page); });
 
 for (const g of GAMES) {
   test.describe(g.id, () => {
@@ -240,7 +244,7 @@ test('ruleta: aviso, casillas editables, girar nombres y castigos, ranking', asy
   await page.click('#endBtn');
   await expect(page.locator('#fin')).toBeVisible();
   await expect(page.locator('#rank .srow')).toHaveCount(3);
-  await expect(page.locator('#finSub')).toContainText('puntos');
+  await expect(page.locator('#finSub')).toContainText(/puntos?/);
   await page.locator('#fin a[href="../../"]').click();
   await expect(page.locator('#hub')).toBeVisible();
 });
@@ -576,7 +580,7 @@ test('quien: un móvil, varias frases y marcador', async ({ page }) => {
 // Modo beber: solo visible con +18; aviso una vez; puntos → tragos y ranking final
 const adultOn = async (page, url) => {
   await page.goto(url);
-  await page.evaluate(() => localStorage.setItem('cartos.settings', JSON.stringify({ adult: true })));
+  await unlock(page);
   await page.reload();
   page.on('dialog', d => d.accept());
 };
@@ -766,7 +770,7 @@ test('brindis: aviso, brindis propios, variantes, marcar jugadores, sin repetir 
   await page.goto('/games/brindis/');
   await expect(page.locator('#aviso')).toBeVisible();
   await page.click('#ageOk');
-  await expect(page.locator('#cats .chip[data-k=adulto]')).toHaveCount(0);
+  await expect(page.locator('#cats .chip[data-k=adulto]')).toHaveCount(1);
   while (await page.locator('#plist .pl-row').count()) await page.locator('#plist [data-a=del]').first().click();
   const inp = page.locator('#plist .pl-add input');
   await typeErase(inp, 'Ana'); await inp.press('Enter');

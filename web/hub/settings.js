@@ -15,7 +15,7 @@
   const rows = [
     ['sound', '🔊 Sonido', 'Pitidos y efectos de los juegos'],
     ['vibration', '📳 Vibración', 'Al acertar, fallar o acabar el tiempo'],
-    ['adult', '🔞 Contenido +18', 'Muestra preguntas y retos para adultos'],
+    ['adult', '👤 Adultos', 'Necesita contraseña'],
     ['theme', '🌗 Tema', '', [['auto', 'Auto'], ['light', 'Claro'], ['dark', 'Oscuro']]],
     ['textSize', '🔠 Texto', '', [['normal', 'Normal'], ['big', 'Grande']]],
     ['reduceMotion', '🐢 Reducir animaciones', 'Menos movimiento en pantalla'],
@@ -36,7 +36,13 @@
     s.querySelectorAll('.set-sw').forEach(i => { i.checked = !!C.setting(i.dataset.k); });
     s.querySelectorAll('.set-seg').forEach(g => g.querySelectorAll('.chip').forEach(b => b.classList.toggle('sel', C.setting(g.dataset.k) === b.dataset.v)));
   };
-  s.addEventListener('change', e => { if (e.target.dataset.k) C.setSetting(e.target.dataset.k, e.target.checked); });
+  s.addEventListener('change', async e => {
+    if (e.target.dataset.k !== 'adult') return;
+    if (e.target.checked) { e.target.checked = false; return C.pedirAdulto(); }
+    if (await C.bloquearAdulto()) return location.reload();
+    paint(); C.toast('Sin conexión: no se ha podido bloquear');
+  });
+  s.addEventListener('change', e => { if (e.target.dataset.k && e.target.dataset.k !== 'adult') C.setSetting(e.target.dataset.k, e.target.checked); });
   s.addEventListener('click', e => {
     const b = e.target.closest('.set-seg .chip'); if (!b) return;
     e.preventDefault(); C.setSetting(b.parentNode.dataset.k, b.dataset.v); paint();

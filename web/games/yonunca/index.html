@@ -135,7 +135,7 @@ const LV = [
   { id: 'extremo', name: '🔥 Extremo +18', on: false },
   { id: 'pareja', name: '💑 Pareja', on: false },
 ];
-const okLv = l => !/\+18/.test(LVN[l] || '') || C.setting('adult');
+const okLv = l => !(l === 'fiesta' || /\+18/.test(LVN[l] || '')) || C.setting('adult');
 const av = n => C.avatar ? C.avatar(n, 24) + ' ' : '';
 const LVN = Object.fromEntries(LV.map(l => [l.id, l.name])); LVN.propia = '✍️ Vuestra';
 let DATA = null, sel = C.get('yonunca.lvls', LV.filter(l => l.on).map(l => l.id));

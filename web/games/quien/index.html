@@ -140,7 +140,7 @@
 <script src="../../shared/room.js"></script>
 <script>
 const ALLCATS = ['propias', 'suave', 'fiesta', 'amigos', 'familia', 'amor', 'trabajo', 'viajes', 'dinero', 'redes', 'deporte', 'absurdas', 'futuro', 'picante'];
-const cats = () => ALLCATS.filter(c => c !== 'picante' || C.setting('adult'));
+const cats = () => ALLCATS.filter(c => !['picante', 'fiesta'].includes(c) || C.setting('adult'));
 let DATA = null, deck = [], used = new Set(), sel = C.get('quien.cats', ['suave', 'fiesta', 'absurdas']);
 const optTime = C.$('#optTime');
 optTime.value = C.get('quien.time', 30);

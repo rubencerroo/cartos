@@ -1,15 +1,16 @@
-const { test, expect, GAMES, readJSON, WEB } = require('./helpers');
+const { test, unlock, expect, GAMES, readJSON, WEB } = require('./helpers');
 const fs = require('fs');
 const path = require('path');
 
-test('el hub lista los juegos de games.json con enlaces que cargan', async ({ page, request }) => {
+test('el hub lista los juegos de games.json con enlaces que cargan', async ({ page }) => {
+  await unlock(page);
   await page.goto('/');
   const cards = page.locator('#games a.game');
   await expect(cards).toHaveCount(GAMES.length);
   for (const [i, g] of GAMES.entries()) {
     await expect(cards.nth(i)).toHaveAttribute('href', `games/${g.id}/`);
     await expect(cards.nth(i)).toContainText(g.name);
-    const r = await request.get(`/games/${g.id}/`);
+    const r = await page.request.get(`/games/${g.id}/`);
     expect(r.ok(), g.id).toBeTruthy();
   }
   await cards.first().click();

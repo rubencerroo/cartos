@@ -1,5 +1,5 @@
 // Salas multi-móvil: cada jugador es un contexto de navegador distinto (su propio clientId y nombre).
-const { test, expect, watch, typeErase } = require('./helpers');
+const { test, unlock, expect, watch, typeErase } = require('./helpers');
 
 test.describe.configure({ timeout: 120_000 });
 
@@ -148,6 +148,7 @@ test('mentira: sala con 3 móviles, cambio de anfitrión y reconexión', async (
 
 test('cadena: misiones secretas, confirmar, acusar, reconexión y cambio de anfitrión', async ({ browser }) => {
   const P = await players(browser, 3); const [A, B, Cc] = P.list;
+  for (const p of P.list) await unlock(p.page);
   for (const p of P.list) p.page.on('dialog', d => d.accept());
   await A.page.goto('/games/cadena/');
   await A.page.click('#ageOk');
@@ -214,6 +215,7 @@ test('cadena: misiones secretas, confirmar, acusar, reconexión y cambio de anfi
 
 test('apuestas: sala, apuestas secretas, cerrar, resultado, fichas y cambio de anfitrión', async ({ browser }) => {
   const P = await players(browser, 3); const [A, B, Cc] = P.list;
+  for (const p of P.list) await unlock(p.page);
   for (const p of P.list) p.page.on('dialog', d => d.accept());
   const relay = p => process.env.RELAY && p.evaluate(u => Room.API = u, process.env.RELAY);
   await A.page.goto('/games/apuestas/'); await relay(A.page);

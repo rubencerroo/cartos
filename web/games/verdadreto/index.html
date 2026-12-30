@@ -135,7 +135,7 @@ function renderPlayers() {
   C.$('#start').disabled = mode === 'pareja' ? players.length !== 2 : players.length < 2;
   C.$('#start').textContent = mode === 'pareja' && players.length > 2 ? 'Deja solo 2 jugadores' : 'Empezar';
 }
-const adultLv = k => k === 'picante' || k === 'duo18';
+const adultLv = k => ['picante', 'fiesta', 'duo18'].includes(k);
 const okLevels = () => levels.filter(k => !adultLv(k) || C.setting('adult'));
 const save = () => C.saveGame({ mode, players, score, used: [...used], last, beber });
 

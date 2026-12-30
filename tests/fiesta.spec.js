@@ -1,5 +1,6 @@
 // Modo fiesta de principio a fin (solo chromium): hub → transición → juegos → marcador → podio.
 const { test, expect } = require('@playwright/test');
+const { unlock, GAMES } = require('./helpers');
 
 const P = ['Ana', 'Luis', 'Eva'];
 const SKIP = (process.env.PENDING || '').split(',');
@@ -124,6 +125,7 @@ test.describe('cada juego en modo fiesta', () => {
   for (const id of ids) test(`fiesta: ${id}`, async ({ page }) => {
     test.skip(SKIP.includes(id), 'juego a medias');
     test.setTimeout(90_000);
+    if (GAMES.find(g => g.id === id).beber) await unlock(page);
     if (id === 'headup') await page.setViewportSize({ width: 844, height: 390 });   // ¿Quién soy? solo se juega en horizontal
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
@@ -179,7 +181,7 @@ test('fiesta con modo beber: config trae beber y los juegos lo usan', async ({ p
 });
 
 // ── Modo tragos (idea 11) ──
-const adult = page => page.addInitScript(() => localStorage.setItem('cartos.settings', JSON.stringify({ ...JSON.parse(localStorage.getItem('cartos.settings') || '{}'), adult: true })));
+const adult = unlock;
 
 test('tragos: sin +18 no hay opción ni juegos de beber; con +18 aviso y entran', async ({ page }) => {
   await page.goto('/');

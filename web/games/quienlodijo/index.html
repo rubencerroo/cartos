@@ -120,7 +120,7 @@ let Q = {}, cats = new Set(C.get('qld.cats', ['suave', 'fiesta', 'amor', 'absurd
 
 C.json('preguntas.json').then(d => Q = d);
 C.$('#name').value = C.myName();
-const catOk = c => c !== 'picante' || C.setting('adult');
+const catOk = c => !['picante', 'fiesta'].includes(c) || C.setting('adult');
 const drawCats = () => C.$('#cats').innerHTML = CATS.filter(c => catOk(c[0])).map(c => `<button class="chip ${cats.has(c[0]) ? 'sel' : ''}" data-c="${c[0]}">${c[2]} ${c[1]}</button>`).join('');
 C.ready.then(drawCats);
 document.addEventListener('cartos:settings', e => e.detail.key === 'adult' && drawCats());
@@ -335,7 +335,7 @@ function render() {
     C.$('#lHost').hidden = C.$('#lDock').hidden = !H; C.$('#lWait').hidden = H;
     C.$('#bStart').textContent = online().length < 3 ? `Esperando jugadores (${online().length}/3)` : S.round ? 'Siguiente ronda' : 'Empezar ronda';
     C.$('#bStart').disabled = online().length < 3;
-    C.$('#modes .chip').forEach(b => b.classList.toggle('sel', b.dataset.m === (S.mode || 'text')));
+    C.$$('#modes .chip').forEach(b => b.classList.toggle('sel', b.dataset.m === (S.mode || 'text')));
   }
   if (S.phase === 'write') {
     C.show('write'); hud('w', `✍️ ${S.answered.length}/${online().length}`);

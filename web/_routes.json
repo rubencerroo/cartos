@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "include": [
+    "/*"
+  ],
+  "exclude": [
+    "/cartos.apk",
+    "/sw.js",
+    "/manifest.webmanifest",
+    "/favicon.png",
+    "/icon-180.png",
+    "/icon-192.png",
+    "/icon-512.png",
+    "/icon-maskable-512.png",
+    "/shared/cartos.css",
+    "/shared/cartos.js",
+    "/shared/features/fiesta.js",
+    "/shared/features/players.js",
+    "/shared/features/qr.js",
+    "/shared/features/resume.js",
+    "/shared/features/settings.js",
+    "/shared/features/share.js",
+    "/shared/features/stats.js",
+    "/shared/room.js",
+    "/shared/vendor/jsQR.js",
+    "/shared/vendor/qrcode.js",
+    "/hub/adulto.js",
+    "/hub/favorites.js",
+    "/hub/fiesta.js",
+    "/hub/players.js",
+    "/hub/qr.js",
+    "/hub/resume.js",
+    "/hub/settings.js",
+    "/hub/stats.js"
+  ]
+}
